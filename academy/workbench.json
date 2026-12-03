@@ -1,0 +1,114 @@
+[
+  {
+    "id": "W0-01",
+    "title": "make one API behavior observable",
+    "start": "a documentation-only repository. Inspect installed tools and agree on a minimal backend layout. No database is needed yet.",
+    "predict": "if PostgreSQL is unreachable but the API process is running, what should its liveness endpoint report?",
+    "steps": [
+      "Introduce the minimal Python/FastAPI environment and only the tooling needed for this slice. Identify which setup steps you already understand before delegating them.",
+      "Implement GET /health/live with a documented response contract.",
+      "Write one HTTP behavior test; deliberately violate that contract and observe the test failing, then restore the intended behavior."
+    ],
+    "done": "the endpoint runs locally; the test detects the deliberate change and then passes. Record the actual commands. Explain which process handled the request and what the test establishes.",
+    "transfer": "describe a separate readiness check and a failure it would detect that liveness would not. Do not implement a database connection until W1-01.",
+    "link": "https://github.com/lhajoosten/azure-ai-workbench/blob/main/docs/exercises/WARMUP.md#w0-01",
+    "goals": [
+      "C7",
+      "I3"
+    ]
+  },
+  {
+    "id": "W1-01",
+    "title": "persist and inspect a document",
+    "start": "W0-01 works. Start a local PostgreSQL instance and introduce a migration for the smallest useful document schema. Agree on the database connection settings without committing secrets.",
+    "predict": "what should remain if a document write fails before its transaction commits?",
+    "steps": [
+      "Create the three fixtures described in the corpus.",
+      "Implement text-document submission and inspection using real PostgreSQL. Persist original content separately from any derived result; processing may be synchronous at this stage.",
+      "Exercise a deliberate transaction failure, restart the API, and inspect accepted documents.",
+      "Introduce GET /health/ready and observe readiness while PostgreSQL is stopped, alongside liveness."
+    ],
+    "done": "accepted content survives an API restart; the failed write leaves no partial document; unknown IDs have a documented error; readiness reflects the dependency failure. Show database-backed evidence rather than a mocked session.",
+    "transfer": "propose and apply one small metadata/schema change through a migration, preserving previously accepted documents.",
+    "link": "https://github.com/lhajoosten/azure-ai-workbench/blob/main/docs/exercises/WARMUP.md#w1-01",
+    "goals": [
+      "D5",
+      "D6"
+    ]
+  },
+  {
+    "id": "W1-02",
+    "title": "reject bad input and bound a list",
+    "start": "W1-01 works. Adopt the brief's proposed 1 MiB file limit or record an explicit alternative before testing.",
+    "predict": "should a filename ending in .md be enough to accept a file whose bytes are not valid UTF-8?",
+    "steps": [
+      "Handle empty content, an unsupported extension, malformed UTF-8, and a payload above the agreed limit.",
+      "Choose documented client-error responses and verify that rejected submissions create no document records.",
+      "Implement GET /documents with a bounded page size and deterministic ordering. Use a fixture set larger than one page."
+    ],
+    "done": "each invalid case is observable through the API, leaves no partial data, and returns a safe error. List results stay within the requested maximum; advancing through a static dataset neither omits nor repeats entries.",
+    "transfer": "test a file exactly at the limit and explain whether your implementation accepts it. Change the page size and verify ordering remains coherent. Do not introduce full-text search or a UI.",
+    "link": "https://github.com/lhajoosten/azure-ai-workbench/blob/main/docs/exercises/WARMUP.md#w1-02",
+    "goals": [
+      "D1",
+      "D2"
+    ]
+  },
+  {
+    "id": "W2-01",
+    "title": "process work outside the request",
+    "start": "W1 works. Use one API process, one PostgreSQL database, and at most one worker. Pick deterministic processing such as extracting a title and word count.",
+    "predict": "after a successful acceptance response, what happens to the submission if the API restarts before processing begins?",
+    "steps": [
+      "Record the document and pending job durably, then return HTTP 202 with their IDs. Observe a failed-write case that would otherwise leave only one record.",
+      "Add a separately runnable worker, visible state transitions, and GET /jobs/{id}.",
+      "Stop the worker, submit a fixture, restart the API, inspect pending state, then start the worker and inspect the result. Introduce controlled local delay to observe status while processing."
+    ],
+    "done": "acceptance depends on committed state; pending work survives the API restart; status requests remain responsive during processing. Logs correlate submission, job, and result without logging document bodies.",
+    "transfer": "explain what a worker crash still leaves unresolved. Record that limitation; do not solve leases, competing claims, or automatic recovery in this assignment.",
+    "link": "https://github.com/lhajoosten/azure-ai-workbench/blob/main/docs/exercises/WARMUP.md#w2-01",
+    "goals": [
+      "I1",
+      "D4"
+    ]
+  },
+  {
+    "id": "W3-01",
+    "title": "diagnose a failed attempt and retry manually",
+    "start": "W2-01 works with one worker. Agree on a reversible, local/test-only way to make processing fail. Do not add a public fault-injection endpoint.",
+    "predict": "when a failed job is retried, which information must remain visible from its earlier attempt?",
+    "steps": [
+      "Trigger the failure and inspect status, safe error details, and correlated logs.",
+      "Correct the cause and add an explicit retry operation that preserves attempt history.",
+      "Retry, inspect the successful result, and verify that retrying an active attempt is rejected."
+    ],
+    "done": "failure is observable rather than silently converted into success; manual retry produces a traceable new attempt; original content and previous error history remain inspectable.",
+    "transfer": "have the agent vary the controlled failure, disclose only the symptom, and let you diagnose it before seeing its cause. For interrupted jobs, explain why manual reset requires ensuring the original worker has stopped. Automatic crash recovery is deferred.",
+    "link": "https://github.com/lhajoosten/azure-ai-workbench/blob/main/docs/exercises/WARMUP.md#w3-01",
+    "goals": [
+      "I1",
+      "S3",
+      "S4"
+    ]
+  },
+  {
+    "id": "W3-02",
+    "title": "reproduce the local flow with containers",
+    "start": "the API and worker work separately. PostgreSQL may already use a container; now make the complete local setup reproducible.",
+    "predict": "which addresses should the API use to reach PostgreSQL from inside a container versus from your host?",
+    "steps": [
+      "Containerize the backend and define local API, single-worker, and database services with explicit configuration and persistent development storage.",
+      "Document the actual build, migration, startup, observation, and safe shutdown commands. Separate application startup from schema migration as appropriate for this small setup.",
+      "Submit a fixture, restart application containers, and confirm its content and history remain. Diagnose one deliberately incorrect database address."
+    ],
+    "done": "a clean terminal session can follow your instructions to run the flow; restart preserves data; logs explain the bad-address failure; secrets and generated data are absent from the diff.",
+    "transfer": "change an application setting and show how it reaches the container. Explain the difference between rebuilding an image and restarting with different configuration. Stop here: CI, Azure, and advanced recovery belong to formal study.",
+    "link": "https://github.com/lhajoosten/azure-ai-workbench/blob/main/docs/exercises/WARMUP.md#w3-02",
+    "goals": [
+      "C1",
+      "C3",
+      "C4",
+      "C6"
+    ]
+  }
+]

@@ -6,7 +6,33 @@ A study-oriented document-processing application for learning how to build, depl
 
 ## Current status
 
-The practice materials and a dependency-free coverage checker are ready. There is no application, development environment, or deployed infrastructure yet. Start with the [Academy handoff](docs/ACADEMY_HANDOFF.md); the first implementation session is still learner-owned W0-01.
+The [AI-200 Academy](academy/README.md) runs locally and includes a Workbench view for the practical track. The document-processing application and Azure infrastructure are not implemented. Start with the [Academy handoff](docs/ACADEMY_HANDOFF.md); the first implementation session is still learner-owned W0-01.
+
+## Run the Academy locally
+
+Use Node.js 24 and Python 3.12. The commands below use a POSIX shell (Linux, macOS, or WSL).
+
+```sh
+cd academy
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+npm ci
+npm run build
+python server.py
+```
+
+Open `http://127.0.0.1:8765/` and choose **Workbench**. The Academy is a
+single-user app bound to loopback; do not expose it on your LAN or the
+internet. Progress is stored locally in `~/.ai200-academy/progress.sqlite3`.
+Use `--db` to choose another local file or `--port` if 8765 is already in use.
+Neither running the dashboard nor building it provisions anything in Azure.
+
+To verify changes from the `academy/` directory, run `npm run typecheck`,
+`npm run lint`, `npm test`, and `npm run build`. Install `mypy==2.4.1` for
+static Python checks, then run `python -m unittest discover -s tests -v` and
+`python -m mypy --strict server.py tests/test_backend.py`. From the repository
+root, `python3 scripts/check_academy_materials.py` validates the objective links.
 
 ## The application
 

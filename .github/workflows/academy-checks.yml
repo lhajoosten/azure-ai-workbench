@@ -1,0 +1,56 @@
+name: Academy checks
+
+on:
+  pull_request:
+    paths:
+      - academy/**
+      - docs/EXAM_COVERAGE.md
+      - docs/exercises/**
+      - scripts/check_academy_materials.py
+      - .github/workflows/academy-checks.yml
+  push:
+    branches: [main]
+    paths:
+      - academy/**
+      - docs/EXAM_COVERAGE.md
+      - docs/exercises/**
+      - scripts/check_academy_materials.py
+      - .github/workflows/academy-checks.yml
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: academy/package-lock.json
+      - run: python scripts/check_academy_materials.py
+      - name: Install build and test dependencies
+        working-directory: academy
+        run: |
+          npm ci
+          python -m pip install -r requirements.txt mypy==2.4.1
+      - name: Check TypeScript and build the Academy
+        working-directory: academy
+        run: |
+          npm run typecheck
+          npm run lint
+          npm test
+          npm run build
+      - name: Test and type-check the local backend
+        working-directory: academy
+        run: |
+          python -m unittest discover -s tests -v
+          python -m mypy --strict server.py tests/test_backend.py

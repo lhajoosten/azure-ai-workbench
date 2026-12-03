@@ -6,7 +6,7 @@ A study-oriented document-processing application for learning how to build, depl
 
 ## Current status
 
-Documentation only. There is no application, development environment, or deployed infrastructure yet. The first implementation session starts with a small local exercise. Commands, dependencies, and CI will be added when they actually exist.
+The practice materials and a dependency-free coverage checker are ready. There is no application, development environment, or deployed infrastructure yet. Start with the [Academy handoff](docs/ACADEMY_HANDOFF.md); the first implementation session is still learner-owned W0-01.
 
 ## The application
 
@@ -49,7 +49,7 @@ The warm-up ends with a single-worker local flow and one observed failure with m
 - [AI-200 study guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-200)
 - [Azure AI Cloud Developer Associate](https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-cloud-developer-associate/)
 
-Curriculum mapping reviewed on 2026-11-08. Recheck the official objectives before the December study period and before booking the exam.
+Curriculum mapping reviewed on 2026-12-03. Recheck the official objectives before the December study period and before booking the exam.
 
 ## License
 

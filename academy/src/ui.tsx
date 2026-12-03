@@ -11,6 +11,8 @@ import type {
 } from './model.ts';
 import { Button, NavigationSheet } from './components/study-primitives';
 import { Dashboard } from './dashboard';
+import { LearningPath, type LearningPathProps } from './learning-path';
+import { studyRoute, studyWeeks } from './study-plan';
 import { Workbench, type WorkbenchProps } from './workbench';
 import { LocalStatus } from './local-status';
 import { LessonReader } from './lesson-reader';
@@ -62,6 +64,7 @@ type RootId =
   | 'nav'
   | 'top-ui'
   | 'react-dashboard'
+  | 'react-learning-path'
   | 'react-quiz'
   | 'react-lesson'
   | 'react-workbench'
@@ -300,6 +303,12 @@ const academyUI = {
     mount('nav', <NavButtons {...p} />),
   shell: (p: ShellProps) => mount('top-ui', <Shell {...p} />),
   dashboard: (p: DashboardProps) => mount('react-dashboard', <Dashboard {...p} />),
+  learningPath: (p: Omit<LearningPathProps, 'onSelect'> & { onSelectRoute: Navigate }) =>
+    mount(
+      'react-learning-path',
+      <LearningPath {...p} onSelect={(next) => p.onSelectRoute(studyRoute(next))} />,
+    ),
+  studyWeeks,
   workbench: (p: WorkbenchProps) => mount('react-workbench', <Workbench {...p} />),
   lesson: (p: LessonProps) => mount('react-lesson', <LessonReader {...p} />),
   quiz: (p: QuizProps) => mount('react-quiz', <Quiz key={p.q.id} {...p} />),

@@ -1,57 +1,56 @@
-# AI-200 Academy: praktijkproject starten
+# AI-200 Academy: Start the practice project
 
-De Academy helpt je kiezen **wat je hierna oefent**. Deze repo is de plek waar
-je het Azure AI Document Intelligence Platform **zelf bouwt en verifieert**.
-Een juiste quizvraag telt niet als bewijs dat een Azure-configuratie werkt.
+The Academy helps you decide **what to practice next**. This repository is where
+you **build and verify** the Azure AI Document Intelligence Platform yourself.
+A correct quiz answer is not evidence that an Azure configuration works.
 
-## Eerste sessie: W0-01 (20–45 minuten)
+## First session: W0-01 (20–45 minutes)
 
-1. Voer vanuit de repository-root `python3 scripts/check_academy_materials.py` uit.
-   Dit gebruikt alleen de Python-standaardbibliotheek en leest de lokale
-   opdrachten. Er worden geen dependencies of cloudresources aangemaakt.
-2. Open [W0-01](exercises/WARMUP.md#w0-01). Beantwoord eerst de voorspellingsvraag:
-   wat moet liveness melden als de API draait maar PostgreSQL onbereikbaar is?
-3. Introduceer zelf het minimale Python-project, de endpoint en één gedragstest.
-   Laat de test bewust eenmaal falen, herstel de contractbreuk en controleer
-   dat hij slaagt. Stop vóór de database, de worker en Azure.
-4. Noteer in [het bestaande leerlogboek](LEARNING_LOG.md) de echte commando's,
-   de waarneming en jouw uitleg. Werk de examendekking pas bij als je bewijs
-   voor een Azure-doelstelling hebt.
+1. From the repository root, run `python3 scripts/check_academy_materials.py`.
+   It reads local assignments using only the Python standard library. It does
+   not install dependencies or create cloud resources.
+2. Open [W0-01](exercises/WARMUP.md#w0-01). Answer the prediction question first:
+   what should liveness report if the API is running but PostgreSQL is unreachable?
+3. Set up the minimal Python project, implement the endpoint, and write one
+   behavior test yourself. Deliberately break the contract, observe the test
+   fail, restore the behavior, and verify that it passes. Stop before adding a
+   database, a worker, or Azure.
+4. Record the actual commands, observations, and your explanation in the
+   [existing learning log](LEARNING_LOG.md). Update exam coverage only when you
+   have evidence for an Azure objective.
 
-De lokale checker valideert de koppeling tussen de dekkingstabel en de 27
-opdrachtkoppen. Een succesvolle check bewijst niets over je voortgang, de
-applicatie of de beschikbaarheid van Azure.
+The local checker validates links between the coverage table and the 27
+assignment headings. Passing it proves nothing about your learning progress,
+the application, or Azure availability.
 
-## Van Academy naar repo
+## From the Academy to the repository
 
-| Studieweek | Academy-focus | Zelf bouwen en aantonen |
+| Study week | Academy focus | Build and demonstrate yourself |
 |---|---|---|
-| 1 | Containerization | [W0–W3](exercises/WARMUP.md) voor zover nodig; dan [C01–C07](exercises/CONTAINERS.md) voor imagebeheer, deploy, scaling en diagnose. Houd AKS en App Service als afzonderlijke vergelijkingen. |
-| 2 | Data en retrieval | [D01–D12](exercises/DATA_SERVICES.md); werk eerst met kleine synthetische documenten en vergelijk per experiment één database-, index- of cachekeuze. |
-| 3 | Integratie, security en reliability | [I01–I04](exercises/INTEGRATION.md) en [O01–O04](exercises/OPERATIONS.md); volg één document op basis van events, foutsignalen en traces. Plan na een fout een nieuwe variant. |
+| 1 | Containerization | Complete [W0–W3](exercises/WARMUP.md) as needed, then [C01–C07](exercises/CONTAINERS.md) for image management, deployment, scaling, and diagnosis. Keep AKS and App Service as separate comparisons. |
+| 2 | Data and retrieval | Follow [D01–D12](exercises/DATA_SERVICES.md); start with small synthetic documents and compare one database, index, or cache decision per experiment. |
+| 3 | Integration, security, and reliability | Follow [I01–I04](exercises/INTEGRATION.md) and [O01–O04](exercises/OPERATIONS.md); track one document through events, failure signals, and traces. After an error, plan a new variant. |
 
-Als de Academy korte IDs gebruikt (zoals `C1`), zoek dan in de repo op de variant
-met voorloopnul (`C01`). Academy `S1`–`S4` voor security en observability komen
-overeen met repo-opdrachten `O01`–`O04`, niet met de S-mijlpalen uit de roadmap.
+If the Academy uses short IDs (such as `C1`), look for the zero-padded form
+(`C01`) in the repository. Academy IDs `S1`–`S4` for security and observability
+map to repository assignments `O01`–`O04`, not to the roadmap's S milestones.
 
-Gebruik de zwakste onderdelen uit je diagnostische toets om de volgorde
-**binnen** een week te kiezen. Rond noodzakelijke prerequisites eerst af. Bij
-aantoonbare ervaring mag je de elementaire variant overslaan, maar leg de
-zelfstandig uitgevoerde transfertaak of diagnose vast. Deze tabel plant niets
-in je agenda.
+Use the weaker areas from your diagnostic to set the order **within** a week.
+Complete essential prerequisites first. If you have demonstrated the skill, skip
+the introductory variant but record an independent transfer exercise or
+diagnosis. This table does not schedule calendar events.
 
-### Voor het eerst naar Azure
+### Your first Azure experiment
 
-Kopieer [het Azure-labtemplate](AZURE_LAB_TEMPLATE.md) voor precies één
-experiment. Leg vooraf regio, beoogde SKU, toegangsmodel, budget, duur en cleanup
-vast. Gebruik alleen synthetische documenten; zet geen secrets, echte content
-of ruwe traces in git. Een budgetmelding stopt uitgaven niet. Begin lokaal of
-op papier als cloudgebruik niet expliciet is afgesproken, en label dan welke
-Azure-eigenschap je nog niet hebt geverifieerd.
+Copy the [Azure lab template](AZURE_LAB_TEMPLATE.md) for exactly one experiment.
+Record the region, proposed SKU, access model, budget, duration, and cleanup
+beforehand. Use synthetic documents only; keep secrets, real content, and raw
+traces out of Git. A budget alert does not stop spending. Start locally or on
+paper unless cloud use has been explicitly agreed, and identify any Azure
+behavior you have not verified.
 
-### Zo vraag je hulp zonder de oefening weg te geven
+### Ask for help without giving away the exercise
 
-Vraag eerst om een conceptuele hint, daarna om een richting of officiële
-documentatie. Vraag pas daarna om diagnosehulp of een begeleide oplossing.
-De concrete implementatie en de verklaring van de uitkomst blijven van jou.
-Zie [de mentorafspraken](../AGENTS.md).
+Start with a conceptual hint, then ask for direction or official documentation.
+Only then ask for diagnostic help or guided resolution. You still own the
+implementation and the explanation of the result. See the [mentoring agreement](../AGENTS.md).

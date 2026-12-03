@@ -1,12 +1,182 @@
-[["C1","Een image wordt in een private ACR gepubliceerd vanaf CI en getrokken door de runtime, die ook apart updates kunnen krijgen. Hoe scheid je de twee identiteiten?",["Runtime krijgt alleen subscription Reader en geen registry-datarechten","CI en runtime krijgen dezelfde management Owner rol","CI krijgt passende push-access; runtime krijgt alleen passende pull-access","Beide gebruiken standaard het registry-adminaccount"],[2],"Publicatie en uitlezen vereisen afzonderlijke bevoegdheden. Een beperkt runtime-account voorkomt dat een runtimecompromis automatisch images kan wijzigen.","Advanced"],
-["C2","De nieuwe Task gebruikt buildargs voor een commerciële dependency. Welk ontwerp maakt bronbeheer en buildlogs minder risicovol?",["Gebruik enkel een onleesbare registrytag","Gebruik een ondersteund secret-mechanisme van de buildtool en controleer artifact en logs op onbedoelde disclosure","Maak het credential een normale ARG en echo het in de build","Bouw de sleutel in zodat de runtime hem opnieuw kan gebruiken"],[1],"Normale buildargs zijn niet bedoeld voor secrets. Controleer of aanvoer niet in lagen, cache of logs belandt; tagobfuscatie maakt credentials niet veilig.","Expert"],
-["C3","Na opschalen zien twee App Service-instanties verschillende lokale jobstatus. Wat is een betrouwbaarder ontwerp?",["Bewaar jobstatus in externe gedeelde opslag; behandel containerwerkruimte niet als impliciete gedeelde database","Vertrouw op sticky sessions als duurzame bron","Schrijf alleen naar het werkgeheugen van elke instance","Kies een vaste hostname per document"],[0],"Replika's kunnen eigen toestand hebben en vervangen worden. Sticky routing bewaart data niet; een expliciete gedeelde store geeft beide hetzelfde betrouwbare zicht.","Applied"],
-["C4","Een nieuwe ACA revision moet los alvast getest worden en krijgt na akkoord 100% regulier verkeer. Welke volgorde past het beste?",["Stuur eerst alle productierequests erheen en bepaal daarna of container start","Stop de oude en de nieuwe revisions tot na tests","Schakel de observability uit en verifieer alleen het image-ID","Test de revision op een eigen labelroute, verifieer readiness en wijzig daarna de trafficverdeling"],[3],"Een aparte route maakt een test mogelijk vóór reguliere traffic wijziging. Alleen artifact-ID bewijst geen gezonde runtime.","Advanced"],
-["C5","De scale rule ziet een queue van 200 berichten, maar pipelines hebben ook honderden berichten in flight. Welke meting bewaakt de bedrijfs-SLO het best aanvullend op backlog?",["Beschouw elk open brokerlock als een succesvolle verwerking","Meet alleen de grootte van de containerimage","Meet leeftijd van wachtend werk en end-to-end-verwerkingstijd onafhankelijk van replica-aantal","Gebruik uitsluitend CPU op het managementvlak"],[2],"Backlog en replicas tonen capaciteit maar niet wachttijd en afgeronde verwerking. In-flight is nog geen voltooid werk.","Expert"],
-["C6","Je wilt een vast configuratiebestand voor een AKS-app injecteren zonder geheimen of nieuwe image. Welk object past voor de niet-geheime instelling?",["Een Job die niets schrijft","ConfigMap gerefereerd als volume of environment, passend bij het herlaadmodel","Een Node met de configuratie in zijn naam","Een Ingress met gegevens als pad"],[1],"Een ConfigMap beheert niet-geheime configuratie. Env-injectie vraagt nieuwe pods voor updates; een volumemount heeft andere update-eigenschappen.","Applied"],
-["C7","Alleen één AKS-node heeft intermitterende netwerkstoringen. Wat geeft het beste onderscheid tussen workloadfout en nodeprobleem?",["Vergelijk dezelfde onschadelijke connectiviteitstest op pods op getroffen en gezonde nodes","Wijzig eerst alle application configs","Wis zowel healthy als problematische events","Concludeer een registryfout op basis van één 503"],[0],"Een gecontroleerde vergelijking isoleert placement als factor. Massawijziging en verlies van logs maken oorzaaklastige vergelijking moeilijker.","Expert"],
-["I1","Twee subscriptions ontvangen hetzelfde bericht; analytics is achtergebleven, audit niet. Welke inspectie voorkomt verkeerde conclusies?",["Ga uit van gelijke backlog omdat het topic gedeeld is","Gebruik de storage latency van alle teams als enige maat","Verwijder audit om analytics te versnellen zonder data","Meet backlog, DLQ en verwerking afzonderlijk per subscription"],[3],"Elke subscription heeft een eigen delivery-state. Een topictotaal of onbewezen bottleneck is onvoldoende om één achterlopende consumer te diagnosticeren.","Advanced"],
-["I2","De ene subscriber wil alleen definitieve updates, de andere ook conceptupdates. Hoe beperk je coupling zonder twee producenten te vereisen?",["Sluit iedere andere subscriber uit op basis van IP","Sla elk conceptbericht meteen als definitief op","Definieer expliciete eventtypen of datafilters per subscription","Maak de producent eigenaar van alle subscriberqueues en herstarts"],[2],"Filtering laat consumenten zelfstandig kiezen. De producent hoeft niet hun implementatie of netwerkstructuur te kennen.","Applied"],
-["I3","De Python Functions host ontdekt dezelfde Function niet meer nadat decorators naar een losse module zijn verplaatst. Waar begin je?",["Pas alleen het eventtype van Event Grid aan","Verifieer discoverability van de app en of een gebruikte Blueprint geregistreerd is","Onderzoek eerst de DNS-naam van de outputbinding","Herstart een niet-gerelateerde AKS-node"],[1],"De Python v2 discovery moet de decorators/Blueprint zien. Een functie die niet geïndexeerd wordt bereikt zijn outputbinding nog niet.","Advanced"],
-["I4","Een stateless Function krijgt door extra vraag meer instantiaties. Welke appaanname moet je vóór opschalen expliciet toetsen?",["Of DB-pool en downstreamlimieten bestand zijn tegen de totale connecties van meerdere processen","Of de lokale browsercache exact dezelfde grootte houdt","Of een git branch met release- in de naam bestaat","Of iedere runtime een andere HTTP-hostname heeft"],[0],"Per-process pools en downstream quotas vermenigvuldigen over instances. Schaalproeven moeten gedeelde servicecapaciteit toetsen, niet alleen hoststatus.","Advanced"],
-["I4","De rollbackplanning bewaart de oude zip maar niet de bijbehorende bindingconfig. Wat moet je toevoegen?",["Een zip met alle persoonlijke tokens inbegrepen","De aanname dat Azure automatisch vorige appsettings terugzet bij ieder releasepad","Een ander readme-logo","Een controleerbare configuratierevisie en rollbackplan voor trigger/omgeving zonder geheimwaarden op te slaan"],[3],"Code en runtimeconfig veranderen afzonderlijk; bewaar herstelbare referenties en configuratierevisies zonder secrets in je artifact te stoppen.","Expert"]]
+[
+  [
+    "C1",
+    "CI publishes images to a private ACR, and the runtime pulls them on a separate lifecycle. How should the identities be separated?",
+    [
+      "Give the runtime subscription Reader but no registry data access",
+      "Give CI and the runtime the same management Owner role",
+      "Give CI appropriate push access and the runtime only appropriate pull access",
+      "Give both the default registry admin account"
+    ],
+    [
+      2
+    ],
+    "Publishing and reading require different permissions. A constrained runtime identity cannot modify images if compromised.",
+    "Advanced"
+  ],
+  [
+    "C2",
+    "A new Azure Container Registry Task uses build arguments for a commercial dependency credential. What reduces risk in source control and logs?",
+    [
+      "Only use an unreadable registry tag",
+      "Use the build tool's supported secret handling and check artifacts and logs for leaks",
+      "Use a normal ARG and echo it during the build",
+      "Bake the credential into the image so runtime can reuse it"
+    ],
+    [
+      1
+    ],
+    "Ordinary build arguments are not designed for secrets. Avoid exposing credentials in layers, cache or logs; obscuring the tag does not help.",
+    "Expert"
+  ],
+  [
+    "C3",
+    "After scaling out, two App Service instances see different local job states. What is more reliable?",
+    [
+      "Store job state externally in shared storage instead of treating local container state as a database",
+      "Use sticky sessions as the durable source of truth",
+      "Write only to each instance's memory",
+      "Choose a static hostname per document"
+    ],
+    [
+      0
+    ],
+    "Instances can be replaced and may keep separate state. Sticky routing does not preserve data; shared external storage provides one reliable view.",
+    "Applied"
+  ],
+  [
+    "C4",
+    "A new ACA revision should be tested independently before receiving all regular traffic. Which sequence fits?",
+    [
+      "Send all production requests there first and then see whether it starts",
+      "Stop both the old and new revisions until testing ends",
+      "Disable observability and only verify the image ID",
+      "Test its label route, verify readiness and then change the traffic split"
+    ],
+    [
+      3
+    ],
+    "A separate route lets you test before switching regular traffic. Artifact identity alone does not establish runtime health.",
+    "Advanced"
+  ],
+  [
+    "C5",
+    "A queue has 200 pending messages and hundreds in flight. What complements backlog when assessing the application's SLO?",
+    [
+      "Treat every held broker lock as completed work",
+      "Measure only container image size",
+      "Measure age of waiting work and end-to-end processing time independently of replica count",
+      "Use only management-plane CPU"
+    ],
+    [
+      2
+    ],
+    "Backlog and replicas indicate capacity, but not how long users wait or whether work finished. In-flight is not complete.",
+    "Expert"
+  ],
+  [
+    "C6",
+    "You want to inject a non-secret configuration file into an AKS app without rebuilding its image. Which object fits?",
+    [
+      "A Job that writes nothing",
+      "A ConfigMap referenced as a volume or environment variables to fit the reload model",
+      "A Node with settings embedded in its name",
+      "An Ingress with settings in its path"
+    ],
+    [
+      1
+    ],
+    "A ConfigMap holds non-secret configuration. Environment variable changes require new pods; mounted file updates behave differently.",
+    "Applied"
+  ],
+  [
+    "C7",
+    "Intermittent networking errors affect only one AKS node. What best distinguishes an application issue from a node issue?",
+    [
+      "Run the same harmless connection test from pods on affected and healthy nodes",
+      "Change all application settings first",
+      "Clear both healthy and failed events",
+      "Infer a registry problem from a single 503"
+    ],
+    [
+      0
+    ],
+    "A controlled comparison isolates placement as a factor. Changing everything or discarding events obscures the cause.",
+    "Expert"
+  ],
+  [
+    "I1",
+    "Two Service Bus subscriptions get the same messages. Analytics is behind, but audit is current. What avoids a false conclusion?",
+    [
+      "Assume identical backlog because they share a topic",
+      "Use storage latency for all teams as the only metric",
+      "Delete audit in the hope of speeding up analytics",
+      "Check backlog, DLQ and processing separately for each subscription"
+    ],
+    [
+      3
+    ],
+    "A subscription has independent delivery state. Topic totals or an unverified bottleneck cannot diagnose a particular consumer.",
+    "Advanced"
+  ],
+  [
+    "I2",
+    "One subscriber wants only final updates, while another also needs drafts. How can one producer publish without tightly coupling the consumers?",
+    [
+      "Exclude every other subscriber by IP",
+      "Immediately treat every draft as final",
+      "Use explicit types or data filters per subscription",
+      "Make the producer own all subscriber queues and restarts"
+    ],
+    [
+      2
+    ],
+    "Filters give each consumer independent selection. The producer does not need to own consumer internals or network placement.",
+    "Applied"
+  ],
+  [
+    "I3",
+    "The Python Functions host no longer discovers a function after decorators moved into a module. Where should you start?",
+    [
+      "Change only the Event Grid event type",
+      "Check application discovery and whether the Blueprint is registered",
+      "Investigate the output binding's DNS name first",
+      "Restart an unrelated AKS node"
+    ],
+    [
+      1
+    ],
+    "Python v2 must discover the decorators or Blueprint first. A function that is not indexed cannot reach its output binding.",
+    "Advanced"
+  ],
+  [
+    "I4",
+    "A stateless function adds instances under load. Which architectural assumption should you test before scale-out?",
+    [
+      "Whether the connection pool and downstream limits can handle aggregate connections across processes",
+      "Whether the local browser cache remains the same size",
+      "Whether a Git branch starts with release-",
+      "Whether each runtime has its own HTTP hostname"
+    ],
+    [
+      0
+    ],
+    "Per-process pools and resource quotas can multiply across instances. Load-test shared service limits, not just host health.",
+    "Advanced"
+  ],
+  [
+    "I4",
+    "Rollback retains the prior zip but not the binding settings used with it. What should you add?",
+    [
+      "A zip containing every personal credential",
+      "The assumption that Azure automatically restores previous app settings for every deployment method",
+      "A different README logo",
+      "A verifiable configuration revision and environment-specific rollback plan without storing secret values"
+    ],
+    [
+      3
+    ],
+    "Code and binding settings change independently. Preserve recoverable configuration and references without embedding secrets in artifacts.",
+    "Expert"
+  ]
+]

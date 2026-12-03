@@ -1,105 +1,1579 @@
-[["C1","Een hotfix en de oude release gebruiken allebei :prod. Hoe zorg je dat rollback exact de oude bytes herstelt?",["Gebruik alleen dezelfde tag opnieuw","Vertrouw op dezelfde Dockerfile","Gebruik de meest recente lokale image","Leg de oude manifestdigest vast en deploy op digest"],[3],"Een digest is contentgebonden; een tag kan worden verplaatst, terwijl broncode of lokale cache niet bewijst wat is uitgerold.","Applied"],
-["C1","Je wilt één bestaande image naar je andere ACR kopiëren zonder lokale Docker-daemon. Kies de passende actie.",["Forceer een KEDA-reconciliatie","Gebruik een App Service slot swap","Gebruik acr import op een toegankelijke bronreferentie","Maak een alias in de DNS-zone"],[2],"ACR-import voert de imageoverdracht registry-side uit; slots, KEDA en DNS kopiëren geen manifesten of lagen.","Applied"],
-["C1","Na het verwijderen van één tag blijft een manifest via een tweede tag bereikbaar. Wat klopt?",["Een untagged manifest krijgt een nieuwe digest","Een tag verwijderen verwijdert die verwijzing, niet automatisch het gedeelde manifest","De tweede tag wordt altijd mee verwijderd","Alle layers worden direct gewist"],[1],"Een tag is een verwijzing. Het verwijderen ervan wijzigt de inhoud noch de overgebleven verwijzingen; opslagopschoning volgt eigen regels.","Advanced"],
-["C1","Een multi-architecture image draait op x64, maar de ARM-node meldt geen geschikt manifest. Waar kijk je eerst?",["De indexeringspolicy van Cosmos DB","De platforms in de image index","De ingress target port","De ACR-loginservernaam alleen"],[1],"Het indexmanifest koppelt platform aan image; een juiste URL en ingress creëren geen ontbrekende ARM-variant.","Applied"],
-["C1","Hoe voorkom je dat een later CI-proces de overeengekomen productiereferentie ongemerkt verandert?",["Werk een stabiele tag op elk willekeurig moment bij","Gebruik automatisch altijd latest","Pin op digest en beperk de schrijfrechten van de publicerende identiteit","Laat applicaties als registry admin inloggen"],[2],"Digestpinning borgt de artifactidentiteit, beperkte write-rechten beperken wijzigingen; admin en zwevende tags vergroten juist het vertrouwen in veranderbare referenties.","Advanced"],
-["C1","Een deploy verwijst naar contoso.azurecr.io/document-api:2026.12.3. Welk deel identificeert de repository?",["azurecr.io","2026.12.3","contoso","document-api"],[3],"De repository staat als pad na de loginserver. Het laatste segment na een dubbele punt is hier de tag, niet de repository.","Foundation"],
-["C1","Een vulnerability-fix wijzigt één laag van een image, maar je behoudt hetzelfde versielabel. Welk gegeven verandert aantoonbaar bij de nieuwe inhoud?",["De DNS-naam van de registry","De repositorynaam noodzakelijkerwijs","De Azure-subscription-ID","De manifestdigest"],[3],"Een laagwijziging leidt tot een andere verwijzing in het manifest en dus een andere digest; naamgeving en subscription volgen hier niet uit.","Foundation"],
-["C1","Je verwijdert een imagemanifest dat nog door de vorige release voor rollback wordt gebruikt. Dit is alleen veilig omdat die release niet actief is. Waar of onwaar?",["Onwaar","Waar"],[0],"De status van de ACA revision kan rollbackbaarheid niet garanderen als haar artifact ontbreekt; leg eerst het rollbackvenster en de image-retentie vast.","Applied"],
-["C2","Welke Azure CLI-keuze past bij een on-demand remote build met het huidige lokale pad als buildcontext?",["az containerapp revision list","az acr build met de buildcontext .","az acr login zonder verdere opdracht","az acr repository show"],[1],"acr build verstuurt de buildcontext voor uitvoering; login geeft toegang en de andere opdrachten lezen metadata.","Foundation"],
-["C2","De base image krijgt een patch. Je wilt automatisch een nieuwe applicatie-image laten bouwen zonder commit.",["Configureer een KEDA cron scaler","Configureer een ACR Task met base-image-update-trigger","Configureer een App Service startup command","Configureer een dynamische ACR DNS-record"],[1],"De base-image-trigger volgt ondersteunde imageafhankelijkheden. KEDA schaalt applicaties, DNS lost adressen op en een startup command bouwt geen image.","Applied"],
-["C2","Tests moeten slagen voordat een definitieve tag naar de registry gaat. Hoe modelleer je dit in ACR Tasks?",["Maak een tijdgestuurde task zonder teststap","Draai gelijktijdige ongecoördineerde pushes","Gebruik een multi-step task met teststap vóór de push","Push eerst en gebruik Azure Monitor als goedkeuring"],[2],"Een expliciete taskafhankelijkheid bewaakt de volgorde; monitoring en scheduling vormen op zichzelf geen testpoort.","Applied"],
-["C2","Je wilt nachtelijk opnieuw bouwen om dependency-drift vroeg te zien, ook zonder codewijzigingen.",["Maak een zone-redundante registry","Zet een App Service Always On instelling","Gebruik alleen een committrigger","Configureer een timertrigger op een ACR Task"],[3],"Een timer initieert uitvoering zonder commit; Always On en redundantie beïnvloeden hosting of beschikbaarheid, niet de buildkalender.","Applied"],
-["C2","De remote build faalt doordat config/test.json ontbreekt terwijl het lokaal bestaat. Welke twee controles zijn het eerst logisch?",["Controleer de regels van .dockerignore","Controleer de Service Bus delivery count","Controleer de webapp-sticky settings","Controleer de gekozen buildcontext"],[0,3],"ACR Tasks bouwt met de verzonden context; .dockerignore kan een lokaal bestaand bestand uitsluiten. Messaging en slotconfig zijn niet betrokken.","Applied"],
-["C2","De buildtask moet een tweede private ACR lezen. Je wilt geen langlevend wachtwoord opslaan. Wat is het passendste uitgangspunt?",["De robot een Key Vault owner-account geven","Publieke toegang tot alle images","Taskidentity met passende pull-toegang op de bronregistry","De applicatie na de build opnieuw in Docker laten inloggen"],[2],"De bouwstap moet zelf het bronartifact kunnen lezen. Identity en least privilege vermijden credentials in CI; een runtime-login komt te laat.","Advanced"],
-["C2","Een ontwikkelaar zegt: ‘De ACR Task is geslaagd, dus Azure heeft de actieve applicatiecode vervangen.’ Waar of onwaar?",["Waar","Onwaar"],[1],"Een build/push publiceert een artifact; uitrol is een afzonderlijke stap tenzij een expliciete deploystap is ingericht.","Foundation"],
-["C3","Een container luistert op 8080, maar App Service routeert nog naar de standaardpoort. Wat leg je eerst naast elkaar?",["De ACR-retentie en de Redis-TTL","De luisterpoort en de routingconfig van het gebruikte containermodel","De Cosmos-partitionkey en de OS-versie","De slotnaam en de PostgreSQL-schemaowner"],[1],"Routing moet de luisterpoort bereiken; het specifieke instelpunt verschilt tussen klassiek en sidecar-enabled. De andere paren diagnosticeren de netwerkpoort van het containerproces niet.","Applied"],
-["C3","Een waarde moet in staging anders zijn en niet naar productie meeverhuizen bij een swap.",["Kopieer beide slotwaarden naar één ACR-tag","Stel de waarde als Windows-registersleutel in","Markeer de setting als deployment slot setting","Leg de waarde vast in de Dockerfile"],[2],"Een sticky slot setting blijft aan het slot gekoppeld; een Dockerfilewaarde is artifactgebonden en een tag is geen App Service-configuratie.","Applied"],
-["C3","Welke wijziging voorkomt dat een databasewachtwoord in elke gepushte imagelaag blijft staan?",["Zet de registry op private","Verander de image tag","Overschrijf de ENV-waarde in een volgende laag","Verwijder het geheim uit de build en gebruik runtime Key Vault-referentie"],[3],"Een nieuwe leegmakende laag herstelt oude lagen niet; private opslag en tags nemen het lek niet weg. Roteer eerder ingesloten credentials eveneens.","Advanced"],
-["C3","Welke twee voorwaarden zijn nodig om een door de webapp beheerde identiteit een private registry-image te laten ophalen?",["Geef die identiteit passende pull-toegang op de registry","Geef alleen Contributor op de App Service zelf","Voeg de productiesleutel toe aan het Git-repo","Configureer App Service om managed identity voor de image-pull te gebruiken"],[0,3],"Runtime moet de identiteit daadwerkelijk gebruiken en deze moet pull-rechten hebben; de resource beheren geeft geen universele data-access.","Advanced"],
-["C3","Je wilt testinstellingen lezen in de Python-app zonder configuratiebestand in de image. Hoe staan normale App Service app settings ter beschikking?",["Als automatisch aangemaakte Python-modules","Als Cosmos SDK connection object","Als omgevingsvariabelen voor de app","Als persistent gemounte Kubernetes Secrets"],[2],"App Service injecteert app settings als omgeving; je toepassing moet de waarden zelf lezen en interpreteren.","Foundation"],
-["C3","De slot-swap staat gepland na een smoke test. Welke test signaleert dat de nieuwe container daadwerkelijk bruikbaar is?",["Alleen het subscription-ID vergelijken","Een HTTP-check op een staging endpoint met een minimale dependency-check","Alleen bevestigen dat de tag bestaat in ACR","Alleen zien dat de Dockerfile committed is"],[1],"Imagegepubliceerd en configuratie-aanwezig zijn geen runtimebewijs. Verifieer een werkelijk werkende route, bij voorkeur zonder destructieve acties.","Applied"],
-["C3","App Service rapporteert 502 na nieuwe image. Het proces schrijft direct een stacktrace en stopt. Wat onderzoek je eerst?",["De Event Grid dead-letterlocatie","Containerstartup en vereiste runtimeconfig in de logs","De default Cosmos consistency","De retention van een App Insights-workspace"],[1],"Bij een exit tijdens startup komt de app niet aan luisteren toe. Andere services zijn pas in scope als de crashdiagnostiek ernaar verwijst.","Applied"],
-["C4","Je wilt 5% van het HTTP-verkeer naar een nieuwe Container Apps revision sturen. Welk revisiemodel past?",["Een AKS HPA met 5% CPU","Alleen de image tag wijzigen in ACR","Multiple revision mode met ingress traffic weights","Single revision mode met minReplicas 5"],[2],"Gewichten routeren verzoeken over actieve revisions; capaciteitsinstellingen en imagetags stellen geen procentuele canaryverdeling in.","Applied"],
-["C4","Welke wijziging levert typisch een nieuwe ACA revision op?",["Een nieuwe Resource Group-tag","Een aangepast app-breed secret zonder templatewijziging","Een gewijzigde trafficverdeling tussen bestaande revisions","Een nieuwe containerimage in de revision template"],[3],"Templatewijzigingen zijn revision scoped. Traffic en secrets zijn app scoped; bestaande revisions kunnen voor geheime waardes wel een restart nodig hebben.","Applied"],
-["C4","Een oude revision is gedeactiveerd. Hoe hergebruik je hem voor rollback als de image en instellingen nog bruikbaar zijn?",["Pas de oude revision immutably bij in het registryportaal","Stuur een SB-message met rollback=true","Verwijder de ACR-loginserver","Activeer de oude revision en richt traffic opnieuw in"],[3],"Heractivatie en routing gebruiken de bewaarde revision; berichtverwerking en DNS/registryverwijdering sturen geen revision-traffic.","Advanced"]
- ,["C4","Waarom is een revision label handig tijdens canarytests?",["Het maakt requests naar UDP mogelijk","Het wijzigt automatisch alle Azure-rollen","Het geeft een eigen route naar de gelabelde revision zonder de reguliere verdeling af te wachten","Het verhoogt de maxReplicas permanent"],[2],"Een revision-label routeert naar de gelabelde versie; het verandert noch authorization, transporttype, noch replica-aantallen.","Applied"],
-["C4","Een nieuwe revision blijft onready. Wat is bij een veilige overgang het belangrijkste signaal om nog geen volledig verkeer over te zetten?",["Dat het branchlabel productie heet","Het ontbreken van een succesvolle readiness check","Dat de registry dezelfde subscription gebruikt","Een ongebruikte Redis-index"],[1],"Readiness is bedoeld om klaarheid voor verkeer te bepalen; administratieve labels of andere services zijn hiervoor geen bewijs.","Foundation"],
-["C4","Een databasepool gebruikt nog een oude app secret na rotatie. De AcA-template is gelijk gebleven. Welke actie is plausibel en wat moet je testen?",["Wacht alleen omdat app-brede secrets altijd in actieve processen doorstromen","Restart of rol de betrokken revision opnieuw uit en test nieuwe connecties","Verhoog alleen de request timeout","Verwijder alle revision traffic weights"],[1],"App-brede secretwijziging maakt niet vanzelf een nieuwe revision; verifieer op actieve processen dat nieuwe connecties met het actuele credential lopen.","Advanced"],
-["C4","Een revision draait goed op zijn gelabelde endpoint maar productie toont de vorige versie. Welke evidence is het meest direct relevant?",["De target Azure-regionnaam","De max socket idle timeout van Redis","De trafficverdeling van app ingress","Het tijdstip van de ACR build"],[2],"Een gezonde gelabelde route zegt niets over het reguliere verkeer; de ingress-verdeling bepaalt welke revision de reguliere route bedient.","Applied"],
-["C4","Welke twee nadelen kunnen ontstaan wanneer tegelijk meerdere revisions naar dezelfde queue luisteren?",["De queue stopt zodra een app meerdere revisions heeft","Alle queue messages krijgen gegarandeerd dezelfde versie","HTTP traffic weights bieden geen isolatie voor queuereceivers","Beide versies kunnen concurrerend berichten verwerken"],[2,3],"Ingress stuurt HTTP maar niet message consumption. Houd compatibele payloads en idempotency overeind of scheid testqueues.","Expert"],
-["C5","De worker hoort nul replicas te hebben als er geen berichten zijn en te starten bij backlog. Welke ACA-config past?",["Alleen CPU-rule zonder schaalminimum te controleren","Traffic 100% naar oude revision","App Service slot least connections","minReplicas 0 en externe queue-scale rule"],[3],"Een backlog-trigger kan activiteit ontdekken bij nul; CPU is niet meetbaar als er geen worker draait en routing bepaalt dat niet.","Applied"],
-["C5","De scaler mag de queue observeren maar connectiegegevens mogen niet in broncode. Wat configureer je?",["Alleen een Bearer-header op HTTP ingress","Een onbeschermd beheerwachtwoord in YAML","Een ondersteunde managed identity-auth voor de scale rule met passende rechten","Een DNS CNAME voor de queue"],[2],"De scaler moet afzonderlijk bronnen kunnen raadplegen. Ingressauth en DNS geven geen datarechten.","Advanced"],
-["C5","Waarom leidt verlagen van de schaaldoelwaarde per replica doorgaans tot meer replicas bij gelijke backlog?",["De wijziging beïnvloedt alleen startup probes","Minder toegestane werkeenheden per replica maakt de berekende vraag groter","De queue verhoogt dan het aantal partition keys","Verlagen schakelt KEDA uit"],[1],"De targetverhouding is een invoer voor berekening; minimum en maximum begrenzen het resultaat. Partities en probes zijn apart.","Applied"],
-["C5","De queue groeit ondanks maxReplicas en alle replicas zijn al actief. Welke bevinding leidt het beste naar de juiste wijziging?",["Verdubbel max steeds zonder afhankelijkheden te meten","Bepaal eerst of downstream throughput of worker-capaciteit begrenst","Schakel de registry in premium om","Maak ingress extern bereikbaar"],[1],"Een downstreambottleneck verergert mogelijk bij meer workers. Los de daadwerkelijke limiet op; bereikbaarheid van HTTP en ACR zegt hier weinig.","Expert"],
-["C5","Voor een HTTP-API die zonder merkbare cold start moet reageren, wat is een directe configuratiehefboom?",["Verlaag minReplicas naar nul","Verplaats alle requests naar een interne queue zonder API","Houd met minReplicas ten minste één replica warm","Activeer alleen een langere DNS-TTL"],[2],"Minimaal een warme replica vermindert scale-from-zero-latency, met mogelijke kosten. DNS-TTL levert geen warm proces.","Applied"],
-["C5","Een worker heeft geen ingress en geen schaalregel die werk kan signaleren zodra er nul replicas zijn. Wat is een degelijk herstel?",["Geef het Kubernetes-manifest een andere naam","Verhoog de maximale grootte van het containerimage","Voeg een Redis-index toe","Stel minReplicas boven nul in of voeg een geschikte externe scaleregel toe"],[3],"Een warm minimum houdt verwerking op gang; een externe trigger kan activiteit bij nul zien. De andere wijzigingen maken werk niet observeerbaar.","Advanced"],
-["C5","De app verwerkt berichten met zichtbare pieken en dalen per minuut. Je wilt opschalen bij backlogs die korte bursts overleven, maar snel schalen is niet altijd wenselijk.",["Stel altijd maxReplicas op één","Sluit alle actieve messages direct af zonder verwerking","Gebruik een permanente pollinglus in de browser","Meet backlog, verwerkingstijd en replikaanslag voordat je polling/cooldown en schaalgrenzen afstemt"],[3],"Scale-policy moet doorvoer, jitter en acquisitietijd afwegen. Verlies van berichten of browserpolling is geen bruikbare schaalcontrole.","Expert"],
-["C6","Service heeft selector app=docs. Deploymentpoden dragen label app=worker. Wat verklaart het wegvallen van verkeer?",["Kubernetes wijzigt selector ad hoc op basis van DNS","De Service neemt Deploymentnaam automatisch over","De Service selecteert geen passende pods","Een Pod kan nooit via Services worden bereikt"],[2],"De labels moeten overeenstemmen; naamgeving of DNS verandert de selectieregels niet.","Foundation"],
-["C6","Welke manifestcombinatie modelleert gewenste replica’s en een stabiel intern endpoint voor een stateless API?",["Eén naked Pod met alleen containerPort","Deployment met ClusterIP Service","CronJob met Event Grid topic","StatefulSet zonder selectors en zonder Service"],[1],"Deployment onderhoudt replicas en ClusterIP geeft een intern endpoint. ContainerPort op een Pod creëert geen stabiele dienst.","Applied"],
-["C6","Je wilt dat pods ondanks een rollout alleen verkeer ontvangen als downstreamhandshake geslaagd is. Kies de juiste probe.",["livenessProbe alleen","readinessProbe","Een Event Grid subjectfilter","Een inspectie van de ACR-tag"],[1],"Readiness stuurt de endpointselectie. Liveness gaat over herstarten en registry of Event Grid observeert niet de pod-readiness.","Applied"],
-["C6","Een manifest zet resources.requests.cpu op 100m en limits.cpu op 500m. Wat klopt?",["CPU-limits doden het proces zodra 501m nodig is","Requests garanderen exact 100m gemeten verbruik","Scheduler plant op de request; de limit kan uitvoering boven de limiet throttlen","De scheduler plant altijd op 500m"],[2],"Requests ondersteunen planning en relatieve toedeling; limits begrenzen. CPU-throttling is niet hetzelfde als een geheugen-OOM.","Advanced"],
-["C6","Welke wijziging veroorzaakt normaliter een Deployment rollout?",["Wijzig labels op een losgekoppelde Service","Herschik regels in een gelijkwaardig YAML zonder verandering","Wijzig uitsluitend metadata.annotation van de Deployment","Wijzig containerimage in spec.template"],[3],"De podtemplatehash bepaalt nieuwe ReplicaSets; metadata buiten de template en losse Services veranderen de podtemplate niet.","Applied"],
-["C6","Een migratiescript moet één keer tot succes lopen en mag daarna niet als API-worker blijven draaien. Welk workloadobject past?",["Deployment","DaemonSet","HorizontalPodAutoscaler","Job"],[3],"Een Job modelleert eindig werk. Deployment en DaemonSet onderhouden actieve pods; een HPA schaalt andere workloads.","Foundation"],
-["C6","Een Service luistert op 80 terwijl het containerproces op 8080 luistert. Welke keuze houdt beide consistent?",["Alleen een Ingress toevoegen zonder targetPort te wijzigen","port en targetPort beide 80","Service port 80 en targetPort 8080","Zet enkel containerPort 80 op papier"],[2],"targetPort moet overeenkomen met de werkelijke luisterpoort; declaratieve containerPort alleen verandert het proces niet.","Foundation"],
-["C6","Bij een rollout met weinig capaciteit wil je begrijpen waarom nieuwe pods Pending worden. Welke manifestgegevens zijn direct relevant?",["De versie van een oude App Service slot setting","Requests plus placement constraints van de podtemplate","De ttl van een feature flag","De Event Grid retry policy"],[1],"Requests en placement bepalen of de scheduler een geschikte node vindt. Andere Azure-configuratie lost een niet-planbare pod niet op.","Advanced"],
-["C7","Pod meldt ImagePullBackOff. Welke eerste bewijsbron geeft foutredenen over naam, netwerk of authorization?",["Alleen kubectl logs voor het nog niet gestarte proces","Pod events via kubectl describe pod","Een OpenTelemetry requestspan na succesvolle startup","Cosmos diagnostic metrics"],[1],"De imagepull gebeurt vóór het proces start; Kubernetes events tonen foutdetails. Applicatielogs bestaan mogelijk nog niet.","Applied"],
-["C7","CrashLoopBackOff is zichtbaar meteen na starten. Welke stap kan logs van de vorige containerinstantie tonen?",["kubectl get nodes uitsluitend","Een nieuw containerimage taggen met latest","kubectl logs met --previous","kubectl apply met --server-side"],[2],"Logs van de beëindigde instantie zijn via --previous opvraagbaar; get nodes toont geen appstacktrace.","Foundation"],
-["C7","Requests naar een ACA-app krijgen 503; system logs tonen OOM na image-update. Welke triage volgt logisch?",["Roteer alleen het registrywachtwoord","Activeer een Event Grid filter","Verhoog DNS-TTL","Vergelijk containergeheugengrens, werkelijke footprint en vorige revision"],[3],"OOM wijst naar geheugendruk of foute allocation. DNS, queuefilters en registrylogin verklaren een al draaiend en gekilled proces niet.","Applied"],
-["C7","Een ACA-app luistert correct, maar er zijn geen events die uitlegbaar scaling tonen. Waar kijk je voor schaalregel- en replica-events naast app-stdout?",["Alleen de browser console","Een SQL slow-query-log","Alleen image manifest history","Container Apps system logs"],[3],"Systeemlogs tonen gebeurtenissen uit het platform, terwijl console logs applicatie-output tonen. De andere bronnen tonen geen platformscaling.","Foundation"],
-["C7","Twee AKS-services hebben DNS-resolutie, maar alleen A kan database B bereiken terwijl B listen correct staat. Welke vervolgstap helpt de netwerkgrens vaststellen?",["Roteer de ACR-tag","Verhoog alleen Azure DNS-TTL","Vergelijk end-to-end bereikbaarheid vanuit de betrokken pods en NetworkPolicy","Verander enkel de Consistency level van Cosmos"],[2],"Naamresolutie alleen bewijst geen transport; beleid per source/destination kan toegang beperken. De andere stappen onderzoeken die grens niet.","Advanced"]
- ,["C7","Status 404 verschijnt uitsluitend nadat het ingress-path is gewijzigd; podprobe en directe servicecall zijn gezond. Waar begin je?",["Bouw elke base image opnieuw","Verifieer host/path matching en eventuele rewrite in de ingressconfig","Zoek eerst naar OOM in PostgreSQL","Verhoog Pod CPU-limits"],[1],"Het probleem is gelokaliseerd tussen externe route en gezonde backend. Probe of podresources zijn hier geen eerste verdachte.","Advanced"],
-["C7","De Pod is Pending. Events melden onvoldoende CPU en er is geen autoscaler-capaciteit. Wat volgt niet uit deze observatie?",["Dat de scheduler geen passende capaciteit vond","Dat de applicatie in een CrashLoop zit","Dat request en nodecapaciteit relevant zijn","Dat appstdout mogelijk ontbreekt"],[1],"Er is nog geen containerstart, dus de observatie bewijst geen crash. De overige conclusies volgen logisch uit een scheduling failure.","Applied"],
-["C7","Een 503 duikt alleen op bij één van twee ACA revisions. Wat geeft de snelste gecontroleerde vergelijking?",["Verlaag alle ingress timeouts tot 1 ms","Schakel logs uit om latency te verlagen","Stuur dezelfde probe naar beide revision-specifieke endpoints en vergelijk system/console logs","Wijzig beide revisions tegelijk"],[2],"Eén wijzigingsfactor tegelijk lokaliseert gedrag. Gelijktijdig herschrijven en logging uitschakelen verminderen diagnostische waarde.","Expert"],
-["C2","Een diagnostisch ACR Task-run werd op een ander tijdstip uitgevoerd dan de mislukte run. Wat controleer je om oorzaak en resultaat niet door elkaar te halen?",["Lees alleen ACA HTTP-accesslogs","Kies het oudste artifact zonder metadata","Pak alleen de laatste geslaagde buildlog","Inspecteer logs en identificatie van precies de mislukte task-run en zijn inputdigest"],[3],"Een specifiek run-ID bindt trigger, gebruikte invoer en logs aan hetzelfde build-event. Andere runs bewijzen niets over de mislukking.","Advanced"],
-["C7","Een AKS-webapp wordt op een drukke node OOMKilled terwijl readiness recent groen was. Welke twee bewijsbronnen zijn het nuttigst?",["Leg geobserveerde memory working set naast het tijdstip van de kill","Interpreteer HTTP 200 van gisteren als actuele diagnose","Gebruik de DNS-zone als bewijs van geheugenverbruik","Controleer last termination reason en ingestelde geheugenlimiet"],[0,3],"Kubernetes status en tijdgebonden geheugenmetrics helpen OOM te verklaren. Oude HTTP-resultaten en DNS meten geen geheugen.","Advanced"],
-["I1","Een klant uploadt twintig documenten. Elke verwerking mag door één worker opgepakt worden; andere workers moeten beschikbare jobs kunnen delen. Wat past?",["Een Event Grid filter op workernaam","Afzonderlijke topics per worker zonder subscription","Een Service Bus queue met competing consumers","Een Redis key zonder workerlogica"],[2],"Een queue verdeelt werk onder receivers; topic/subscriptions zijn voor kopieën per logische ontvanger en andere opties vormen geen betrouwbare werkwachtrij.","Foundation"],
-["I1","Dezelfde verwerkingsgebeurtenis moet naar audit én mail, met onafhankelijk herstel. Wat kies je?",["Een Log Analytics-query als broker","Een Service Bus topic met afzonderlijke subscriptions","Eén queue waar audit en mail competing receivers zijn","Eén worker die audit en mail in RAM buffert"],[1],"Een subscription is een onafhankelijk verwerkingspad voor een kopie. Competing consumers delen juist dezelfde aflevering uit één queue.","Applied"],
-["I1","De PDF-extractie schreef het resultaat al weg, maar de worker viel uit vóór Complete. Welk gedrag moet je ontwerpen?",["De database als bewijs zien dat het brokerbericht is verdwenen","Redelivery opvangen met idempotente verwerking op operation-ID","De delivery count altijd op nul resetten","Ervan uitgaan dat peek-lock precies eenmaal verwerkt"],[1],"Commit van je data en broker settlement zijn afzonderlijk. Verlies van het lock of een crash kan dezelfde opdracht opnieuw aanbieden.","Advanced"],
-["I1","Je gebruikt ReceiveAndDelete om kostbare factuurverwerking te vereenvoudigen. Het proces crasht direct na ontvangst. Wat is het primaire risico?",["Het bericht komt gegarandeerd terug na lock expiry","De producer ontvangt dezelfde body automatisch terug","Het al verwijderde bericht kan verloren zijn vóór verwerking","De broker zet elk bericht automatisch op de DLQ"],[2],"ReceiveAndDelete verstuurt en verwijdert zonder verdere settlement. PeekLock biedt de controle die de afleverkansen bewaakt.","Applied"],
-["I1","Een handler herkent een ongeldige schema-versie die niet vanzelf zal herstellen. Welke actie helpt met triage?",["De complete payload ongeredigeerd naar publieke logs sturen","Complete en verlies het bewijs","Abandon onbeperkt zonder diagnose","Dead-letter expliciet met een beknopte reden"],[3],"Dead-lettering bewaart een inspecteerbaar bericht met reden; abandon resulteert in redelivery en complete verwijdert het werk.","Applied"],
-["I1","Wanneer helpt duplicate detection zonder de noodzaak van idempotente consumers weg te nemen?",["Bij elke receivercrash na databasecommit","Bij berichten die steeds een nieuw ID krijgen","Bij legitieme identieke bodies ver uit elkaar in de tijd zonder ID-overeenkomst","Bij herhaalde sends met dezelfde MessageId binnen het ingestelde venster"],[3],"De broker dedupliceert volgens berichtidentiteit en tijdvenster, niet volgens de consumertransactie of identieke payloads.","Advanced"],
-["I1","Een berichtverwerking moet meer tijd krijgen dan het huidige PeekLock. Welke twee maatregelen horen bij een robuust ontwerp?",["Gebruik ReceiveAndDelete om locks te verlengen","Maak de verwerkingskant idempotent","Regel binnen een begrensd venster lock renewal","Vertaal ieder bericht naar een nieuw MessageId bij redelivery"],[1,2],"Renewal kan het lock behouden, maar netwerkverlies blijft mogelijk. Idempotency voorkomt dubbele duurzame effecten; ReceiveAndDelete gebruikt geen locks.","Advanced"],
-["I1","Binnen één klantdossier moet verwerking geordend blijven, verschillende dossiers mogen parallel. Welk Service Bus-mechanisme past?",["TTL op vijf seconden voor alle dossiers","Sessions met SessionId per dossier","Eén globale consumer voor alle dossiers","Duplicate detection met MessageId inhoudelijk leeg"],[1],"Sessions groeperen en ondersteunen geordende verwerking per sleutel. Eén globale worker offert de gewenste parallelliteit op; TTL en dedup regelen iets anders.","Advanced"],
-["I1","Welke rol past voor een identiteit die alleen Service Bus werk uit een queue verwerkt?",["Data Sender als extra verplichting","Data Receiver op passende scope","Contributor op de resourcegroep als vervanging voor datarechten","Service Bus namespace owner met alle acties"],[1],"De receiverrol ondersteunt ontvangen en afhandelen op de juiste data-scope. Sender kan geen receiverrol vervangen; owner is te breed en management Contributor geeft op zichzelf geen passende data-access.","Applied"],
-["I1","Berichten met type=inventory zijn niet bedoeld voor de OCR-subscription, maar verschijnen er toch. Wat controleer je eerst?",["De PostgreSQL LIMIT-clausule","De ACR imageplatformen","De subscription rules inclusief een eventuele default true rule","De lock duration van de producer"],[2],"Regels bepalen welke berichten een subscription ontvangt. Een onbedoelde all-match regel kan naast selectieve filtering blijven bestaan.","Advanced"],
-["I1","DLQ groeit door een tijdelijk verkeerde connection setting; de configuratie is hersteld. Wat is de veilige herstelvolgorde?",["Wis de DLQ zonder steekproef","Verlaag maximum delivery tot nul en wacht","Replay alles direct met telkens een nieuw operation-ID","Inspecteer redenen, kies een begrensde replay en verifieer idempotentie vóór bulkredrive"],[3],"Redrive is nieuwe verwerking en kan al uitgevoerde effecten tegenkomen. Inspectie en gecontroleerde replay houden risico en bewijs zichtbaar.","Expert"],
-["I1","De producer wil een bericht pas morgen door workers laten ophalen. Welke brokerfunctie past beter dan een eigen in-memory timer?",["PeekLock renewal","Dead-letter forwarding na elke send","TTL waardoor een bericht morgen actief wordt","Scheduled enqueue"],[3],"Scheduled enqueue bepaalt beschikbaarheid; TTL bepaalt expiratie en lock renewal werkt pas nadat een bericht is ontvangen.","Applied"],
-["I1","Een queue bewaart werk graag maximaal een uur, waarna afhandeling voor de klant geen nut meer heeft. Waar hoort die beperking primair thuis?",["De Functions HTTP timeout","Een langere acquire-lock timeout alleen","Message TTL en bewuste expired-dead-letterconfiguratie","De ACR retentie voor ongebruikte tags"],[2],"TTL limiteert berichtgeldigheid. Ontvangstlocks en HTTP-timeouts zijn aparte mechanismen; dead-lettering bij expiratie is een configureerbare keuze.","Applied"],
-["I1","De kenniswerker krijgt 403 bij ontvangen; portal toont dat haar app wel de Service Bus-namespace kan wijzigen. Wat is de beste verklaring?",["De queue eist altijd een shared key in broncode","Control-plane rechten bewijzen geen data-plane receiverrol","Een topic mag nooit worden ontvangen","Iedere 403 is een netwerkfout"],[1],"Azure resourcebeheer en brokerdata zijn verschillende rechten. Onderzoek identiteit, data-rol en scope; gebruik niet meteen een shared key.","Advanced"],
-["I2","De PDF-opslag moet onafhankelijke subscribers informeren dat iets is aangemaakt; de opslag hoeft downstream taken niet te kennen. Welke dienst past?",["Azure Managed Redis alleen","Azure Event Grid","Azure App Configuration","Azure Container Registry Tasks"],[1],"Event Grid distribueert gebeurtenissen aan abonnees; de andere opties zijn cache, buildmechanisme of instellingenopslag.","Foundation"],
-["I2","Een Event Grid-abonnement mag alleen events voor .pdf onder /incoming ontvangen. Waar beperk je deze selectie het liefst?",["In de Redis eviction policy","Door subject altijd leeg te laten","In subject prefix/suffix filters van de subscription","Met een harde vertraging op alle subscribers"],[2],"Filters beperken onnodige deliveries bij de bron; vertraging, cache en een leeg subject maken geen passende inhoudselectie.","Applied"],
-["I2","Tijdelijke HTTP-fouten leiden tot herlevering van Event Grid events. Hoe voorkom je dubbele business-effecten?",["Behandel alle HTTP-responses als verloren","Ga uit van precies-eenmaal aflevering","Geef ieder ontvangen event bij retry een willekeurig nieuw business-ID","Verwerk events idempotent met een stabiele event- of businesssleutel"],[3],"Retries kunnen duplicaten geven, zelfs als eerdere verwerking slaagde. Een stabiele sleutel verbindt afleverpogingen met één logische verwerking.","Applied"],
-["I2","Een eigen webhooksink faalt bij validatie voordat events aankomen. Welk gedrag moet je aantonen?",["Eerst alle echte events 500 geven","Een queue receiver lock nemen","Een App Service deployment slot wisselen","Correct afhandelen van het protocol voor de gebruikte Event Grid event-schema/webhookvalidatie"],[3],"Webhookvalidatie bevestigt dat de sink het abonnement accepteert. Foutresponses, lockmechanismen en slotwissels lossen de protocolvereiste niet op.","Advanced"],
-["I2","Een subscriber moet betaalde AI-verwerking alleen starten voor orders met data.sizeKB lager dan 512. Hoe reduceer je ongeschikte leveringen?",["Een vaste TTL van 512 seconden","Een subject suffix met alle getallen als één string","Een advanced filter op het numerieke dataveld","Een Redis-vectorindex op documentnaam"],[2],"Advanced filters kunnen ondersteunde eventdata vergelijken. TTL bepaalt levensduur, niet semantische selectie.","Applied"],
-["I2","Event Grid event bevat 3 MB PDF-bytes en groeit verder. Welk patroon past beter?",["Plaats langlevende secrets in subject","Meld alleen objectreferentie en kenmerken; de geautoriseerde consumer haalt het object op","Encodeer de volledige file opnieuw in meerdere kopieën in eventdata","Gebruik iedere delivery naar alle endpoints als archief"],[1],"Een event meldt wat er gebeurde; objectopslag draagt de inhoud. Dit voorkomt payloadproblemen en breed doorgeven van secrets.","Advanced"]
- ,["I2","Een subscriber kan vier uur buiten dienst zijn. Wat leg je vooraf vast om events na mislukte levering te kunnen onderzoeken?",["Alleen het topic hernoemen","Retry/TTL-beleid en geconfigureerde dead-letterlocatie met toegang","Het KEDA-target van een niet-gerelateerde app","Alleen een dashboard met succesvolle deliveries"],[1],"Gecontroleerde retry en dead-lettering ondersteunen triage buiten de live delivery; zonder een expliciete dead-letterbestemming kunnen events verloren gaan.","Advanced"],
-["I2","De auditconsumer eist een volgorde identiek aan de publicatievolgorde. Mag je dat alleen op standaard Event Grid-levering baseren?",["Ja, zolang een filter op type actief is","Ja, zolang payload kleiner is dan 1 KB","Nee, gebruik een expliciete volgordestrategie of kies passende messaging","Ja, retry garandeert FIFO"],[2],"Event Grid levert geen algemene volgordegarantie. Filters en grootte veranderen die eigenschap niet.","Advanced"],
-["I2","Kopieën van dezelfde gebeurtenis moeten op drie endpoints arriveren, met onafhankelijke filters per team. Wat leg je aan?",["Eén subject voor alles zonder subscriptions","Eén event per bestaande Docker image","Eén Service Bus queue waar drie competing receivers onderling delen","Aparte Event Grid subscriptions per team"],[3],"Onafhankelijke subscriptions maken aparte routing en leveringsafhandeling mogelijk. Competing receivers verdelen één stroom in plaats van kopieën te garanderen.","Applied"],
-["I2","Een consumentenendpoint retourneert 200 voordat duurzaam verwerken mogelijk is. Welk risico ontstaat?",["Een 200 dwingt altijd precies drie replaypogingen af","De gebeurtenis verhuist automatisch naar de DLQ","De private identity wordt hierdoor ingetrokken","Event Grid kan delivery als geslaagd zien terwijl werk na crash verloren gaat"],[3],"Bevestig ontvangst pas na verwerking of duurzaam vastleggen. Een succesvolle respons is een protocolsignaal, geen bewijs van later businesssucces.","Advanced"],
-["I2","Je definieert een eigen eventcontract en wilt dat een consumer schema-evolutie kan onderscheiden van een ander eventtype. Welke keuze helpt?",["Gebruik alleen het subscription-ID als schemaversie","Vervang eventtypen door willekeurige GUIDs per publicatie","Gebruik een stabiel eventtype en expliciete data-schema versie of contractversie","Laat elk veld ongedocumenteerd en toon schema via retrylogs"],[2],"Type benoemt betekenis, versie helpt compatibiliteit. Subscription-ID kent de payloadversie niet en logreacties zijn te laat.","Advanced"],
-["I2","Een bedrijf heeft twee use cases: een job die een worker moet afhandelen en een notificatie naar diverse autonome diensten. Welke combinatie klopt?",["Azure Monitor-alert als enige broker voor beide","Service Bus voor de job, Event Grid voor de notificatie","Event Grid voor het work-lock, ACR voor de notificatie","Redis-vectorindex voor de job, Vault voor de notificatie"],[1],"Service Bus biedt betrouwbare queue- en settlementsemantiek; Event Grid routeert meldingen naar abonnees. Andere paren voldoen niet aan beide mechanismen.","Applied"],
-["I3","Hoe onderscheid je een trigger van een binding bij een Function?",["Elke outputbinding start de invocatie","Een trigger start de invocatie; bindings kunnen data invoeren of uitvoeren","Bindings vervangen een Function-app","De trigger is altijd HTTP"],[1],"Een Function krijgt invoertrigger plus optionele bindings voor dataverbindingen; een trigger kan bijvoorbeeld ook timer of queue zijn.","Foundation"],
-["I3","De Python-app moet alleen na een bericht uit Service Bus starten, niet elke minuut scannen. Kies de passende trigger.",["HTTP trigger zonder aanroepende producer","Cosmos change-feed trigger op een ongerelateerde container","Service Bus trigger op de aangewezen entity","Timer trigger die enkel een log schrijft"],[2],"Een Service Bus trigger koppelt de uitvoeractiviteit direct aan brokerverkeer, niet aan periodieke of externe HTTP-activiteit.","Foundation"],
-["I3","Na HTTP-validatie moet een Function eenvoudig één queue-bericht publiceren, zonder dynamische settlement. Wat past?",["Een OpenTelemetry exporter als queuepublisher","Een extra App Service deployment slot","Een tweede trigger in dezelfde functie","Een passende outputbinding wanneer de vereiste configuratie ondersteund is"],[3],"Outputbindings kunnen ondersteunde writes declaratief doen. Een tweede trigger modelleert deze output niet; slot en exporter zijn geen writebindings.","Applied"],
-["I3","Waarom kan rechtstreeks SDK-gebruik geschikter zijn dan een outputbinding voor geavanceerde foutafhandeling?",["SDK-writes verliezen per definitie geen data en garanderen eenmaal verwerking","Outputbindings maken nooit writes","De runtime kan alleen SDKs voor databases gebruiken","Je kunt de write expliciet uitvoeren, uitzonderingen vangen en de reactie sturen"],[3],"Een binding kan buiten de applicatiecode de uiteindelijke write uitvoeren; met een SDK heb je meer controle, maar geen automatische exactly-once garantie.","Advanced"],
-["I3","De Function triggert vanuit een queue, maar de bindingconfig verwijst via connection naar DocumentsBus. Waar hoort die naam terug?",["Als DNS CNAME van het Functions-project","Alleen in de Python classnaam","Een passende app setting of identity-based connection configuration met die prefix","Als App Service slotnaam zonder app settings"],[2],"De binding gebruikt een configuratiereferentie voor de verbinding; een classnaam of DNS-slot levert die runtimeconfig niet.","Applied"],
-["I3","Een HTTP-trigger valideert requestdata. Wanneer past het resultaat 202 met een tracking-ID beter dan 200 ‘klaar’?",["Als autorisatie niet gelukt is","Als de API slechts duurzaam enqueue’t en later een worker draait","Als alle documentextractie al klaar is","Als de endpoint geen werk aanneemt"],[1],"202 drukt geaccepteerd async werk uit. Klaar, niet geaccepteerd en unauthorized vereisen andere semantiek.","Applied"],
-["I3","Cosmos change-feed processing moet hetzelfde item na redelivery kunnen afhandelen. Waar borg je dat?",["Door nooit exceptions te loggen","In stabiele idempotency van de downstreamside-effect","Door de leasecontainer te wissen voor elke run","Door elke delivery te beschouwen als unieke nieuwe businessoperatie"],[1],"Feed/triggerverwerking kan batches herhalen. Verlies van leases veroorzaakt reset/progressieproblemen; idempotency beschermt de bestemming.","Advanced"],
-["I3","Een Function stuurt zowel logs als correlatie-ID door. Welk patroon behoudt trace continuity tussen HTTP en Service Bus?",["Genereer altijd onafhankelijke trace IDs per component","Gebruik dezelfde fysieke client-IP als trace-ID","Draag tracecontext door op de berichtboundary en start consumer span met die context","Log alleen de browser user-agent"],[2],"Propagatie over procesgrenzen houdt producer en consumer in dezelfde logische trace; ad-hoc IDs koppelen hoogstens zoekresultaten achteraf.","Advanced"],
-["I3","Een Service Bus-handler moet poison messages onderscheiden van tijdelijke uitval. Welke architectuur voorkomt dat beide blind dezelfde uitkomst krijgen?",["Log alleen fouttekst zonder delivery-besluit","Slaap eindeloos in elke invocation","Onderdruk alle exceptions en retourneer succes","Classificeer permanente fout versus transient, en bewaak retries en dead-letterbeleid"],[3],"De afhandeling moet mislukte invoer en tijdelijk herstel niet verwarren; exceptions verbergen kan berichten ten onrechte voltooien.","Expert"],
-["I3","Een Function gebruikt managed identity voor queueverwerking. Welke twee controles horen bij 403?",["Heeft precies die identity de juiste receiver-datarol op de broker?","Deployed de Dockerfile een public registry?","Gebruikt de Python file enkel dubbele quotes?","Is de binding op de bedoelde identity-based connection geconfigureerd?"],[0,3],"Goede configuratie en data-rechten zijn beide nodig. Bestandsnotatie en registrytoegang staan los van Service Bus-authorisatie.","Applied"],
-["I3","Een team verwacht dat lokale.settings.json automatisch mee uitgerold wordt naar de Function App. Waarom faalt de productietrigger?",["Local settings maken alleen SQL-cache aan","Triggers lezen altijd alleen de Dockerfile","Lokale settings zijn niet automatisch cloud-appsettings; configureer deploymentinstellingen afzonderlijk","De service vereist altijd anonymous HTTP"],[2],"Developmentinstellingen zijn lokaal; de trigger zoekt runtimeconfig in de Function App. Anonymous HTTP is niet relevant voor niet-HTTP triggers.","Applied"],
-["I3","Je haalt processinginformatie uit een outputbinding en denkt dat de returnwaarde altijd de verzonden brokerreceipt is. Wat is correct?",["Een platformlog is een transactioneel bewijs van downstreamverwerking","De runtime interpreteert de geconfigureerde bindingoutput; dit is niet vanzelf een brokerreceipt in je Python-code","Elke Python returnwaarde is automatisch een Service Bus receipt","Een binding kan nooit een bericht verzenden"],[1],"Bindingsemantiek hangt van het outputmodel af. Expliciete ontvangst- of storingsafhandeling kan meer controle vereisen.","Advanced"],
-["I4","Na uitrol bundelt de functie eigen code maar mist azure-identity op de Linux-host. Wat onderzoek je het eerst?",["HTTP method whitelist","Dependencydeclaratie en build-output voor de target runtime","De naam van de resourcegroep uitsluitend","Event Grid retry TTL"],[1],"De host kan de library alleen importeren als het artifact passend is gebouwd. Netwerkfilters lossen een Python-importfout niet op.","Applied"],
-["I4","Je wilt beschikbaarheid van een Functions-deploy bevestigen. Welke check bewijst meer dan ‘deploy job succeeded’?",["De nieuwste image tag in een andere registry","Een gezonde browsercache","Een echte onschadelijke triggerinvocatie plus verificatie van output en logs","Een groene git-merge zonder call"],[2],"Een deployjob bevestigt vooral artifactoverdracht. Alleen invoer, verwerking en output testen de runtimeketen.","Applied"],
-["I4","Azure Functions Flex Consumption gebruikt welk deploymentmechanisme volgens de actuele documentatie?",["Classic FTP deployment als aanbevolen Flex-route","Kubernetes rolling restart via AKS-manifest als enige route","MSI-executable via portal","One Deploy"],[3],"Flex Consumption gebruikt One Deploy; deploymentmechanismen hangen af van hostingplan. AKS en FTP zijn hier geen correcte standaard.","Advanced"],
-["I4","De Function App staat in een ander runtime model dan de code verwacht. Hoe maak je dit zichtbaar vóór productie?",["Stel een langere outputbinding-interval in","Wacht op de eerste echte klant","Vergelijk uitsluitend alleen de lokaal gebruikte commit messages","Voeg controle toe voor hostingplan, Python/runtimeversie en geschiktheid van deploymentmethode"],[3],"Runtime/platformcompatibiliteit is een expliciete preflight. Andere controles tonen het mismatchrisico niet aan.","Applied"],
-["I4","Waarom leg je plan- en slotondersteuning vast voordat je een slot swap als releasepad kiest?",["Slot swaps vervangen tests van trigger en binding","Iedere Function App beschikt automatisch over onbeperkte slots","Slots zijn niet op alle Functions-hostingplannen beschikbaar","Het planningstype heeft alleen invloed op logo en naam"],[2],"Mogelijkheden variëren per plan. Een swap is bovendien geen functionele acceptatietest.","Applied"],
-["I4","Staging en productie luisteren per ongeluk naar dezelfde Service Bus-queue. Wat is het gevaar tijdens smoke tests?",["Er kan geen 403 ontstaan op de queue omdat slots bestaan","Staging kan productieberichten concurrerend verwerken","Staging kan alleen HTTP doen als zijn slot een andere URL heeft","Berichten worden automatisch per deployment slot gekopieerd"],[1],"Brokerselectie volgt de bindingconfig, niet HTTP-slotrouting. Gebruik aparte entities/identity en waar relevant sticky settings.","Expert"],
-["I4","Een net uitgerolde app bevat een fout in AzureWebJobsStorage. Wat is de eerste relevante isolatiestap?",["Verkort de DNS-TTL van alle applicatiedomeinen","Bekijk host startup logs en valideer benodigde storage toegang per hostingplan en configuratie","Zet het HTTP-protocol op versie 1.0","Wis de queue DLQ blind"],[1],"De host gebruikt storage voor platformfuncties, met specifieke eisen afhankelijk van plan/config. Een hoststartupfout hoort niet eerst in downstreamdiagnostiek.","Advanced"]
- ,["I4","Een team wil meerdere functies scheiden omdat ze uiteenlopende identiteit- en releasecycli hebben. Wat is het gebruikelijke deploymentniveau?",["Alle Functions in één subscription als ondeelbaar artifact","Een Service Bus subscription kiest welke app versie uitrolt","De Function App; splits indien aparte configuratie en deploymentgrenzen nodig zijn","Elke binding als eigen deploybaar Azure-project"],[2],"Een Function App groepeert runtimeconfiguratie en deployment. Scheiden biedt isolatie, maar voegt operationele lasten toe.","Advanced"],
-["I4","Een nieuwe app-omgeving met dezelfde code krijgt wel HTTP-responses maar nooit triggeractiviteit uit de bus. Welke check is het concreetst?",["Verlaag de uiteindelijke embeddingdimension","Verander de Cosmos metadata filter","Cache de oude code langer op de browser","Verifieer hoststatus, triggerbinding, entitynaam, identity en connection settings in deze omgeving"],[3],"HTTP-success bewijst niet dat een onafhankelijke runtime listener geconfigureerd is. Controleer het werkelijke triggerpad.","Advanced"],
-["I4","Een zipdeploy geeft succes, maar de Functions-host ontdekt geen functies. Welke artifactfout is plausibel?",["De Azure-regio heeft altijd een andere filesystem separator","De appsetting staat in het browserlocalStorage","Een oud Redis TTL is te lang","De verwachte functie-/projectbestanden, zoals host.json, staan een directorylaag te diep"],[3],"De pakketroot moet als projectroot herkenbaar zijn; een wrapper directory kan detectie verhinderen. Browser- en cacheconfig herkennen de serverartifactstructuur niet.","Advanced"],
-["I4","Je wilt één declaratieve workflow waarmee release en omgevingsconfig los van elkaar kunnen veranderen. Wat is een passende scheiding?",["Kopieer local.settings.json met credentials naar alle omgevingen","Bouw voor elke secretrotatie een nieuwe image met secret in buildargs","Immutable appartifact plus omgevingsspecifieke, afzonderlijk beheerde app settings","Lees productiecredentials uit app-stdout"],[2],"Een apart configpad voorkomt dat credentials in artifacts vastzitten en maakt promotie van hetzelfde artifact mogelijk.","Applied"],
-["I4","Na een release wordt de oude consument teruggezet. Welke check blijft essentieel voor werkelijk herstel?",["Verwijder alle nieuwere messages onmiddellijk","Controleer compatibiliteit met schema’s die tijdens de nieuwe release zijn geproduceerd","Controleer alleen dat de oude artifactdigest bestaat","Controleer alleen dat de releaseknop groen is"],[1],"Een rollback zet code terug maar niet automatisch live data of events. Test compatibiliteit met reeds geproduceerde berichten voordat je succesvol herstel claimt.","Expert"]]
+[
+  [
+    "C1",
+    "A hotfix and the previous release both use :prod. How do you make rollback restore exactly the previous bytes?",
+    [
+      "Reuse the same tag alone",
+      "Rely on the same Dockerfile",
+      "Use the latest local image",
+      "Record the previous manifest digest and deploy by digest"
+    ],
+    [
+      3
+    ],
+    "A digest identifies the content. Tags can move, and neither source code nor a local cache proves what was deployed.",
+    "Applied"
+  ],
+  [
+    "C1",
+    "You want to copy an existing image to another ACR without a local Docker daemon. What should you do?",
+    [
+      "Force KEDA reconciliation",
+      "Swap App Service slots",
+      "Use acr import with an accessible source reference",
+      "Create an alias in the DNS zone"
+    ],
+    [
+      2
+    ],
+    "ACR import transfers images on the registry side. Slots, KEDA and DNS do not copy manifests or layers.",
+    "Applied"
+  ],
+  [
+    "C1",
+    "After deleting one tag, a second tag still points to the same manifest. Which statement is correct?",
+    [
+      "An untagged manifest gets a new digest",
+      "Deleting a tag removes that reference, not necessarily the shared manifest",
+      "The second tag is always deleted as well",
+      "All layers are deleted immediately"
+    ],
+    [
+      1
+    ],
+    "A tag is a reference. Removing it changes neither the content nor its remaining references. Storage cleanup follows separate rules.",
+    "Advanced"
+  ],
+  [
+    "C1",
+    "A multi-architecture image runs on x64, but an ARM node reports no suitable manifest. What do you check first?",
+    [
+      "The Cosmos DB indexing policy",
+      "The platforms in the image index",
+      "The ingress target port",
+      "Only the ACR login server name"
+    ],
+    [
+      1
+    ],
+    "The image index maps platforms to manifests. A correct URL or ingress configuration does not create a missing ARM variant.",
+    "Applied"
+  ],
+  [
+    "C1",
+    "How can you prevent a later CI job from silently changing the selected production image?",
+    [
+      "Update the stable tag whenever you like",
+      "Always use latest",
+      "Pin by digest and restrict the publishing identity's write permissions",
+      "Let applications sign in as registry admins"
+    ],
+    [
+      2
+    ],
+    "Digest pinning fixes the artifact identity. Restricting writes limits who can change registry content; admin access and floating tags increase trust in mutable references.",
+    "Advanced"
+  ],
+  [
+    "C1",
+    "A deployment references contoso.azurecr.io/document-api:2026.12.3. Which part identifies the repository?",
+    [
+      "azurecr.io",
+      "2026.12.3",
+      "contoso",
+      "document-api"
+    ],
+    [
+      3
+    ],
+    "The repository is the path after the login server. The segment after the colon is the tag, not the repository.",
+    "Foundation"
+  ],
+  [
+    "C1",
+    "A security fix changes one layer of an image, but the version tag stays the same. What necessarily changes with the new content?",
+    [
+      "The registry's DNS name",
+      "The repository name",
+      "The Azure subscription ID",
+      "The manifest digest"
+    ],
+    [
+      3
+    ],
+    "Changing a layer changes its reference in the manifest and therefore the manifest digest. Names and subscription do not follow from that change.",
+    "Foundation"
+  ],
+  [
+    "C1",
+    "You delete an image manifest used to roll back to the previous release. Because that release is inactive, deletion is safe. True or false?",
+    [
+      "False",
+      "True"
+    ],
+    [
+      0
+    ],
+    "An inactive revision cannot be rolled back reliably if its artifact is gone. Establish the rollback window and image-retention policy first.",
+    "Applied"
+  ],
+  [
+    "C2",
+    "Which Azure CLI option starts an on-demand remote build using the current local path as its build context?",
+    [
+      "az containerapp revision list",
+      "az acr build with . as the build context",
+      "az acr login with no further command",
+      "az acr repository show"
+    ],
+    [
+      1
+    ],
+    "acr build sends the context for remote execution. Login grants access, while the other commands read metadata.",
+    "Foundation"
+  ],
+  [
+    "C2",
+    "The base image receives a patch. You want a new application image built automatically without a commit. What should you configure?",
+    [
+      "A KEDA cron scaler",
+      "An ACR Task with a base image update trigger",
+      "An App Service startup command",
+      "A dynamic ACR DNS record"
+    ],
+    [
+      1
+    ],
+    "A base image trigger follows supported image dependencies. KEDA scales apps, DNS resolves addresses, and startup commands do not build images.",
+    "Applied"
+  ],
+  [
+    "C2",
+    "Tests must pass before the final tag is pushed to the registry. How should the ACR Task model this?",
+    [
+      "Create a scheduled task without a test step",
+      "Run concurrent pushes without coordination",
+      "Run the test step before the push in a multi-step task",
+      "Push first and use Azure Monitor as an approval gate"
+    ],
+    [
+      2
+    ],
+    "An explicit task dependency enforces order. Monitoring and scheduling alone do not gate publication on passing tests.",
+    "Applied"
+  ],
+  [
+    "C2",
+    "You want a nightly rebuild to detect dependency drift even when nothing is committed. What should you configure?",
+    [
+      "A zone-redundant registry",
+      "App Service Always On",
+      "Only a commit trigger",
+      "A timer trigger for an ACR Task"
+    ],
+    [
+      3
+    ],
+    "A timer can start builds without commits. Always On and redundancy affect hosting or availability, not build scheduling.",
+    "Applied"
+  ],
+  [
+    "C2",
+    "The remote build reports that config/test.json is missing even though it exists locally. Which two checks come first?",
+    [
+      "Check .dockerignore rules",
+      "Check the Service Bus delivery count",
+      "Check sticky web app settings",
+      "Check the selected build context"
+    ],
+    [
+      0,
+      3
+    ],
+    "ACR Tasks builds from the uploaded context. .dockerignore may exclude local files; messaging and slot settings do not affect that input.",
+    "Applied"
+  ],
+  [
+    "C2",
+    "A build task needs to pull from a second private ACR without storing a long-lived password. What is the best starting point?",
+    [
+      "Give the build agent a Key Vault owner account",
+      "Make all images publicly accessible",
+      "Give the task identity appropriate pull access to the source registry",
+      "Sign the application into Docker after the build"
+    ],
+    [
+      2
+    ],
+    "The build step itself must read the source artifact. Identity and least privilege keep credentials out of CI; a runtime login is too late.",
+    "Advanced"
+  ],
+  [
+    "C2",
+    "A developer says: “The ACR Task succeeded, so Azure replaced the running application code.” True or false?",
+    [
+      "True",
+      "False"
+    ],
+    [
+      1
+    ],
+    "A build and push publish an artifact. Deployment is separate unless the workflow explicitly includes it.",
+    "Foundation"
+  ],
+  [
+    "C3",
+    "A container listens on 8080, but App Service still routes to the default port. What should you compare first?",
+    [
+      "ACR retention and Redis TTL",
+      "The listening port and routing configuration for the container hosting model",
+      "The Cosmos partition key and operating system version",
+      "The slot name and PostgreSQL schema owner"
+    ],
+    [
+      1
+    ],
+    "Routing must point to the listening port. The setting differs between classic and sidecar-enabled hosting; none of the other pairs diagnoses the process port.",
+    "Applied"
+  ],
+  [
+    "C3",
+    "A setting must differ in staging and stay with staging when slots are swapped. How should it be configured?",
+    [
+      "Copy both slot values into one ACR tag",
+      "Set its value as a Windows registry key",
+      "Mark it as a deployment slot setting",
+      "Hard-code it in the Dockerfile"
+    ],
+    [
+      2
+    ],
+    "A sticky setting stays with its slot. A Dockerfile value is tied to the artifact, and an ACR tag is not App Service configuration.",
+    "Applied"
+  ],
+  [
+    "C3",
+    "Which action keeps a database password out of the application's pushed image layers?",
+    [
+      "Make the registry private",
+      "Change the image tag",
+      "Overwrite the ENV value in a later layer",
+      "Remove the secret from the build and use a runtime Key Vault reference"
+    ],
+    [
+      3
+    ],
+    "Overwriting a value in a later layer does not repair earlier layers. Private access and tags do not remove the leak. Rotate any credentials that were embedded.",
+    "Advanced"
+  ],
+  [
+    "C3",
+    "Which two conditions let a web app's managed identity pull a private registry image?",
+    [
+      "Grant that identity appropriate pull access to the registry",
+      "Assign Contributor only on the App Service resource",
+      "Commit the production credential to Git",
+      "Configure App Service to use managed identity for the image pull"
+    ],
+    [
+      0,
+      3
+    ],
+    "App Service must actually use the identity, and that identity needs pull rights. Managing the app does not grant data access to the registry.",
+    "Advanced"
+  ],
+  [
+    "C3",
+    "The Python app must read test settings without an image configuration file. How does App Service expose normal app settings?",
+    [
+      "As automatically created Python modules",
+      "As Cosmos SDK connection objects",
+      "As application environment variables",
+      "As persistently mounted Kubernetes Secrets"
+    ],
+    [
+      2
+    ],
+    "App Service injects app settings into the environment. The application still has to read and interpret them.",
+    "Foundation"
+  ],
+  [
+    "C3",
+    "A slot swap is scheduled after a smoke test. What test shows that the new container actually works?",
+    [
+      "Only compare subscription IDs",
+      "Call a staging endpoint that checks a minimal dependency path",
+      "Only confirm the tag exists in ACR",
+      "Only confirm the Dockerfile was committed"
+    ],
+    [
+      1
+    ],
+    "A published image or matching metadata does not prove runtime health. Exercise a real route using a nondestructive test.",
+    "Applied"
+  ],
+  [
+    "C3",
+    "App Service reports 502 after a new image. The process immediately prints a stack trace and exits. What do you investigate first?",
+    [
+      "The Event Grid dead-letter destination",
+      "Container startup and required runtime configuration in the logs",
+      "The Cosmos DB default consistency",
+      "Retention for the Application Insights workspace"
+    ],
+    [
+      1
+    ],
+    "A startup crash prevents the process from listening. Investigate other services only if the crash evidence points there.",
+    "Applied"
+  ],
+  [
+    "C4",
+    "You want to route 5% of HTTP traffic to a new Container Apps revision. Which revision configuration fits?",
+    [
+      "An AKS HPA with 5% CPU",
+      "Only changing the image tag in ACR",
+      "Multiple revision mode with ingress traffic weights",
+      "Single revision mode with minReplicas set to 5"
+    ],
+    [
+      2
+    ],
+    "Traffic weights distribute requests across active revisions. Capacity settings and image tags do not establish a percentage-based canary.",
+    "Applied"
+  ],
+  [
+    "C4",
+    "Which change normally creates a new Container Apps revision?",
+    [
+      "Adding a resource group tag",
+      "Changing an app-wide secret without changing the template",
+      "Changing the traffic split between existing revisions",
+      "A new image in the revision template"
+    ],
+    [
+      3
+    ],
+    "Template changes are revision-scoped. Traffic and secrets are app-scoped, although running revisions may require a restart to see secret updates.",
+    "Applied"
+  ],
+  [
+    "C4",
+    "An old revision is inactive. How can you use it for rollback if its image and settings are still usable?",
+    [
+      "Edit the old immutable revision in the registry portal",
+      "Send a Service Bus message with rollback=true",
+      "Delete the ACR login server",
+      "Activate the old revision and reroute traffic"
+    ],
+    [
+      3
+    ],
+    "Reactivation and routing reuse the retained revision. Message processing and registry deletion do not manage traffic.",
+    "Advanced"
+  ],
+  [
+    "C4",
+    "Why are revision labels useful for canary tests?",
+    [
+      "A label enables UDP requests",
+      "A label automatically changes all Azure roles",
+      "A label gives the revision its own route apart from the normal traffic split",
+      "A label raises maxReplicas permanently"
+    ],
+    [
+      2
+    ],
+    "Revision labels route to a specific version. They do not change authorization, transport type or capacity.",
+    "Applied"
+  ],
+  [
+    "C4",
+    "A new revision never becomes ready. Which signal should prevent you from routing all traffic to it?",
+    [
+      "The branch is named production",
+      "No successful readiness check",
+      "The registry uses the same subscription",
+      "An unused Redis index"
+    ],
+    [
+      1
+    ],
+    "Readiness determines whether the app should serve traffic. Administrative labels and unrelated services are not readiness evidence.",
+    "Foundation"
+  ],
+  [
+    "C4",
+    "A database pool is still using an old app secret after rotation. The ACA template did not change. What is a plausible next step?",
+    [
+      "Wait because app-level secrets always refresh inside running processes",
+      "Restart or redeploy the affected revision and test new connections",
+      "Only increase the request timeout",
+      "Delete all revision traffic weights"
+    ],
+    [
+      1
+    ],
+    "A change to an app-level secret does not automatically create a revision. Verify that new connections from running processes use the current credential.",
+    "Advanced"
+  ],
+  [
+    "C4",
+    "A revision responds correctly on its labeled route, but production still shows the previous version. Which evidence is most relevant?",
+    [
+      "The target Azure region name",
+      "The Redis socket idle timeout",
+      "The app ingress traffic split",
+      "The ACR build timestamp"
+    ],
+    [
+      2
+    ],
+    "A successful label route does not prove production routing. The ingress split determines which revision handles the regular route.",
+    "Applied"
+  ],
+  [
+    "C4",
+    "Which two problems can arise if multiple revisions listen to the same queue at once?",
+    [
+      "The queue stops when multiple revisions are active",
+      "Every message is guaranteed to reach the same version",
+      "HTTP traffic weights do not isolate queue consumers",
+      "Both versions can compete for messages"
+    ],
+    [
+      2,
+      3
+    ],
+    "Ingress controls HTTP, not broker consumption. Keep payloads compatible and processing idempotent, or use distinct test queues.",
+    "Expert"
+  ],
+  [
+    "C5",
+    "A worker should have zero replicas when no messages exist and start when backlog appears. Which ACA configuration works?",
+    [
+      "Only a CPU rule, without checking the replica minimum",
+      "100% traffic to the old revision",
+      "App Service slot least-connections routing",
+      "minReplicas 0 with an external queue scale rule"
+    ],
+    [
+      3
+    ],
+    "A backlog trigger can detect work while scaled to zero. There is no worker CPU to measure at zero, and routing does not determine queue demand.",
+    "Applied"
+  ],
+  [
+    "C5",
+    "The scaler may observe the queue, but connection credentials must stay out of source control. What should you configure?",
+    [
+      "Only a Bearer header on HTTP ingress",
+      "An unprotected administrator password in YAML",
+      "Supported managed identity authentication for the scale rule, with appropriate permissions",
+      "A DNS CNAME for the queue"
+    ],
+    [
+      2
+    ],
+    "The scaler must authenticate to the source. HTTP ingress authentication and DNS do not grant queue data access.",
+    "Advanced"
+  ],
+  [
+    "C5",
+    "Why does a lower scaling target per replica generally request more replicas for the same backlog?",
+    [
+      "Only startup probes are affected",
+      "Fewer allowed work units per replica raises the calculated replica demand",
+      "The queue increases the number of partition keys",
+      "Reducing the target disables KEDA"
+    ],
+    [
+      1
+    ],
+    "The target ratio informs desired capacity, bounded by the replica minimum and maximum. Partitions and probes are independent.",
+    "Applied"
+  ],
+  [
+    "C5",
+    "A queue grows even though all maxReplicas are active. What finding should guide the fix?",
+    [
+      "Keep doubling the maximum without measuring dependencies",
+      "Determine whether downstream throughput or worker capacity is the bottleneck",
+      "Switch the registry to Premium",
+      "Make ingress externally reachable"
+    ],
+    [
+      1
+    ],
+    "More workers can make a downstream bottleneck worse. Identify the actual constraint rather than changing ingress or ACR.",
+    "Expert"
+  ],
+  [
+    "C5",
+    "Which setting directly reduces cold starts for a latency-sensitive HTTP API?",
+    [
+      "Reduce minReplicas to zero",
+      "Move every request to an internal queue with no API",
+      "Use minReplicas to keep at least one replica warm",
+      "Only increase the DNS TTL"
+    ],
+    [
+      2
+    ],
+    "A warm minimum reduces scale-from-zero latency, with a possible cost tradeoff. DNS TTL cannot keep a process warm.",
+    "Applied"
+  ],
+  [
+    "C5",
+    "A worker has no ingress and no rule that can detect work at zero replicas. What is a sound recovery?",
+    [
+      "Rename the Kubernetes manifest",
+      "Increase the maximum container image size",
+      "Add a Redis index",
+      "Set minReplicas above zero or add an appropriate external scale rule"
+    ],
+    [
+      3
+    ],
+    "A warm minimum keeps work processing, or an external trigger detects work at zero. The other options cannot reveal pending work.",
+    "Advanced"
+  ],
+  [
+    "C5",
+    "Message demand spikes and falls by the minute. You want to scale for sustained backlogs, not every brief burst. What should you do?",
+    [
+      "Always set maxReplicas to one",
+      "Complete active messages immediately without processing",
+      "Use a permanent polling loop in the browser",
+      "Measure backlog, processing time and replica startup before tuning polling, cooldown and scale limits"
+    ],
+    [
+      3
+    ],
+    "Tune scaling around throughput, jitter and startup. Dropping work or browser polling is not a scaling policy.",
+    "Expert"
+  ],
+  [
+    "C6",
+    "A Service selects app=docs, but Deployment pods have app=worker. Why is traffic failing?",
+    [
+      "Kubernetes changes selectors based on DNS",
+      "The Service automatically uses the Deployment name",
+      "The Service does not select matching pods",
+      "Pods can never be reached through Services"
+    ],
+    [
+      2
+    ],
+    "Labels must match the selector. Resource names and DNS do not alter selection.",
+    "Foundation"
+  ],
+  [
+    "C6",
+    "Which manifest combination maintains desired replicas and a stable internal endpoint for a stateless API?",
+    [
+      "A standalone Pod with only containerPort",
+      "Deployment with a ClusterIP Service",
+      "CronJob with an Event Grid topic",
+      "StatefulSet with neither selectors nor a Service"
+    ],
+    [
+      1
+    ],
+    "A Deployment maintains replicas and ClusterIP supplies an internal endpoint. containerPort alone creates no stable service.",
+    "Applied"
+  ],
+  [
+    "C6",
+    "During a rollout, pods must receive traffic only after their downstream handshake succeeds. Which probe fits?",
+    [
+      "livenessProbe alone",
+      "readinessProbe",
+      "An Event Grid subject filter",
+      "Inspecting the ACR tag"
+    ],
+    [
+      1
+    ],
+    "Readiness controls endpoint selection. Liveness controls restarts, while ACR and Event Grid do not observe pod readiness.",
+    "Applied"
+  ],
+  [
+    "C6",
+    "A manifest sets resources.requests.cpu to 100m and limits.cpu to 500m. Which statement is true?",
+    [
+      "CPU limits kill the process as soon as it needs 501m",
+      "The request guarantees exactly 100m measured usage",
+      "The scheduler uses the request, while the limit can throttle execution beyond its cap",
+      "The scheduler always plans for 500m"
+    ],
+    [
+      2
+    ],
+    "Requests support scheduling and resource allocation; limits constrain usage. CPU throttling is not the same as a memory OOM kill.",
+    "Advanced"
+  ],
+  [
+    "C6",
+    "Which change normally triggers a Kubernetes Deployment rollout?",
+    [
+      "Changing labels on an unrelated Service",
+      "Reordering equivalent YAML without changing its semantics",
+      "Changing only a Deployment metadata.annotation",
+      "Changing the container image in spec.template"
+    ],
+    [
+      3
+    ],
+    "The pod template changes the hash used for ReplicaSets. Deployment metadata outside the template and separate Services do not.",
+    "Applied"
+  ],
+  [
+    "C6",
+    "A migration script must run to completion once and not continue as an API worker. What Kubernetes workload fits?",
+    [
+      "Deployment",
+      "DaemonSet",
+      "HorizontalPodAutoscaler",
+      "Job"
+    ],
+    [
+      3
+    ],
+    "A Job represents finite work. Deployments and DaemonSets keep workloads running, while an HPA scales other workloads.",
+    "Foundation"
+  ],
+  [
+    "C6",
+    "A Service listens on 80 but its container process listens on 8080. Which configuration is consistent?",
+    [
+      "Add an Ingress without changing targetPort",
+      "port and targetPort both 80",
+      "Service port 80 and targetPort 8080",
+      "Only declare containerPort 80"
+    ],
+    [
+      2
+    ],
+    "targetPort must match the actual listening port. Declaring containerPort does not reconfigure the process.",
+    "Foundation"
+  ],
+  [
+    "C6",
+    "With limited cluster capacity, new pods remain Pending during a rollout. What manifest details are directly relevant?",
+    [
+      "The version of an old App Service slot setting",
+      "The pod template's resource requests and placement constraints",
+      "The TTL of a feature flag",
+      "The Event Grid retry policy"
+    ],
+    [
+      1
+    ],
+    "Requests and placement affect whether scheduling can find a suitable node. Unrelated Azure settings do not make a pod schedulable.",
+    "Advanced"
+  ],
+  [
+    "C7",
+    "A pod reports ImagePullBackOff. Which first evidence source reveals naming, network or authorization errors?",
+    [
+      "Only kubectl logs for the process that has not started",
+      "Pod events from kubectl describe pod",
+      "An OpenTelemetry request span after successful startup",
+      "Cosmos diagnostic metrics"
+    ],
+    [
+      1
+    ],
+    "Container image pulling occurs before the process starts. Kubernetes events provide pull diagnostics; application logs may not exist.",
+    "Applied"
+  ],
+  [
+    "C7",
+    "CrashLoopBackOff appears right after startup. Which action can show logs from the previous container instance?",
+    [
+      "Only kubectl get nodes",
+      "Tag a new image latest",
+      "kubectl logs with --previous",
+      "kubectl apply with --server-side"
+    ],
+    [
+      2
+    ],
+    "The --previous flag selects logs from the terminated instance. Node listings do not show application stack traces.",
+    "Foundation"
+  ],
+  [
+    "C7",
+    "An ACA app returns 503 and system logs show OOM after an image update. What is the next troubleshooting step?",
+    [
+      "Only rotate the registry password",
+      "Add an Event Grid filter",
+      "Increase the DNS TTL",
+      "Compare the container memory limit, actual footprint and previous revision"
+    ],
+    [
+      3
+    ],
+    "OOM points to memory pressure or allocation problems. DNS, queue filters and registry sign-in do not explain why a running process was killed.",
+    "Applied"
+  ],
+  [
+    "C7",
+    "An ACA app listens correctly, but there is no scaling evidence in its stdout. Where do you look for scaling rule and replica events?",
+    [
+      "Only the browser console",
+      "A SQL slow query log",
+      "Only the image manifest history",
+      "Container Apps system logs"
+    ],
+    [
+      3
+    ],
+    "System logs report platform events. Console logs capture application output, and the other sources do not describe platform scaling.",
+    "Foundation"
+  ],
+  [
+    "C7",
+    "Both AKS services resolve DNS, but only service A can reach the correctly listening database B. What helps locate the network boundary?",
+    [
+      "Rotate the ACR tag",
+      "Only increase the Azure DNS TTL",
+      "Compare end-to-end connectivity from the affected pods and inspect NetworkPolicy",
+      "Only change Cosmos consistency"
+    ],
+    [
+      2
+    ],
+    "Name resolution does not prove transport connectivity. Policy can differ by source and destination; the other actions do not test that boundary.",
+    "Advanced"
+  ],
+  [
+    "C7",
+    "A 404 appears only after an ingress path change. Pod probes and direct Service requests still work. Where do you start?",
+    [
+      "Rebuild every base image",
+      "Verify host and path matching and any ingress rewrite",
+      "First look for OOM in PostgreSQL",
+      "Increase pod CPU limits"
+    ],
+    [
+      1
+    ],
+    "The failure is between the external route and a healthy backend. CPU or registry changes are not the first diagnostic step.",
+    "Advanced"
+  ],
+  [
+    "C7",
+    "A pod is Pending. Events report insufficient CPU and the autoscaler has no capacity to add. Which conclusion does not follow?",
+    [
+      "The scheduler found no suitable capacity",
+      "The application is stuck in a crash loop",
+      "Requests and node capacity are relevant",
+      "Application stdout may not exist"
+    ],
+    [
+      1
+    ],
+    "The container has not started, so this evidence does not establish a crash. The other findings fit a scheduling failure.",
+    "Applied"
+  ],
+  [
+    "C7",
+    "Only one of two ACA revisions returns 503. What is the quickest controlled comparison?",
+    [
+      "Lower every ingress timeout to 1 ms",
+      "Disable logs to reduce latency",
+      "Send the same probe to both revision-specific endpoints and compare system and console logs",
+      "Change both revisions at once"
+    ],
+    [
+      2
+    ],
+    "Holding most factors constant helps isolate the issue. Changing both revisions or removing evidence makes diagnosis harder.",
+    "Expert"
+  ],
+  [
+    "C2",
+    "A diagnostic ACR Task ran at a different time from the failed run. How do you avoid mixing the evidence?",
+    [
+      "Read only ACA HTTP access logs",
+      "Pick the oldest artifact without metadata",
+      "Use only the last successful build log",
+      "Examine the failed run's exact ID, input digest and logs"
+    ],
+    [
+      3
+    ],
+    "A specific run ID links inputs, trigger and logs to one build. Other runs do not establish why this run failed.",
+    "Advanced"
+  ],
+  [
+    "C7",
+    "An AKS web app is OOMKilled on a busy node even though readiness was recently healthy. Which two evidence sources are most useful?",
+    [
+      "Compare measured memory working set with the kill timestamp",
+      "Use yesterday's HTTP 200 as today's diagnosis",
+      "Use the DNS zone as proof of memory usage",
+      "Check the last termination reason and configured memory limit"
+    ],
+    [
+      0,
+      3
+    ],
+    "Kubernetes status and time-aligned memory metrics help explain an OOM kill. Historical HTTP status and DNS do not measure memory.",
+    "Advanced"
+  ],
+  [
+    "I1",
+    "A customer uploads twenty documents. Each job should go to one worker, with available workers sharing the load. What fits?",
+    [
+      "An Event Grid filter on worker name",
+      "A topic per worker without subscriptions",
+      "A Service Bus queue with competing consumers",
+      "A Redis key without worker logic"
+    ],
+    [
+      2
+    ],
+    "Queues distribute jobs among receivers. Topic subscriptions provide copies to logical recipients, while the other options do not provide a reliable work queue.",
+    "Foundation"
+  ],
+  [
+    "I1",
+    "The same processing event must go to audit and email, with independent recovery. What do you choose?",
+    [
+      "A Log Analytics query as a broker",
+      "A Service Bus topic with separate subscriptions",
+      "One queue where audit and email compete for messages",
+      "One worker buffering both flows in RAM"
+    ],
+    [
+      1
+    ],
+    "Each subscription provides an independent copy. Competing consumers instead share delivery from a single queue.",
+    "Applied"
+  ],
+  [
+    "I1",
+    "A PDF extraction worker writes its result but crashes before Complete. What should the design handle?",
+    [
+      "Assume the database proves the broker message is gone",
+      "Handle redelivery by making processing idempotent on an operation ID",
+      "Always reset the delivery count to zero",
+      "Assume PeekLock provides exactly-once processing"
+    ],
+    [
+      1
+    ],
+    "The storage commit and broker settlement are separate. A crash or expired lock can cause the same job to be delivered again.",
+    "Advanced"
+  ],
+  [
+    "I1",
+    "A worker uses ReceiveAndDelete for costly invoice processing and crashes just after receipt. What is the primary risk?",
+    [
+      "The message must return when the lock expires",
+      "The producer automatically gets the same payload back",
+      "The message may already be gone before processing occurs",
+      "The broker automatically dead-letters every message"
+    ],
+    [
+      2
+    ],
+    "ReceiveAndDelete delivers and removes without further settlement. PeekLock would give the worker control over settlement.",
+    "Applied"
+  ],
+  [
+    "I1",
+    "A handler recognizes an invalid schema version that will not recover on retry. What helps triage?",
+    [
+      "Write the full unredacted payload to public logs",
+      "Complete it and discard the evidence",
+      "Abandon it forever without diagnosis",
+      "Explicitly dead-letter it with a short reason"
+    ],
+    [
+      3
+    ],
+    "Dead-lettering retains an inspectable message and reason. Abandon causes redelivery and Complete removes the work.",
+    "Applied"
+  ],
+  [
+    "I1",
+    "When does duplicate detection help without eliminating the need for idempotent consumers?",
+    [
+      "For every receiver crash after a database commit",
+      "For messages that always have a new ID",
+      "For identical bodies sent far apart without matching IDs",
+      "For repeated sends with the same MessageId inside the configured time window"
+    ],
+    [
+      3
+    ],
+    "The broker deduplicates by message identity and time window, not by consumer transaction or matching payloads.",
+    "Advanced"
+  ],
+  [
+    "I1",
+    "A job takes longer to process than its current PeekLock duration. Which two measures make the design more robust?",
+    [
+      "Use ReceiveAndDelete to extend locks",
+      "Make processing idempotent",
+      "Renew the lock within a bounded window",
+      "Assign a new MessageId to every redelivery"
+    ],
+    [
+      1,
+      2
+    ],
+    "Renewal can preserve the lock, but network failures remain possible. Idempotency protects lasting effects, and ReceiveAndDelete has no lock to renew.",
+    "Advanced"
+  ],
+  [
+    "I1",
+    "Document updates need ordered processing within each customer case, with parallelism across cases. Which Service Bus mechanism fits?",
+    [
+      "A five-second TTL for all cases",
+      "Sessions with a SessionId per case",
+      "One global consumer for every case",
+      "Duplicate detection on an empty MessageId"
+    ],
+    [
+      1
+    ],
+    "Sessions group related messages and support ordering per key. A global consumer sacrifices parallelism; TTL and duplicate detection solve different problems.",
+    "Advanced"
+  ],
+  [
+    "I1",
+    "Which role fits an identity that only processes work from a Service Bus queue?",
+    [
+      "Data Sender as an additional requirement",
+      "Data Receiver at the appropriate scope",
+      "Resource group Contributor as a substitute for data access",
+      "Service Bus namespace owner for every action"
+    ],
+    [
+      1
+    ],
+    "The receiver role permits receiving and settlement at the right data scope. Sender cannot substitute for Receiver; Owner is excessive and management Contributor alone is not data access.",
+    "Applied"
+  ],
+  [
+    "I1",
+    "Messages with type=inventory should be excluded from an OCR subscription but appear there anyway. What do you check first?",
+    [
+      "The PostgreSQL LIMIT clause",
+      "The ACR image platforms",
+      "Subscription rules, including a possible default true rule",
+      "The producer's lock duration"
+    ],
+    [
+      2
+    ],
+    "Subscription rules select the messages delivered. An unintended catch-all rule can coexist with a selective filter.",
+    "Advanced"
+  ],
+  [
+    "I1",
+    "A DLQ grew while a connection setting was wrong. The setting is now fixed. What recovery order is safest?",
+    [
+      "Clear the DLQ without examining a sample",
+      "Lower the maximum delivery count to zero and wait",
+      "Replay everything immediately with freshly generated operation IDs",
+      "Inspect reasons, replay a small batch and verify idempotency before a bulk redrive"
+    ],
+    [
+      3
+    ],
+    "Redrive repeats processing and may encounter already committed effects. Inspect and validate on a limited batch first.",
+    "Expert"
+  ],
+  [
+    "I1",
+    "A producer wants a message to become available tomorrow. What broker feature avoids an in-memory timer?",
+    [
+      "PeekLock renewal",
+      "Dead-letter forwarding after every send",
+      "A TTL that makes the message active tomorrow",
+      "Scheduled enqueue"
+    ],
+    [
+      3
+    ],
+    "Scheduled enqueue determines when a message becomes available. TTL controls expiration; locks apply after receipt.",
+    "Applied"
+  ],
+  [
+    "I1",
+    "A queue should retain useful work for up to an hour. Beyond that point, handling is pointless. What directly addresses this requirement?",
+    [
+      "The Azure Functions HTTP timeout",
+      "Only a longer lock acquisition timeout",
+      "Message TTL and deliberate dead-letter-on-expiration configuration",
+      "ACR retention for unused tags"
+    ],
+    [
+      2
+    ],
+    "TTL limits message validity. Locks and HTTP timeouts are separate; expiration dead-lettering is configurable.",
+    "Applied"
+  ],
+  [
+    "I1",
+    "A consumer receives 403, but the portal shows its app can modify the Service Bus namespace. Why?",
+    [
+      "Queue access always needs a shared key in source control",
+      "Control-plane permissions do not prove a data-plane receiver role",
+      "Topics can never be received from",
+      "Every 403 is a network failure"
+    ],
+    [
+      1
+    ],
+    "Resource management and broker data are separate. Check the identity, data role and scope before falling back to shared credentials.",
+    "Advanced"
+  ],
+  [
+    "I2",
+    "Document storage must notify independent subscribers when an object is created, without knowing downstream tasks. Which service fits?",
+    [
+      "Azure Managed Redis alone",
+      "Azure Event Grid",
+      "Azure App Configuration",
+      "Azure Container Registry Tasks"
+    ],
+    [
+      1
+    ],
+    "Event Grid routes events to subscriptions. The other options support caching, builds or configuration.",
+    "Foundation"
+  ],
+  [
+    "I2",
+    "An Event Grid subscription should receive only .pdf events under /incoming. Where should you restrict the selection?",
+    [
+      "In the Redis eviction policy",
+      "By always leaving subject empty",
+      "In the subscription's subject prefix and suffix filters",
+      "By applying a fixed delay to all subscribers"
+    ],
+    [
+      2
+    ],
+    "Subject filters reject unmatched deliveries at routing. Delay, eviction and an empty subject do not implement this selection.",
+    "Applied"
+  ],
+  [
+    "I2",
+    "Temporary HTTP failures cause Event Grid redelivery. How do you prevent duplicate business effects?",
+    [
+      "Treat every HTTP response as lost",
+      "Assume exactly-once delivery",
+      "Give each retry a random new business ID",
+      "Use a stable event or business key for idempotent processing"
+    ],
+    [
+      3
+    ],
+    "Retries can duplicate events even after processing succeeded. A stable key allows multiple deliveries to produce one logical effect.",
+    "Applied"
+  ],
+  [
+    "I2",
+    "A custom webhook sink fails subscription validation before any events arrive. What behavior must you verify?",
+    [
+      "Return 500 for every real event first",
+      "Acquire a queue receiver lock",
+      "Swap App Service deployment slots",
+      "Correct validation for the Event Grid delivery schema and webhook protocol in use"
+    ],
+    [
+      3
+    ],
+    "Webhook validation confirms that the sink accepts the subscription. Error responses, queue locks and slot swaps do not complete the validation protocol.",
+    "Advanced"
+  ],
+  [
+    "I2",
+    "A subscriber should start paid AI processing only for orders whose data.sizeKB is below 512. How do you cut irrelevant deliveries?",
+    [
+      "Set a fixed TTL of 512 seconds",
+      "Use a subject suffix with all possible numbers in one string",
+      "Use an advanced filter on the numeric data field",
+      "Use a Redis vector index on document names"
+    ],
+    [
+      2
+    ],
+    "Advanced filters compare supported event data. TTL governs lifetime and does not select events based on content.",
+    "Applied"
+  ],
+  [
+    "I2",
+    "Event Grid receives a 3 MB PDF payload in an event, and documents are growing. What pattern fits better?",
+    [
+      "Put long-lived secrets in the subject",
+      "Publish an object reference and metadata; let the authorized consumer fetch the object",
+      "Encode several full copies of the file into event data",
+      "Use deliveries to all endpoints as an archive"
+    ],
+    [
+      1
+    ],
+    "Events should describe what happened and object storage should keep bytes. This avoids large payloads and unnecessary secret distribution.",
+    "Advanced"
+  ],
+  [
+    "I2",
+    "A subscriber may be unavailable for four hours. What should you configure to investigate failed events later?",
+    [
+      "Only rename the topic",
+      "Retry/TTL policy and an accessible, configured dead-letter destination",
+      "Set the KEDA target of an unrelated app",
+      "Only build a success dashboard"
+    ],
+    [
+      1
+    ],
+    "Retry policy and dead-lettering support investigation after delivery fails. Without a configured destination failed events may be lost.",
+    "Advanced"
+  ],
+  [
+    "I2",
+    "An audit consumer requires events in exactly their publication order. Can it rely on standard Event Grid delivery alone?",
+    [
+      "Yes; use an event type filter",
+      "Yes; keep payloads below 1 KB",
+      "No; design explicit ordering or choose messaging with appropriate guarantees",
+      "Yes; retry guarantees FIFO"
+    ],
+    [
+      2
+    ],
+    "Event Grid does not guarantee delivery order. Neither filtering nor small payloads change that property.",
+    "Advanced"
+  ],
+  [
+    "I2",
+    "Three endpoints each need a copy of the same event, with different filters for each team. What do you create?",
+    [
+      "One subject without any subscriptions",
+      "One event per existing Docker image",
+      "One Service Bus queue shared by three competing receivers",
+      "Separate Event Grid subscriptions per team"
+    ],
+    [
+      3
+    ],
+    "Subscriptions independently route and deliver copies. Competing receivers share one delivery stream.",
+    "Applied"
+  ],
+  [
+    "I2",
+    "A consumer endpoint returns HTTP 200 before it can process durably. What risk does this introduce?",
+    [
+      "A 200 always forces exactly three replays",
+      "The event automatically goes to the DLQ",
+      "The private identity is revoked",
+      "Event Grid can mark delivery successful even if a later crash loses the work"
+    ],
+    [
+      3
+    ],
+    "Acknowledge after processing or a durable handoff. HTTP success does not prove that downstream business processing completed.",
+    "Advanced"
+  ],
+  [
+    "I2",
+    "You are designing a custom event contract. How can consumers distinguish schema evolution from entirely different event types?",
+    [
+      "Use only the subscription ID as the schema version",
+      "Generate random event types for every publication",
+      "Use a stable event type and an explicit data schema or contract version",
+      "Leave every field undocumented and expose the schema in retries"
+    ],
+    [
+      2
+    ],
+    "Type identifies the meaning; version adds a compatibility signal. Subscription IDs and retry logs do not communicate schema reliably.",
+    "Advanced"
+  ],
+  [
+    "I2",
+    "A company needs a job that one worker must process and a notification that several autonomous services should receive. Which pairing fits?",
+    [
+      "An Azure Monitor alert as the only broker for both",
+      "Service Bus for the job and Event Grid for the notification",
+      "Event Grid for a work lock and ACR for notifications",
+      "Redis vector search for the job and Key Vault for notifications"
+    ],
+    [
+      1
+    ],
+    "Service Bus provides queueing and settlement; Event Grid routes notifications. The other combinations do not cover both needs.",
+    "Applied"
+  ],
+  [
+    "I3",
+    "How does an Azure Functions trigger differ from a binding?",
+    [
+      "Every output binding starts an invocation",
+      "A trigger starts an invocation; bindings can supply input or carry output",
+      "Bindings replace a function app",
+      "The trigger is always HTTP"
+    ],
+    [
+      1
+    ],
+    "A function has an invocation trigger and may have other bindings. Triggers include timers and message brokers, not only HTTP.",
+    "Foundation"
+  ],
+  [
+    "I3",
+    "The Python app must start only when a Service Bus message arrives, not scan every minute. Which trigger fits?",
+    [
+      "An HTTP trigger without a caller",
+      "A Cosmos change-feed trigger on an unrelated container",
+      "Service Bus trigger for the selected entity",
+      "A timer trigger that only writes a log"
+    ],
+    [
+      2
+    ],
+    "A Service Bus trigger invokes work from broker activity rather than polling in your app or requiring a separate HTTP request.",
+    "Foundation"
+  ],
+  [
+    "I3",
+    "After HTTP validation, a function should publish one queue message without special settlement. Which option fits?",
+    [
+      "An OpenTelemetry exporter as the queue publisher",
+      "An extra App Service deployment slot",
+      "A second trigger in the same function",
+      "An appropriate output binding when it supports the required configuration"
+    ],
+    [
+      3
+    ],
+    "Output bindings can perform supported writes declaratively. Triggers, deployment slots and telemetry exporters do not model that write.",
+    "Applied"
+  ],
+  [
+    "I3",
+    "Why might direct SDK use be preferable to an output binding for detailed failure handling?",
+    [
+      "SDK writes can never lose data and always process exactly once",
+      "Output bindings never write data",
+      "The runtime can only use SDKs for databases",
+      "You can explicitly execute the write, catch errors and control the response"
+    ],
+    [
+      3
+    ],
+    "A binding may perform a write outside the main function body. Direct SDK use gives more control, not automatic exactly-once semantics.",
+    "Advanced"
+  ],
+  [
+    "I3",
+    "A function listens to a queue and the binding's connection references DocumentsBus. Where should that name resolve?",
+    [
+      "The Functions project's DNS CNAME",
+      "Only the Python class name",
+      "An appropriate app setting or identity-based connection settings with that prefix",
+      "An App Service slot name without app settings"
+    ],
+    [
+      2
+    ],
+    "The binding uses the connection name to find runtime configuration. Class and DNS names do not supply those settings.",
+    "Applied"
+  ],
+  [
+    "I3",
+    "An HTTP trigger validates input. When is 202 with a tracking ID more accurate than 200 “done”?",
+    [
+      "When authorization fails",
+      "When the API durably queues the work and a worker processes it later",
+      "When the full document extraction has completed",
+      "When the endpoint does not accept work"
+    ],
+    [
+      1
+    ],
+    "A 202 signals accepted asynchronous work. Completed, rejected and unauthorized requests have different semantics.",
+    "Applied"
+  ],
+  [
+    "I3",
+    "A Cosmos change-feed consumer must handle the same item on redelivery. Where do you enforce this?",
+    [
+      "Never log exceptions",
+      "Make the downstream side effect idempotent on a stable key",
+      "Delete the lease container before every run",
+      "Treat every delivery as a new business operation"
+    ],
+    [
+      1
+    ],
+    "Change-feed processing can repeat work. Deleting leases disrupts progress, while idempotency protects the destination.",
+    "Advanced"
+  ],
+  [
+    "I3",
+    "A function passes logs and correlation IDs. What keeps an HTTP-to-Service Bus trace connected?",
+    [
+      "Always generate independent trace IDs at each component",
+      "Use the physical client IP as the trace ID",
+      "Propagate trace context across the message boundary and use it to start the consumer span",
+      "Log only the browser user agent"
+    ],
+    [
+      2
+    ],
+    "Context propagation maintains one logical trace across process boundaries. Unrelated or improvised identifiers only support manual correlation at best.",
+    "Advanced"
+  ],
+  [
+    "I3",
+    "A Service Bus handler must distinguish poison messages from temporary outages. What design avoids giving both the same outcome?",
+    [
+      "Log only the text without deciding settlement",
+      "Sleep forever in every invocation",
+      "Suppress all exceptions and return success",
+      "Classify permanent and transient errors and monitor retry and dead-letter handling"
+    ],
+    [
+      3
+    ],
+    "Permanent input faults and transient outages need different handling. Hiding errors may incorrectly complete messages.",
+    "Expert"
+  ],
+  [
+    "I3",
+    "A function uses a managed identity to process queue messages and gets 403. Which two checks are relevant?",
+    [
+      "Verify that exact identity has the correct receiver data role",
+      "Check whether the Dockerfile publishes to a public registry",
+      "Check whether every Python string uses double quotes",
+      "Verify the binding uses the intended identity-based connection"
+    ],
+    [
+      0,
+      3
+    ],
+    "Correct connection setup and scoped broker data rights are both required. Source formatting and registry access do not grant queue access.",
+    "Applied"
+  ],
+  [
+    "I3",
+    "A team expects local.settings.json to deploy with the function app. Why might the production trigger fail?",
+    [
+      "Local settings only create a SQL cache",
+      "Triggers always read only the Dockerfile",
+      "Local settings do not automatically become cloud app settings; configure deployment settings separately",
+      "The service always requires anonymous HTTP"
+    ],
+    [
+      2
+    ],
+    "Development settings stay local. The trigger looks for its settings in the Azure app, regardless of anonymous HTTP.",
+    "Applied"
+  ],
+  [
+    "I3",
+    "A developer assumes the return value sent to an output binding is always the broker's send receipt. What is correct?",
+    [
+      "A platform log provides transactional proof of downstream processing",
+      "The runtime interprets the binding output; the value is not automatically a broker receipt in Python",
+      "Every returned Python value is a Service Bus receipt",
+      "A binding can never send a message"
+    ],
+    [
+      1
+    ],
+    "Binding semantics depend on the configured output. Explicit send confirmation or exception handling may require more direct control.",
+    "Advanced"
+  ],
+  [
+    "I4",
+    "The deployment includes the function code, but azure-identity is missing on the Linux host. What do you check first?",
+    [
+      "The HTTP method allowlist",
+      "Dependency declarations and build output for the target runtime",
+      "Only the resource group name",
+      "The Event Grid retry TTL"
+    ],
+    [
+      1
+    ],
+    "The host imports packages from the deployed or built environment. Network filters do not resolve missing Python packages.",
+    "Applied"
+  ],
+  [
+    "I4",
+    "How do you verify a Functions deployment beyond seeing “deploy job succeeded”?",
+    [
+      "Look for the latest image tag in a different registry",
+      "Inspect browser cache health",
+      "Trigger a harmless real invocation and verify its output and logs",
+      "Check only that Git merged the change"
+    ],
+    [
+      2
+    ],
+    "Deployment success primarily confirms artifact transfer. Exercise the input-to-output path to establish runtime health.",
+    "Applied"
+  ],
+  [
+    "I4",
+    "Which deployment technology does Azure Functions Flex Consumption use according to the current documentation?",
+    [
+      "Classic FTP as the recommended Flex method",
+      "An AKS rolling restart as the only option",
+      "An MSI installer through the portal",
+      "One Deploy"
+    ],
+    [
+      3
+    ],
+    "Flex Consumption uses One Deploy. Available deployment mechanisms vary by hosting plan; neither AKS nor FTP is the Flex default.",
+    "Advanced"
+  ],
+  [
+    "I4",
+    "The function app uses a different runtime model than the code assumes. How do you catch this before production?",
+    [
+      "Increase an output binding interval",
+      "Wait for the first real customer request",
+      "Only compare local Git commit subjects",
+      "Check the hosting plan, Python/runtime version and supported deployment method"
+    ],
+    [
+      3
+    ],
+    "Runtime and hosting compatibility belong in preflight. The other checks do not expose the mismatch.",
+    "Applied"
+  ],
+  [
+    "I4",
+    "Why check hosting plan and slot availability before selecting slot swaps for releases?",
+    [
+      "A slot swap replaces trigger and binding tests",
+      "Every function app has unlimited slots automatically",
+      "Deployment slots are not available on every Functions hosting plan",
+      "The plan only affects names and branding"
+    ],
+    [
+      2
+    ],
+    "Slot support depends on the plan. A swap also does not replace functional verification.",
+    "Applied"
+  ],
+  [
+    "I4",
+    "Staging and production accidentally listen to the same Service Bus queue. What’s the risk during a smoke test?",
+    [
+      "Service Bus cannot return 403 because slots exist",
+      "Staging can compete for actual production messages",
+      "Staging can only use HTTP when it has a separate URL",
+      "Messages are automatically copied by deployment slot"
+    ],
+    [
+      1
+    ],
+    "Broker selection comes from the binding configuration, not the HTTP hostname. Separate entities and identities, and use sticky settings where appropriate.",
+    "Expert"
+  ],
+  [
+    "I4",
+    "A newly deployed app has invalid AzureWebJobsStorage configuration. What is the first useful isolation step?",
+    [
+      "Reduce the DNS TTL for every application domain",
+      "Inspect host startup logs and verify required storage access for the current plan and configuration",
+      "Switch the HTTP protocol to version 1.0",
+      "Blindly clear the queue's DLQ"
+    ],
+    [
+      1
+    ],
+    "The host uses storage for platform functions, with requirements that depend on the plan and configuration. Diagnose host startup before downstream services.",
+    "Advanced"
+  ],
+  [
+    "I4",
+    "Several functions need different identities and release cycles. What is the normal deployment boundary?",
+    [
+      "Every function in a subscription is one indivisible artifact",
+      "A Service Bus subscription chooses which version is deployed",
+      "The function app; split apps to separate configuration and release boundaries when needed",
+      "Each binding is a separately deployable resource"
+    ],
+    [
+      2
+    ],
+    "A function app groups runtime configuration and deployment. Splitting improves isolation at an operational cost.",
+    "Advanced"
+  ],
+  [
+    "I4",
+    "The same code responds over HTTP in a new environment, but Bus-triggered processing never runs. What can you check directly?",
+    [
+      "Reduce the embedding dimension",
+      "Change a Cosmos metadata filter",
+      "Extend browser caching for the old code",
+      "Host status, trigger binding, entity name, identity and connection settings in that environment"
+    ],
+    [
+      3
+    ],
+    "HTTP success does not prove a distinct trigger listener is configured. Validate the actual source-to-runtime path.",
+    "Advanced"
+  ],
+  [
+    "I4",
+    "A zip deployment succeeds, but the Functions host discovers no functions. Which package issue is plausible?",
+    [
+      "Azure regions always use different filesystem separators",
+      "App settings are stored in browser localStorage",
+      "An old Redis TTL is too long",
+      "Expected project files such as host.json are one directory level too deep"
+    ],
+    [
+      3
+    ],
+    "The host must recognize the package root. A wrapper directory may hide expected files; browser and cache settings do not affect package structure.",
+    "Advanced"
+  ],
+  [
+    "I4",
+    "You need a declarative workflow that separates releases from environment-specific configuration. What fits?",
+    [
+      "Copy local.settings.json with credentials to every environment",
+      "Rebuild the image on every rotation with the secret in a build argument",
+      "Keep an immutable app artifact and manage per-environment app settings independently",
+      "Read production secrets from app stdout"
+    ],
+    [
+      2
+    ],
+    "Separating environment configuration keeps credentials out of artifacts and lets the same artifact move across environments.",
+    "Applied"
+  ],
+  [
+    "I4",
+    "A release is rolled back to the older consumer. Which check is still essential?",
+    [
+      "Immediately delete all newer messages",
+      "Verify compatibility with message schemas produced during the newer release",
+      "Only confirm the previous artifact digest still exists",
+      "Only confirm the release button is green"
+    ],
+    [
+      1
+    ],
+    "A rollback restores code, not necessarily live data or emitted events. Test compatibility with work that already exists before declaring recovery.",
+    "Expert"
+  ]
+]

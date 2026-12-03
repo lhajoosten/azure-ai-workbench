@@ -31,8 +31,14 @@ Neither running the dashboard nor building it provisions anything in Azure.
 To verify changes from the `academy/` directory, run `npm run typecheck`,
 `npm run lint`, `npm test`, and `npm run build`. Install `mypy==2.4.1` for
 static Python checks, then run `python -m unittest discover -s tests -v` and
-`python -m mypy --strict server.py tests/test_backend.py`. From the repository
+`python -m mypy --strict server.py git_workspace.py tests`. From the repository
 root, `python3 scripts/check_academy_materials.py` validates the objective links.
+
+### Optionele Git-workflow
+
+[Start de lokale Workbench met Git](academy/README.md#lokaal-schrijven-committen-en-pushen) om toegestane oefenbestanden te schrijven, één gereviewde wijziging te committen en apart een push te bevestigen. De normale Academy-start geeft geen Git-toegang.
+
+[Architectuurbesluiten](docs/adr/) beschrijven de scheiding tussen Academy en oefenproject, de lokale Git-grens en het voorstel voor GitHub App-autorisatie.
 
 ## The application
 
@@ -79,4 +85,4 @@ Curriculum mapping reviewed on 2026-12-03. Recheck the official objectives befor
 
 ## License
 
-[MIT](LICENSE).
+[MIT](LICENSE), inclusief de eigen Academy-code. De [third-party notices](academy/THIRD_PARTY.md) blijven van toepassing op externe componenten.

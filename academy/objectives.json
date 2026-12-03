@@ -1,29 +1,164 @@
 [
-["C1","Azure Container Registry","Image lifecycle, tags en digests","https://learn.microsoft.com/azure/container-registry/container-registry-image-tag-version"],
-["C2","ACR Tasks","Builds en uitvoeringen met ACR Tasks","https://learn.microsoft.com/azure/container-registry/container-registry-tasks-overview"],
-["C3","Azure App Service","Containerdeployments, settings en secrets","https://learn.microsoft.com/azure/app-service/configure-custom-container"],
-["C4","Azure Container Apps","Environments, ingress en revisions","https://learn.microsoft.com/azure/container-apps/revisions"],
-["C5","Azure Container Apps","Event-driven scaling met KEDA","https://learn.microsoft.com/azure/container-apps/scale-app"],
-["C6","AKS","Deployments met Kubernetes-manifesten","https://learn.microsoft.com/azure/aks/learn/quick-kubernetes-deploy-cli"],
-["C7","AKS en Container Apps","Logs, events en end-to-end-connectiviteit onderzoeken","https://learn.microsoft.com/azure/container-apps/troubleshooting"],
-["D1","Cosmos DB for NoSQL","SDK-connectie en queries","https://learn.microsoft.com/azure/cosmos-db/nosql/quickstart-python"],
-["D2","Cosmos DB for NoSQL","Querykosten, indexing, consistentie en partitionering","https://learn.microsoft.com/azure/cosmos-db/nosql/index-policy"],
-["D3","Cosmos DB for NoSQL","Embeddings opslaan en vector search","https://learn.microsoft.com/azure/cosmos-db/nosql/vector-search"],
-["D4","Cosmos DB for NoSQL","Change feed verwerken","https://learn.microsoft.com/azure/cosmos-db/nosql/change-feed-processor"],
-["D5","Azure Database for PostgreSQL","Clientconnectie en queries","https://learn.microsoft.com/azure/postgresql/connectivity/connect-python"],
-["D6","Azure Database for PostgreSQL","Schema’s, datatypes en reguliere indexen","https://learn.microsoft.com/azure/postgresql/flexible-server/concepts-database-deployment"],
-["D7","pgvector","Vectorindexen en querylatency optimaliseren","https://learn.microsoft.com/azure/postgresql/extensions/how-to-optimize-performance-pgvector"],
-["D8","Azure Database for PostgreSQL","Compute, geheugen en storage voor vectors","https://learn.microsoft.com/azure/postgresql/flexible-server/concepts-compute-storage"],
-["D9","pgvector","Semantic retrieval en metadatafilters voor RAG","https://learn.microsoft.com/azure/postgresql/flexible-server/how-to-use-pgvector"],
-["D10","Azure Database for PostgreSQL","Connection pooling en throughput","https://learn.microsoft.com/azure/postgresql/flexible-server/concepts-pgbouncer"],
-["D11","Azure Managed Redis","Caching, TTL en invalidatie","https://learn.microsoft.com/azure/redis/overview"],
-["D12","Azure Managed Redis","Vectorindex en similarity search","https://learn.microsoft.com/azure/redis/overview-vector-similarity"],
-["I1","Azure Service Bus","Queues, topics, subscriptions en dead lettering","https://learn.microsoft.com/azure/service-bus-messaging/service-bus-messaging-overview"],
-["I2","Azure Event Grid","Custom events, filters, retries en dead lettering","https://learn.microsoft.com/azure/event-grid/delivery-and-retry"],
-["I3","Azure Functions","Serverless API’s, triggers en bindings","https://learn.microsoft.com/azure/azure-functions/functions-triggers-bindings"],
-["I4","Azure Functions","Function Apps configureren en leveren","https://learn.microsoft.com/azure/azure-functions/functions-deployment-technologies"],
-["S1","Azure Key Vault","Secret retrieval en rotatie","https://learn.microsoft.com/azure/key-vault/secrets/secrets-best-practices"],
-["S2","Azure App Configuration","App-configuratie opslaan en ophalen","https://learn.microsoft.com/azure/azure-app-configuration/overview"],
-["S3","Azure Monitor / OpenTelemetry","Distributed trace context en spans","https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-enable"],
-["S4","Azure Monitor / KQL","Logs en metrics onderzoeken met KQL","https://learn.microsoft.com/azure/azure-monitor/logs/get-started-queries"]
+  [
+    "C1",
+    "Azure Container Registry",
+    "Image lifecycle, tags, and digests",
+    "https://learn.microsoft.com/azure/container-registry/container-registry-image-tag-version"
+  ],
+  [
+    "C2",
+    "ACR Tasks",
+    "Build and run images with ACR Tasks",
+    "https://learn.microsoft.com/azure/container-registry/container-registry-tasks-overview"
+  ],
+  [
+    "C3",
+    "Azure App Service",
+    "Container deployments, settings, and secrets",
+    "https://learn.microsoft.com/azure/app-service/configure-custom-container"
+  ],
+  [
+    "C4",
+    "Azure Container Apps",
+    "Environments, ingress, and revisions",
+    "https://learn.microsoft.com/azure/container-apps/revisions"
+  ],
+  [
+    "C5",
+    "Azure Container Apps",
+    "Event-driven scaling with KEDA",
+    "https://learn.microsoft.com/azure/container-apps/scale-app"
+  ],
+  [
+    "C6",
+    "AKS",
+    "Deployments using Kubernetes manifests",
+    "https://learn.microsoft.com/azure/aks/learn/quick-kubernetes-deploy-cli"
+  ],
+  [
+    "C7",
+    "AKS and Container Apps",
+    "Investigate logs, events, and end-to-end connectivity",
+    "https://learn.microsoft.com/azure/container-apps/troubleshooting"
+  ],
+  [
+    "D1",
+    "Cosmos DB for NoSQL",
+    "SDK connectivity and queries",
+    "https://learn.microsoft.com/azure/cosmos-db/nosql/quickstart-python"
+  ],
+  [
+    "D2",
+    "Cosmos DB for NoSQL",
+    "Query costs, indexing, consistency, and partitioning",
+    "https://learn.microsoft.com/azure/cosmos-db/nosql/index-policy"
+  ],
+  [
+    "D3",
+    "Cosmos DB for NoSQL",
+    "Store embeddings and run vector search",
+    "https://learn.microsoft.com/azure/cosmos-db/nosql/vector-search"
+  ],
+  [
+    "D4",
+    "Cosmos DB for NoSQL",
+    "Process the change feed",
+    "https://learn.microsoft.com/azure/cosmos-db/nosql/change-feed-processor"
+  ],
+  [
+    "D5",
+    "Azure Database for PostgreSQL",
+    "Client connectivity and queries",
+    "https://learn.microsoft.com/azure/postgresql/connectivity/connect-python"
+  ],
+  [
+    "D6",
+    "Azure Database for PostgreSQL",
+    "Schemas, data types, and conventional indexes",
+    "https://learn.microsoft.com/azure/postgresql/flexible-server/concepts-database-deployment"
+  ],
+  [
+    "D7",
+    "pgvector",
+    "Optimize vector indexes and query latency",
+    "https://learn.microsoft.com/azure/postgresql/extensions/how-to-optimize-performance-pgvector"
+  ],
+  [
+    "D8",
+    "Azure Database for PostgreSQL",
+    "Compute, memory, and storage for vector workloads",
+    "https://learn.microsoft.com/azure/postgresql/flexible-server/concepts-compute-storage"
+  ],
+  [
+    "D9",
+    "pgvector",
+    "Semantic retrieval and metadata filters for RAG",
+    "https://learn.microsoft.com/azure/postgresql/flexible-server/how-to-use-pgvector"
+  ],
+  [
+    "D10",
+    "Azure Database for PostgreSQL",
+    "Connection pooling and throughput",
+    "https://learn.microsoft.com/azure/postgresql/flexible-server/concepts-pgbouncer"
+  ],
+  [
+    "D11",
+    "Azure Managed Redis",
+    "Caching, TTL, and invalidation",
+    "https://learn.microsoft.com/azure/redis/overview"
+  ],
+  [
+    "D12",
+    "Azure Managed Redis",
+    "Vector indexing and similarity search",
+    "https://learn.microsoft.com/azure/redis/overview-vector-similarity"
+  ],
+  [
+    "I1",
+    "Azure Service Bus",
+    "Queues, topics, subscriptions, and dead lettering",
+    "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-messaging-overview"
+  ],
+  [
+    "I2",
+    "Azure Event Grid",
+    "Custom events, filters, retries, and dead lettering",
+    "https://learn.microsoft.com/azure/event-grid/delivery-and-retry"
+  ],
+  [
+    "I3",
+    "Azure Functions",
+    "Serverless APIs, triggers, and bindings",
+    "https://learn.microsoft.com/azure/azure-functions/functions-triggers-bindings"
+  ],
+  [
+    "I4",
+    "Azure Functions",
+    "Configure and deploy function apps",
+    "https://learn.microsoft.com/azure/azure-functions/functions-deployment-technologies"
+  ],
+  [
+    "S1",
+    "Azure Key Vault",
+    "Secret retrieval and rotation",
+    "https://learn.microsoft.com/azure/key-vault/secrets/secrets-best-practices"
+  ],
+  [
+    "S2",
+    "Azure App Configuration",
+    "Store and retrieve app configuration",
+    "https://learn.microsoft.com/azure/azure-app-configuration/overview"
+  ],
+  [
+    "S3",
+    "Azure Monitor / OpenTelemetry",
+    "Distributed trace context and spans",
+    "https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-enable"
+  ],
+  [
+    "S4",
+    "Azure Monitor / KQL",
+    "Investigate logs and metrics with KQL",
+    "https://learn.microsoft.com/azure/azure-monitor/logs/get-started-queries"
+  ]
 ]

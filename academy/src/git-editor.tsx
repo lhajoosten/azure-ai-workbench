@@ -14,6 +14,12 @@ import {
   type GitStatus,
   type ReviewDiff,
 } from './git-client.ts';
+import {
+  contextChanged,
+  draftByteBudget,
+  FILE_BYTE_LIMIT,
+  reviewClipboardText,
+} from './git-editor-state';
 
 function explain(error: unknown): string {
   const c = error instanceof Error ? error.message : 'git_unavailable';
@@ -21,7 +27,9 @@ function explain(error: unknown): string {
     git_editor_disabled: 'Start the local Academy with --workbench-repo.',
     path_not_allowed: 'Choose an allowed practice file such as src/main.py or tests/test_api.py.',
     invalid_path: 'Choose an allowed relative practice path.',
-    file_revision_conflict: 'The file has changed. Copy your draft and reopen it.',
+    file_revision_conflict:
+      'The file changed on disk. Your draft is still here. Copy any edits you want to keep before reloading.',
+    file_too_large: 'The service rejected this file size. Reduce the draft and try again.',
     push_head_conflict: 'The branch has changed. Review the current commit before pushing.',
     index_not_clean: 'There are staged changes. Handle those first with your normal Git tools.',
     practice_branch_required:
@@ -58,13 +66,27 @@ export function GitEditor() {
   const [failure, setFailure] = useState('');
   const [busy, setBusy] = useState(false);
   const [pushConfirm, setPushConfirm] = useState(false);
+  const [recovery, setRecovery] = useState(false);
+  const [reloadConfirm, setReloadConfirm] = useState(false);
   const runRef = useRef<AbortController | null>(null);
   const dirty = file !== null && draft !== file.content;
+  const budget = draftByteBudget(draft);
+  useEffect(() => {
+    if (!dirty) return;
+    function warnBeforeUnload(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+    window.addEventListener('beforeunload', warnBeforeUnload);
+    return () => window.removeEventListener('beforeunload', warnBeforeUnload);
+  }, [dirty]);
   useEffect(() => {
     if (!local) return;
     const c = new AbortController();
     inspect(c.signal)
-      .then(setStatus)
+      .then((value) => {
+        if (!c.signal.aborted) setStatus(value);
+      })
       .catch((error) => {
         if (!c.signal.aborted) setFailure(explain(error));
       });
@@ -83,7 +105,13 @@ export function GitEditor() {
     setPushConfirm(false);
     action(c.signal)
       .catch((error) => {
-        if (!c.signal.aborted) setFailure(explain(error));
+        if (c.signal.aborted) return;
+        if (error instanceof Error && error.message === 'file_revision_conflict') {
+          setRecovery(true);
+          setDiff(null);
+        }
+        if (error instanceof Error && error.message === 'push_head_conflict') setDiff(null);
+        setFailure(explain(error));
       })
       .finally(() => {
         if (runRef.current === c) runRef.current = null;
@@ -96,6 +124,32 @@ export function GitEditor() {
     setPath(value.path);
     setDraft(value.content);
     setDiff(null);
+    setRecovery(false);
+    setReloadConfirm(false);
+  }
+  function refresh() {
+    run(async (signal) => {
+      setDiff(null);
+      setReloadConfirm(false);
+      const current = await inspect(signal);
+      setStatus(current);
+      if (file && status && contextChanged(status, current)) {
+        setRecovery(true);
+        setFeedback(
+          'Branch or HEAD changed. The editor text is preserved; reload the file before writing.',
+        );
+      } else {
+        setFeedback('Git snapshot refreshed. Editor text unchanged.');
+      }
+    });
+  }
+  function requestReload() {
+    if (!file) return;
+    if (dirty) {
+      setReloadConfirm(true);
+      return;
+    }
+    run((signal) => load(file.path, signal));
   }
   if (!local)
     return (
@@ -109,7 +163,7 @@ export function GitEditor() {
         </p>
       </Card>
     );
-  if (!status?.enabled)
+  if (!status || (!status.enabled && !file))
     return (
       <Card className="git-editor">
         <h3>
@@ -117,11 +171,14 @@ export function GitEditor() {
         </h3>
         <p>Connect your practice checkout at startup:</p>
         <pre>
-          <code>python server.py --workbench-repo /pad/naar/azure-ai-workbench</code>
+          <code>python server.py --workbench-repo /path/to/azure-ai-workbench</code>
         </pre>
         <p>
           Work on your own branch under <code>practice/</code> or <code>academy/</code>.
         </p>
+        <Button onClick={refresh} disabled={busy || (!status && !failure)}>
+          Refresh Git snapshot
+        </Button>
         {failure && (
           <p role="alert" className="bad">
             {failure}
@@ -139,6 +196,18 @@ export function GitEditor() {
           <GitBranch size={13} /> {status.branch || 'No active branch'}
         </Badge>
       </div>
+      <section className="row" aria-label="Git snapshot">
+        <span>
+          HEAD{' '}
+          <code title={status.head ?? undefined}>{status.head?.slice(0, 7) ?? 'Unavailable'}</code>
+        </span>
+        <span>
+          Index: {status.enabled ? (status.indexClean ? 'Clean' : 'Staged changes') : 'Unavailable'}
+        </span>
+        <Button disabled={busy} onClick={refresh}>
+          Refresh Git snapshot
+        </Button>
+      </section>
       {!status.canWrite && (
         <p className="muted">
           Read only. Writing requires a practice branch and a clean Git index.
@@ -148,7 +217,7 @@ export function GitEditor() {
         className="row"
         onSubmit={(ev) => {
           ev.preventDefault();
-          if (!path.trim() || dirty) return;
+          if (!path.trim() || dirty || busy || !status.enabled) return;
           run((signal) => load(path.trim(), signal));
         }}
       >
@@ -169,7 +238,7 @@ export function GitEditor() {
             </option>
           ))}
         </datalist>
-        <Button type="submit" disabled={busy || dirty}>
+        <Button type="submit" disabled={busy || dirty || !status.enabled}>
           Open or create
         </Button>
       </form>
@@ -188,12 +257,48 @@ export function GitEditor() {
             }}
             spellCheck={false}
             readOnly={!status.canWrite || busy}
-            maxLength={65536}
+            aria-describedby="git-byte-budget"
+            aria-invalid={!budget.canSave}
           />
+          <p
+            id="git-byte-budget"
+            className={budget.canSave ? 'muted' : 'bad'}
+            role={budget.canSave ? undefined : 'alert'}
+          >
+            {budget.size.toLocaleString('en-US')} / {FILE_BYTE_LIMIT.toLocaleString('en-US')} UTF-8
+            bytes.
+            {budget.canSave
+              ? ''
+              : ' Remove at least ' +
+                (-budget.remaining).toLocaleString('en-US') +
+                ' bytes to save.'}
+          </p>
+          {recovery && (
+            <div className="section">
+              <p>
+                Reload the on-disk file before saving or reviewing. Copy any draft text you want to
+                keep first.
+              </p>
+              <Button disabled={busy} onClick={requestReload}>
+                Reload on-disk file
+              </Button>
+              {reloadConfirm && (
+                <div className="row">
+                  <span>Reloading replaces your unsaved editor text.</span>
+                  <Button disabled={busy} onClick={() => run((signal) => load(file.path, signal))}>
+                    Discard draft and reload
+                  </Button>
+                  <Button disabled={busy} onClick={() => setReloadConfirm(false)}>
+                    Keep draft
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
           <div className="row">
             <Button
               className="primary"
-              disabled={!status.canWrite || busy || !dirty}
+              disabled={!status.canWrite || busy || !dirty || !budget.canSave || recovery}
               onClick={() =>
                 run(async (signal) => {
                   const updated = await saveFile({ ...file, content: draft }, signal);
@@ -207,7 +312,7 @@ export function GitEditor() {
               Save file
             </Button>
             <Button
-              disabled={busy || dirty}
+              disabled={busy || dirty || recovery || !status.enabled}
               onClick={() =>
                 run(async (signal) => {
                   setDiff(await showDiff(file.path, signal));
@@ -226,11 +331,39 @@ export function GitEditor() {
             <code>{diff.diff || 'No changes'}</code>
           </pre>
           {!!diff.diff && (
+            <Button
+              disabled={busy}
+              onClick={async () => {
+                setFeedback('');
+                setFailure('');
+                const text = reviewClipboardText(diff.diff);
+                if (text === null) {
+                  setFailure(
+                    'Copy blocked: the diff appears to contain a credential. Remove it before sharing.',
+                  );
+                  return;
+                }
+                try {
+                  await navigator.clipboard.writeText(text);
+                  setFeedback(
+                    'Copied the reviewed diff only. Check it for secrets before sharing.',
+                  );
+                } catch {
+                  setFailure(
+                    'Clipboard access failed. Review the diff for secrets before copying manually.',
+                  );
+                }
+              }}
+            >
+              Copy reviewed diff
+            </Button>
+          )}
+          {!!diff.diff && (
             <form
               className="row"
               onSubmit={(ev) => {
                 ev.preventDefault();
-                if (!status.canWrite || dirty) return;
+                if (!status.canWrite || dirty || recovery || busy) return;
                 run(async (signal) => {
                   const result = await commitFile(diff, message.trim(), signal);
                   setStatus(await inspect(signal));
@@ -249,7 +382,10 @@ export function GitEditor() {
                 maxLength={140}
                 placeholder="feat(api): add health endpoint"
               />
-              <Button disabled={busy || dirty || !status.canWrite || !message.trim()} type="submit">
+              <Button
+                disabled={busy || dirty || recovery || !status.canWrite || !message.trim()}
+                type="submit"
+              >
                 <GitCommitHorizontal size={16} /> Commit this file
               </Button>
             </form>
@@ -258,7 +394,7 @@ export function GitEditor() {
       )}
       <div className="row section">
         <Button
-          disabled={busy || !status.canWrite || !status.head || dirty}
+          disabled={busy || !status.canWrite || !status.head || dirty || recovery}
           onClick={() => {
             setPushConfirm(true);
             setFailure('');
@@ -266,7 +402,7 @@ export function GitEditor() {
         >
           Push current branch
         </Button>
-        {pushConfirm && status.head && (
+        {pushConfirm && !dirty && !recovery && status.canWrite && status.head && (
           <div className="row">
             <span>
               To <code>origin/{status.branch}</code> · HEAD {status.head.slice(0, 7)}. This also

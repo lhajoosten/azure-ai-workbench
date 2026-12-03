@@ -5,6 +5,13 @@ import { GitHubConnection } from './github-connection';
 import { BookOpen, ClipboardCheck, ExternalLink, FlaskConical } from 'lucide-react';
 import type { Navigate } from './model.ts';
 import { Badge, Button, Card, Separator, StudyAccordion } from './components/study-primitives';
+import {
+  assignmentNeighbors,
+  assignmentUrl,
+  EVIDENCE_LIMIT,
+  filterAssignments,
+  insertEvidenceTemplate,
+} from './workbench-study.ts';
 
 /** Deliberately limited to study material, never repository data or credentials. */
 export interface Assignment {
@@ -38,6 +45,9 @@ export function Workbench({
   onNote,
   onGo,
 }: WorkbenchProps) {
+  const [query, setQuery] = useState('');
+  const visibleAssignments = filterAssignments(assignments, query);
+  const { previous, next } = assignmentNeighbors(assignments, current.id);
   return (
     <div className="reader workbench">
       <div className="reader-header">
@@ -52,8 +62,26 @@ export function Workbench({
         <Card className="workbench-index">
           <h2>Assignments</h2>
           <p className="muted">Local warm-up · six exercises</p>
+          <label htmlFor="assignment-search">Search assignments</label>
+          <div className="row">
+            <input
+              id="assignment-search"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="ID or title"
+            />
+            {query && (
+              <Button type="button" onClick={() => setQuery('')}>
+                Clear
+              </Button>
+            )}
+          </div>
+          {visibleAssignments.length === 0 && (
+            <output className="muted">No assignments match your search.</output>
+          )}
           <nav className="workbench-links" aria-label="Local exercises">
-            {assignments.map((a) => (
+            {visibleAssignments.map((a) => (
               <Button
                 className={a.id === current.id ? 'active' : ''}
                 aria-current={a.id === current.id ? 'page' : undefined}
@@ -80,6 +108,23 @@ export function Workbench({
             </Button>
           </div>
           <h2>{current.title}</h2>
+          <nav className="row" aria-label="Assignment reading order">
+            <Button
+              type="button"
+              disabled={!previous}
+              onClick={() => previous && onGo('workbench/' + previous.id)}
+            >
+              Previous assignment
+            </Button>
+            <Button
+              type="button"
+              disabled={!next}
+              onClick={() => next && onGo('workbench/' + next.id)}
+            >
+              Next assignment
+            </Button>
+          </nav>
+          <ExerciseLink key={current.id} id={current.id} />
           <p>{current.start}</p>
           <div className="reader-callout">
             <FlaskConical size={20} />
@@ -135,6 +180,41 @@ export function Workbench({
   );
 }
 
+/** Copy the current reading route, with manual copy available when blocked. */
+function ExerciseLink({ id }: { id: string }) {
+  const [status, setStatus] = useState('');
+  const [manualLink, setManualLink] = useState('');
+  return (
+    <div>
+      <div className="row">
+        <Button
+          type="button"
+          onClick={async () => {
+            const url = assignmentUrl(window.location.href, id);
+            try {
+              await navigator.clipboard.writeText(url);
+              setManualLink('');
+              setStatus('Exercise link copied.');
+            } catch {
+              setManualLink(url);
+              setStatus('Clipboard unavailable. Copy the exercise link below.');
+            }
+          }}
+        >
+          Copy exercise link
+        </Button>
+        <output>{status}</output>
+      </div>
+      {manualLink && (
+        <label>
+          Exercise link
+          <input readOnly value={manualLink} onFocus={(event) => event.target.select()} />
+        </label>
+      )}
+    </div>
+  );
+}
+
 /** A note is private learning evidence, not a result emitted by the exercise. */
 function WorkbenchNotes({
   initial,
@@ -144,17 +224,21 @@ function WorkbenchNotes({
   onNote: (value: string) => boolean;
 }) {
   const [value, setValue] = useState(initial);
+  const [savedValue, setSavedValue] = useState(initial);
   const [status, setStatus] = useState('');
+  const dirty = savedValue !== value;
+  const templated = insertEvidenceTemplate(value);
   return (
     <form
       className="workbench-proof"
       onSubmit={(event) => {
         event.preventDefault();
-        setStatus(
-          onNote(value)
-            ? 'Study note saved.'
-            : 'Could not save. Keep this page open and try again.',
-        );
+        if (onNote(value)) {
+          setSavedValue(value);
+          setStatus('Study note saved.');
+        } else {
+          setStatus('Could not save. Keep this page open and try again.');
+        }
       }}
     >
       <h3>
@@ -164,17 +248,36 @@ function WorkbenchNotes({
       <textarea
         id="evidence"
         value={value}
-        maxLength={12000}
+        maxLength={EVIDENCE_LIMIT}
+        aria-describedby="evidence-length evidence-state"
         onChange={(event) => {
           setValue(event.target.value);
           setStatus('');
         }}
         placeholder="What did you expect? What happened? How do you explain it?"
       />
+      <p className="muted" id="evidence-length">
+        {value.length.toLocaleString('en')} / {EVIDENCE_LIMIT.toLocaleString('en')} characters
+      </p>
+      <output id="evidence-state">
+        {dirty ? 'Unsaved changes. Save before leaving this assignment.' : 'No unsaved changes.'}
+      </output>
       <p className="muted">
         <BookOpen size={15} /> Private study note, not a GitHub comment. Do not enter secrets.
       </p>
       <div className="row">
+        <Button
+          type="button"
+          disabled={templated === null}
+          onClick={() => {
+            if (templated !== null) {
+              setValue(templated);
+              setStatus('Evidence template added. Save to keep it.');
+            }
+          }}
+        >
+          Insert evidence template
+        </Button>
         <Button className="primary" type="submit">
           Save study note
         </Button>

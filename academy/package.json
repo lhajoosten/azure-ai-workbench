@@ -8,7 +8,7 @@
   "author": "",
   "type": "module",
   "scripts": {
-    "build": "python3 build.py && esbuild src/ui.tsx --bundle --minify --legal-comments=linked --jsx=automatic --define:process.env.NODE_ENV=\\\"production\\\" --outfile=dist/ui.js && esbuild src/progress-sync.ts --bundle --minify --outfile=dist/progress-sync.js",
+    "build": "python3 build.py && esbuild src/ui.tsx --bundle --minify --legal-comments=linked --jsx=automatic --define:process.env.NODE_ENV=\\\"production\\\" --outfile=dist/ui.js && esbuild src/progress-sync.ts --bundle --minify --outfile=dist/progress-sync.js && esbuild src/practice-workflow.ts --bundle --minify --outfile=dist/practice-workflow.js && esbuild src/progress-portability.ts --bundle --minify --outfile=dist/portability.js",
     "dev": "uv run --locked python server.py --port ${PORT:-8765}",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings src static",

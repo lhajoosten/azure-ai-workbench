@@ -134,3 +134,23 @@ remain the source of truth; the embedded view uses readable snapshots.
 See the [ADRs](../docs/adr/). The existing [MIT license](../LICENSE) also covers
 the original Academy code in this repository. See [THIRD_PARTY.md](THIRD_PARTY.md)
 for dependencies and the shadcn/Radix pattern.
+
+## Practice, backups and local support
+
+The Question Bank combines objective, difficulty and review filters. Bookmarks
+and the last filter settings stay in your local progress. The clock records
+time on a submitted practice attempt and never affects scoring. Mock exam forms
+do not share questions with each other, but the Question Bank may expose an item
+before you take a mock; first-exposure scoring excludes such attempts.
+
+Export a versioned study backup under **Progress**. Existing valid v1 exports
+still import. Review the counts and most recent activity before replacing data.
+An invalid, oversized or cancelled import leaves the existing copy intact.
+
+On the local server, **Progress → Local service diagnostics** checks SQLite
+readiness and shows which optional capabilities were configured. The copyable
+summary does not include credentials, local paths, file contents or study
+records. It does not attempt a live sign-in or test a remote Git push.
+
+The linked Workbench assignment briefs remain learner-owned. Do not copy
+credentials or private document data into exercise notes or Git diffs.

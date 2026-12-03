@@ -6,31 +6,17 @@ not Microsoft exams, and use a 120-minute timer.
 
 ## Run locally (Python + SQLite)
 
-Start in `academy/` from the repository root. In a clean checkout, build the
-frontend once using Node 24 and npm:
+Start in `academy/` from the repository root. Use Node.js 24, pnpm 11.25.0,
+Python 3.12 and uv.
 
 ```sh
-npm ci
-npm run build
+pnpm install --frozen-lockfile
+pnpm run build
+uv sync --locked
+uv run --locked python server.py
 ```
 
-You do not need Node to study after the build. Use Python 3.12, as in CI.
-
-**Windows PowerShell**
-
-```powershell
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe server.py
-```
-
-**Linux and macOS**
-
-```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python server.py
-```
+You do not need Node to start the prebuilt distribution.
 
 Open `http://127.0.0.1:8765/` in your browser. The SQLite connection indicator
 confirms whether the browser can communicate with the local backend. The default
@@ -47,20 +33,25 @@ copy remains available during temporary outages.
 ## Work on the code
 
 ```sh
-npm ci
-npm run typecheck
-npm run lint
-npm test
-npm run build
-python3 -m unittest discover -s tests -v
-python3 -m mypy --strict server.py git_workspace.py tests
+pnpm run format:check
+pnpm run lint
+pnpm run typecheck
+pnpm test
+pnpm run build
+uv run --locked ruff format --check build.py server.py git_workspace.py tests ../scripts
+uv run --locked ty check --error all build.py server.py git_workspace.py tests ../scripts
+uv run --locked python -m unittest discover -s tests -v
 ```
 
-Node 24 runs the TypeScript unit tests directly. For Python type checks, install
-`mypy==2.4.1` separately from the runtime dependencies. The build checks unique
-question IDs, objective coverage, and the mock exam composition. The quizzes are
-for independent practice; answers are present in the browser bundle and are not
-protected from inspection.
+Use `pnpm run format` to apply Oxfmt to the frontend. Use
+`uv run --locked ruff format build.py server.py git_workspace.py tests ../scripts`
+for Python. Source format checks leave generated output and lockfiles to their
+respective build and dependency tools. For the packaged distribution, omit
+`../scripts` if you do not have a repository checkout.
+
+The content build checks unique question IDs, objective coverage and mock exam
+composition. Answers are present in the browser bundle for self-study, not
+hidden from inspection.
 
 ## Edit, commit, and push locally
 
@@ -72,7 +63,7 @@ without the editor. On WSL, prefer a clone in the Linux filesystem.
 ```sh
 git switch -c practice/ai200
 cd academy
-python server.py --workbench-repo ..
+uv run --locked python server.py --workbench-repo ..
 ```
 
 Open **Workbench** and choose your assignment. Open or create a file under

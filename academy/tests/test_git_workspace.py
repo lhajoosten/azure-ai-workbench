@@ -1,9 +1,11 @@
 """Prove the local Git workflow without contacting any external service."""
+
 from __future__ import annotations
 
 import subprocess
 import tempfile
 import unittest
+from typing import override
 from pathlib import Path
 
 from git_workspace import GitError, GitWorkspace
@@ -15,7 +17,10 @@ ORIGIN = "https://github.com/lhajoosten/azure-ai-workbench.git"
 def git(root: Path, *args: str) -> str:
     """Invoke Git only within a generated fixture."""
     result = subprocess.run(
-        ["git", "-C", str(root), *args], check=True, capture_output=True, timeout=10,
+        ["git", "-C", str(root), *args],
+        check=True,
+        capture_output=True,
+        timeout=10,
     )
     return result.stdout.decode("utf-8").strip()
 
@@ -27,12 +32,14 @@ class LocalTransport(GitWorkspace):
         self.bare = bare
         super().__init__(path)
 
+    @override
     def _remote(self) -> str:
         super()._remote()
         return str(self.bare)
 
 
 class LocalGitEditorTests(unittest.TestCase):
+    @override
     def setUp(self) -> None:
         tree = tempfile.TemporaryDirectory()
         self.addCleanup(tree.cleanup)
@@ -54,20 +61,37 @@ class LocalGitEditorTests(unittest.TestCase):
         static = self.base / "static"
         static.mkdir()
         with serve(self.base / "progress.sqlite", static) as req:
-            self.assertEqual(req("GET", "/api/git/status")[1], {
-                "enabled": False, "branch": None, "head": None, "files": [],
-                "canWrite": False, "indexClean": False,
-            })
+            self.assertEqual(
+                req("GET", "/api/git/status")[1],
+                {
+                    "enabled": False,
+                    "branch": None,
+                    "head": None,
+                    "files": [],
+                    "canWrite": False,
+                    "indexClean": False,
+                },
+            )
             self.assertEqual(req("GET", "/api/git/file?path=src/notes.py")[0], 404)
             self.assertEqual(req("POST", "/api/git/push", {"head": self.base_id})[0], 404)
         editor = GitWorkspace(self.repo)
         self.assertFalse(editor.status()["canWrite"])
         with self.assertRaisesRegex(GitError, "practice_branch_required"):
-            editor.save("src/notes.py", "# replacement\n", editor.file("src/notes.py")["revision"])
+            editor.save(
+                "src/notes.py",
+                "# replacement\n",
+                editor.file("src/notes.py")["revision"],
+            )
         git(self.repo, "checkout", "--detach")
         self.assertIsNone(editor.status()["branch"])
         git(self.repo, "switch", "-c", "practice/fixture")
-        for path in (".github/workflows/test.yml", "src/../pyproject.toml", "src/.env", "src/token.py", "docs/lesson.py"):
+        for path in (
+            ".github/workflows/test.yml",
+            "src/../pyproject.toml",
+            "src/.env",
+            "src/token.py",
+            "docs/lesson.py",
+        ):
             with self.assertRaisesRegex(GitError, "path_not_allowed"):
                 editor.file(path)
         outside = self.base / "outside.py"
@@ -75,11 +99,20 @@ class LocalGitEditorTests(unittest.TestCase):
         (self.repo / "src" / "link.py").symlink_to(outside)
         with self.assertRaisesRegex(GitError, "unsafe_file"):
             editor.file("src/link.py")
-        git(self.repo, "remote", "set-url", "--push", "origin", "https://github.com/other/other.git")
+        git(
+            self.repo,
+            "remote",
+            "set-url",
+            "--push",
+            "origin",
+            "https://github.com/other/other.git",
+        )
         with self.assertRaisesRegex(GitError, "origin_not_allowed"):
             editor.status()
 
-    def test_edit_review_commit_preserves_unrelated_changes_and_pushes_one_ref(self) -> None:
+    def test_edit_review_commit_preserves_unrelated_changes_and_pushes_one_ref(
+        self,
+    ) -> None:
         bare = self.base / "remote.git"
         bare.mkdir()
         git(bare, "init", "--bare")
@@ -101,8 +134,18 @@ class LocalGitEditorTests(unittest.TestCase):
         with self.assertRaisesRegex(GitError, "conventional_title_required"):
             editor.commit("src/notes.py", updated["revision"], "Bad commit")
         result = editor.commit("src/notes.py", updated["revision"], "feat: review practice notes")
-        self.assertEqual(git(self.repo, "diff-tree", "--no-commit-id", "--name-only", "-r", result["head"]), "src/notes.py")
-        self.assertEqual(git(self.repo, "show", f'{result["head"]}:src/notes.py'), "# reviewed")
+        self.assertEqual(
+            git(
+                self.repo,
+                "diff-tree",
+                "--no-commit-id",
+                "--name-only",
+                "-r",
+                result["head"],
+            ),
+            "src/notes.py",
+        )
+        self.assertEqual(git(self.repo, "show", f"{result['head']}:src/notes.py"), "# reviewed")
         self.assertEqual(git(self.repo, "diff", "--name-only"), "src/unrelated.py")
         self.assertEqual(git(self.repo, "diff", "--cached", "--name-only"), "")
         self.assertEqual(unrelated.read_text(), "# user edited\n")
@@ -110,9 +153,14 @@ class LocalGitEditorTests(unittest.TestCase):
         with self.assertRaisesRegex(GitError, "push_head_conflict"):
             editor.push(self.base_id)
         self.assertEqual(editor.push(result["head"]), result)
-        self.assertEqual(git(bare, "for-each-ref", "--format=%(refname)"), "refs/heads/practice/fixture")
+        self.assertEqual(
+            git(bare, "for-each-ref", "--format=%(refname)"),
+            "refs/heads/practice/fixture",
+        )
         self.assertEqual(git(bare, "rev-parse", "refs/heads/practice/fixture"), result["head"])
-        self.assertEqual(git(bare, "show", "refs/heads/practice/fixture:src/notes.py"), "# reviewed")
+        self.assertEqual(
+            git(bare, "show", "refs/heads/practice/fixture:src/notes.py"), "# reviewed"
+        )
 
     def test_new_file_commits_without_leaving_staged_changes(self) -> None:
         git(self.repo, "switch", "-c", "academy/fixture")
@@ -121,7 +169,17 @@ class LocalGitEditorTests(unittest.TestCase):
         self.assertEqual(editor.file(path)["revision"], "missing")
         new = editor.save(path, "# new\n", "missing")
         result = editor.commit(path, new["revision"], "feat: add practice source")
-        self.assertEqual(git(self.repo, "diff-tree", "--no-commit-id", "--name-only", "-r", result["head"]), path)
+        self.assertEqual(
+            git(
+                self.repo,
+                "diff-tree",
+                "--no-commit-id",
+                "--name-only",
+                "-r",
+                result["head"],
+            ),
+            path,
+        )
         self.assertEqual(git(self.repo, "status", "--porcelain"), "")
 
     def test_real_precommit_hook_can_reject_without_touching_index(self) -> None:
@@ -165,7 +223,10 @@ if __name__ == "__main__":
         print(f"Fixture: {fixture.repo}\nFixture bare remote: {bare}", flush=True)
         uvicorn.run(
             create_app(fixture.base / "progress.sqlite", ROOT / "dist", workbench=editor),
-            host="127.0.0.1", port=port, proxy_headers=False, access_log=False,
+            host="127.0.0.1",
+            port=port,
+            proxy_headers=False,
+            access_log=False,
         )
     finally:
         fixture.doCleanups()

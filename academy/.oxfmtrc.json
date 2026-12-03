@@ -1,0 +1,7 @@
+{
+  "endOfLine": "lf",
+  "htmlWhitespaceSensitivity": "strict",
+  "printWidth": 100,
+  "singleQuote": true,
+  "trailingComma": "all"
+}

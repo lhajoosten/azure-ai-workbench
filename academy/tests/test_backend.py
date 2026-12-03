@@ -9,12 +9,13 @@ import tempfile
 import threading
 import time
 import unittest
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from pathlib import Path
 from typing import Protocol, TypeAlias, override
 
 import uvicorn
 
+from github_auth import GitHubAuth
 from server import (
     MAX_BODY,
     JSONObject,
@@ -41,14 +42,18 @@ class RequestFixture(Protocol):
 
 
 @contextlib.contextmanager
-def serve(db: Path, static: Path) -> Generator[RequestFixture]:
+def serve(
+    db: Path,
+    static: Path,
+    github_factory: Callable[[int], GitHubAuth] | None = None,
+) -> Generator[RequestFixture]:
     """Start an isolated server on a reserved port and cleanly stop it afterward."""
     sock = socket.socket()
     sock.bind(("127.0.0.1", 0))
     _, port = sock.getsockname()
     listener = uvicorn.Server(
         uvicorn.Config(
-            create_app(db, static),
+            create_app(db, static, github=github_factory(port) if github_factory else None),
             proxy_headers=False,
             access_log=False,
             log_level="error",
@@ -82,7 +87,11 @@ def serve(db: Path, static: Path) -> Generator[RequestFixture]:
                 content: object = raw
                 if "application/json" in response.getheader("content-type", ""):
                     content = json.loads(raw)
-                return response.status, content, dict(response.getheaders())
+                response_headers = dict(response.getheaders())
+                cookies = response.headers.get_all("Set-Cookie")
+                if cookies is not None:
+                    response_headers["Set-Cookie"] = "\n".join(cookies)
+                return response.status, content, response_headers
 
         yield req
     finally:

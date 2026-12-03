@@ -1,6 +1,7 @@
 /** A read-only view or versioned exercise briefs; the learner owns all repo changes. */
 import { useState } from 'react';
 import { GitEditor } from './git-editor';
+import { GitHubConnection } from './github-connection';
 import { BookOpen, ClipboardCheck, ExternalLink, FlaskConical } from 'lucide-react';
 import type { Navigate } from './model.ts';
 import { Badge, Button, Card, Separator, StudyAccordion } from './components/study-primitives';
@@ -115,6 +116,7 @@ export function Workbench({
           </section>
           <Separator />
           <WorkbenchNotes key={current.id} initial={note} onNote={onNote} />
+          <GitHubConnection />
           <GitEditor />
           {current.id === 'W0-01' && (
             <p>

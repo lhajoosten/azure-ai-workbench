@@ -55,6 +55,6 @@ jobs:
       - name: Check and test the Python backend
         working-directory: academy
         run: |
-          uv run --locked ruff format --check build.py server.py git_workspace.py tests ../scripts
-          uv run --locked ty check --error all build.py server.py git_workspace.py tests ../scripts
+          uv run --locked ruff format --check build.py server.py git_workspace.py github_auth.py github_routes.py tests ../scripts
+          uv run --locked ty check --error all build.py server.py git_workspace.py github_auth.py github_routes.py tests ../scripts
           uv run --locked python -m unittest discover -s tests -v

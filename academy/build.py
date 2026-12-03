@@ -1,3 +1,5 @@
+from course_validation import validate_course
+
 import json, collections, pathlib, shutil
 
 p = pathlib.Path(__file__).resolve().parent
@@ -100,6 +102,7 @@ result = dict(
     **lessons,
     **challenges,
 )
+validate_course(result)
 (p / "dist" / "data.js").write_text(
     "window.ACADEMY = " + json.dumps(result, ensure_ascii=False, separators=(",", ":")) + ";\n"
 )

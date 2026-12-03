@@ -60,6 +60,7 @@ export interface DashboardProps {
   readonly inProgress: boolean;
   readonly due: number;
   readonly planned: boolean;
+  readonly weeks: readonly { number: number; title: string; sessions: number }[];
   readonly recommendation: readonly [string, string];
   readonly domains: readonly DomainSummary[];
   readonly onGo: Navigate;

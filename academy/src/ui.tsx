@@ -9,18 +9,12 @@ import type {
   QuizProps,
   ShellProps,
 } from './model.ts';
-import { Badge, Button, Card, NavigationSheet, Progress } from './components/study-primitives';
+import { Button, NavigationSheet } from './components/study-primitives';
+import { Dashboard } from './dashboard';
 import { Workbench, type WorkbenchProps } from './workbench';
 import { LocalStatus } from './local-status';
 import { LessonReader } from './lesson-reader';
-import {
-  isColorMode,
-  isPalette,
-  percentage,
-  putChoice,
-  scoreAnswer,
-  validateAnswer,
-} from './domain.ts';
+import { isColorMode, isPalette, putChoice, scoreAnswer, validateAnswer } from './domain.ts';
 import {
   Activity,
   BookOpen,
@@ -28,17 +22,12 @@ import {
   ChevronDown,
   CircleHelp,
   ClipboardCheck,
-  Cloud,
-  Database,
   FlaskConical,
   Gauge,
   GitBranch,
   Layers,
   LayoutDashboard,
-  LockKeyhole,
   Menu,
-  Radio,
-  ShieldCheck,
   Timer,
 } from 'lucide-react';
 import {
@@ -64,7 +53,6 @@ const navIcons = {
   errors: ClipboardCheck,
   progress: Gauge,
 };
-const domainIcons = { C: Boxes, D: Database, I: Radio, S: ShieldCheck };
 const palettes = [
   ['indigo', 'Indigo Hour', 'Purple, peach and fine diagonal lines'],
   ['moon', 'Moon Haze', 'Graphite, chalk white and film grain'],
@@ -97,10 +85,22 @@ function clear(id: RootId) {
     roots.delete(id);
   }
 }
+const navigationGroups = [
+  { title: 'Study', routes: ['home', 'path', 'knowledge', 'progress'] },
+  { title: 'Practice', routes: ['practice', 'cards', 'exams', 'errors'] },
+  { title: 'Apply', routes: ['workbench', 'labs', 'arch', 'incidents'] },
+] as const satisfies readonly { title: string; routes: readonly (keyof typeof navIcons)[] }[];
+
+/** Share the same navigation order and active state between the rail and mobile sheet. */
 function NavButtons({ nav, active, onGo }: { nav: Navigation; active: string; onGo: Navigate }) {
-  return (
-    <>
-      {nav.map(([key, label]) => {
+  return navigationGroups.map(({ title, routes }) => (
+    <section className="nav-group" key={title} aria-label={title}>
+      <div className="nav-group-title" aria-hidden="true">
+        {title}
+      </div>
+      {routes.map((key) => {
+        const label = nav.find(([route]) => route === key)?.[1];
+        if (!label) return null;
         const Icon = navIcons[key];
         return (
           <button
@@ -110,13 +110,13 @@ function NavButtons({ nav, active, onGo }: { nav: Navigation; active: string; on
             aria-current={active === key ? 'page' : undefined}
             onClick={() => onGo(key)}
           >
-            <Icon size={17} aria-hidden="true" />
+            <Icon size={16} aria-hidden="true" />
             <span>{label}</span>
           </button>
         );
       })}
-    </>
-  );
+    </section>
+  ));
 }
 function Shell(p: ShellProps) {
   const [navigationOpen, setNavigationOpen] = React.useState(false);
@@ -198,215 +198,6 @@ function Shell(p: ShellProps) {
         </DropdownMenu>
       </div>
     </>
-  );
-}
-/** Keep display formatting separate from persisted progress and scoring. */
-function Dashboard({
-  done,
-  total,
-  diagnostic,
-  diagnosticN,
-  inProgress,
-  due,
-  planned,
-  recommendation,
-  domains,
-  onGo,
-  storage,
-}: DashboardProps) {
-  const stat = [
-    {
-      label: 'Lesson progress',
-      value: (
-        <>
-          {done} <small>/ {total}</small>
-        </>
-      ),
-      description: 'Lessons marked as read',
-      Icon: BookOpen,
-      pct: percentage(done, total),
-      route: 'knowledge',
-    },
-    {
-      label: 'Diagnostic',
-      value: diagnostic
-        ? percentage(diagnostic.correct, diagnostic.total) + '%'
-        : inProgress
-          ? 'In progress'
-          : 'Not started',
-      description: diagnostic
-        ? diagnostic.correct + ' correct answers'
-        : diagnosticN + ' questions · feedback on submission',
-      Icon: ClipboardCheck,
-      route: 'diag',
-    },
-    {
-      label: 'Review',
-      value: due,
-      description: due === 1 ? 'Concept to review' : 'Concepts to review',
-      Icon: Layers,
-      route: 'cards',
-    },
-    {
-      label: 'Study plan',
-      value: planned ? 'Scheduled' : 'Flexible',
-      description: 'Three weeks · fifteen sessions',
-      Icon: GitBranch,
-      route: 'path',
-    },
-  ];
-  return (
-    <div className="dashboard">
-      <div className="workspace-title">
-        <div>
-          <div className="eyebrow">AI-200 · STUDY WORKSPACE</div>
-          <h1>Study overview</h1>
-        </div>
-        <div className="cert-tag">
-          <ShieldCheck size={16} /> Microsoft AI-200
-        </div>
-      </div>
-      <section className="hero hero-new">
-        <div className="hero-copy">
-          <span className="hero-kicker">
-            <span className="hero-dot" /> NEXT STEP
-          </span>
-          <h2>
-            {inProgress
-              ? 'Pick up where you left off.'
-              : diagnostic
-                ? 'Build on your results.'
-                : 'Find your starting point.'}
-          </h2>
-          <p>
-            {inProgress
-              ? 'Your answers are saved. Continue with the next question.'
-              : diagnostic
-                ? 'Review the recommended Azure concept and apply it in a new scenario.'
-                : 'Start with the diagnostic. Your answers help you focus on what you need to learn, without repeating what you already know.'}
-          </p>
-          <div className="row">
-            <button className="primary hero-cta" onClick={() => onGo(recommendation[1])}>
-              {recommendation[0]}
-            </button>
-            <button type="button" className="hero-secondary" onClick={() => onGo('path')}>
-              View learning path
-            </button>
-          </div>
-        </div>
-        <div aria-hidden="true" className="hero-art">
-          <div className="art-ring r1" />
-          <div className="art-ring r2" />
-          <div className="art-orbit">
-            <Cloud aria-hidden="true" size={88} strokeWidth={0.9} />
-          </div>
-          <div className="art-node n1">
-            <Boxes size={22} strokeWidth={1.5} />
-          </div>
-          <div className="art-node n2">
-            <Database size={22} strokeWidth={1.5} />
-          </div>
-          <div className="art-node n3">
-            <ShieldCheck size={22} strokeWidth={1.5} />
-          </div>
-        </div>
-      </section>
-      <section className="section study-route" aria-label="How your learning path works">
-        <div className="section-title">
-          <h2>Your learning path</h2>
-          <Badge>15 study sessions</Badge>
-        </div>
-        <ol className="route-grid">
-          {[
-            [
-              diagnostic
-                ? 'Review your baseline'
-                : inProgress
-                  ? 'Resume diagnostic'
-                  : 'Check your baseline',
-              '36 questions, no answers shown during the assessment.',
-              'diag',
-            ],
-            [
-              'Work through a lesson',
-              'One Azure concept at a time, with a short challenge.',
-              'path',
-            ],
-            ['Build and verify', 'Build in Workbench and verify your own evidence.', 'workbench'],
-          ].map(([label, copy, route], i) => (
-            <li key={route}>
-              <Button className="route-tile" onClick={() => route && onGo(route)}>
-                <span className="route-step">{String(i + 1).padStart(2, '0')}</span>
-                <span>
-                  <strong>{label}</strong>
-                  <small>{copy}</small>
-                </span>
-              </Button>
-            </li>
-          ))}
-        </ol>
-      </section>
-      <section className="section">
-        <div className="section-title">
-          <h2>Your progress</h2>
-          <button className="text-button" onClick={() => onGo('progress')}>
-            View all progress
-          </button>
-        </div>
-        <div className="stat-grid">
-          {stat.map(({ label, value, description, Icon, pct, route }) => (
-            <button
-              type="button"
-              className="card stat-card"
-              key={label}
-              onClick={() => onGo(route)}
-            >
-              <span className="stat-icon">
-                <Icon size={19} />
-              </span>
-              <span className="stat-label">{label}</span>
-              <span className="stat-value">{value}</span>
-              <span className="stat-description">{description}</span>
-              {pct != null && <Progress value={pct} label="Lesson progress" />}
-            </button>
-          ))}
-        </div>
-      </section>
-      <section className="section">
-        <div className="section-title">
-          <h2>Exam domains</h2>
-          <span className="muted">Microsoft Learn blueprint</span>
-        </div>
-        <div className="domain-grid">
-          {domains.map((d) => {
-            const Icon = domainIcons[d.id];
-            return (
-              <Card className="domain-card" key={d.id}>
-                <div className="row spread">
-                  <span className="stat-icon">
-                    <Icon size={20} />
-                  </span>
-                  <Badge>{d.weight}</Badge>
-                </div>
-                <h3>{d.title}</h3>
-                <span className="muted">
-                  {d.proven} of {d.total} objectives with initial evidence
-                </span>
-                <Progress value={percentage(d.proven, d.total)} label={d.title + ' coverage'} />
-              </Card>
-            );
-          })}
-        </div>
-      </section>
-      <div className="storage-note">
-        <LockKeyhole size={15} />
-        <span>
-          {storage === 'backend'
-            ? 'This dashboard is connected to the local Python backend.'
-            : 'Progress stays in this browser.'}
-        </span>
-      </div>
-    </div>
   );
 }
 /** Own only the current answer draft; the app commits it after validation. */

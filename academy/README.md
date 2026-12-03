@@ -154,3 +154,11 @@ records. It does not attempt a live sign-in or test a remote Git push.
 
 The linked Workbench assignment briefs remain learner-owned. Do not copy
 credentials or private document data into exercise notes or Git diffs.
+
+## Overview design
+
+The Overview prioritizes the next study activity, then the three-week learning
+path and exam-domain evidence. The active palette uses the same semantic tokens
+as the lesson reader and quizzes; decorative textures remain in the theme
+picker, not behind study content. Lesson reads and objective evidence are
+separate measures and neither is presented as an official exam score.

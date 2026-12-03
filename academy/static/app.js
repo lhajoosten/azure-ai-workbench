@@ -197,12 +197,14 @@ function dashboard() {
   return '<div id="react-dashboard"></div>';
 }
 
+// Use the same weeks in the overview and the detailed curriculum.
+const studyWeeks = [
+  { title: 'Cloud Infrastructure', days: ['C1 C2', 'C3', 'C4 C5', 'C6', 'C7'] },
+  { title: 'AI Data & Retrieval', days: ['D1 D2', 'D3 D4', 'D5 D6 D10', 'D7 D8 D9', 'D11 D12'] },
+  { title: 'Integration & Reliability', days: ['I1 I2', 'I3 I4', 'S1 S2', 'S3 S4', 'review'] },
+];
+
 function path() {
-  const map = [
-    ['C1 C2', 'C3', 'C4 C5', 'C6', 'C7'],
-    ['D1 D2', 'D3 D4', 'D5 D6 D10', 'D7 D8 D9', 'D11 D12'],
-    ['I1 I2', 'I3 I4', 'S1 S2', 'S3 S4', 'review'],
-  ];
   return (
     pagetitle(
       'DECEMBER · 15 SESSIONS',
@@ -212,44 +214,49 @@ function path() {
     '<div class="card row"><label>Start date (personal study plan) <input id="start" type="date" value="' +
     e(s.start) +
     '"></label><span class="muted">This does not create a calendar event.</span></div>' +
-    map
-      .map((week, w) =>
-        sec(
-          'Week ' +
-            (w + 1) +
-            ' · ' +
-            ['Cloud Infrastructure', 'AI Data & Retrieval', 'Integration & Reliability'][w],
+    studyWeeks
+      .map(
+        ({ title, days }, w) =>
+          '<section class="section" aria-labelledby="study-week-' +
+          (w + 1) +
+          '">' +
+          '<h2 id="study-week-' +
+          (w + 1) +
+          '" tabindex="-1">Week ' +
+          (w + 1) +
+          ' · ' +
+          e(title) +
+          '</h2>' +
           '<div class="card timeline">' +
-            week
-              .map((line, i) => {
-                const d = s.start
-                  ? new Date(Date.parse(s.start + 'T12:00:00') + (7 * w + i) * day)
-                  : null;
-                return (
-                  '<div><strong>Day ' +
-                  (i + 1) +
-                  (d
-                    ? ' · ' + e(d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))
-                    : '') +
-                  '</strong><div class="row">' +
-                  (line === 'review'
-                    ? button('Mock exam and focused review', 'go', 'exams')
-                    : line
-                        .split(' ')
-                        .map((o) => button(objectives[o][2], 'go', 'lesson/' + o))
-                        .join('')) +
-                  '</div><label>Reflection <input data-ref="' +
-                  w +
-                  '-' +
-                  i +
-                  '" placeholder="What did I demonstrate independently?" value="' +
-                  e(s.reflections[w + '-' + i] || '') +
-                  '"></label></div>'
-                );
-              })
-              .join('') +
-            '</div>',
-        ),
+          days
+            .map((line, i) => {
+              const d = s.start
+                ? new Date(Date.parse(s.start + 'T12:00:00') + (7 * w + i) * day)
+                : null;
+              return (
+                '<div><strong>Day ' +
+                (i + 1) +
+                (d
+                  ? ' · ' + e(d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))
+                  : '') +
+                '</strong><div class="row">' +
+                (line === 'review'
+                  ? button('Mock exam and focused review', 'go', 'exams')
+                  : line
+                      .split(' ')
+                      .map((o) => button(objectives[o][2], 'go', 'lesson/' + o))
+                      .join('')) +
+                '</div><label>Reflection <input data-ref="' +
+                w +
+                '-' +
+                i +
+                '" placeholder="What did I demonstrate independently?" value="' +
+                e(s.reflections[w + '-' + i] || '') +
+                '"></label></div>'
+              );
+            })
+            .join('') +
+          '</div></section>',
       )
       .join('')
   );
@@ -1159,7 +1166,13 @@ function go(r) {
   if (location.hash.slice(1) !== r) history.replaceState(null, '', '#' + r);
   render();
   window.scrollTo(0, 0);
-  $('#view').focus();
+  focusRoute();
+}
+
+function focusRoute() {
+  const [page, detail] = route.split('/');
+  const week = page === 'path' && /^[1-3]$/.test(detail) ? $('#study-week-' + detail) : null;
+  (week || $('#view')).focus();
 }
 
 function render() {
@@ -1450,6 +1463,11 @@ function renderDashboard() {
       inProgress: s.session?.type === 'diagnostic',
       due: Object.values(s.reviews).filter((x) => x.due <= Date.now()).length,
       planned: Boolean(s.start),
+      weeks: studyWeeks.map(({ title, days }, index) => ({
+        number: index + 1,
+        title,
+        sessions: days.length,
+      })),
       recommendation: recommendation(),
       domains: Object.entries(domains).map(([id, d]) => {
         const os = A.objectives.filter((o) => o[0][0] === id);
@@ -1544,4 +1562,5 @@ sync = createAcademySync({
 
 route = location.hash.slice(1) || 'home';
 render();
+if (/^path\/[1-3]$/.test(route)) focusRoute();
 sync.init();

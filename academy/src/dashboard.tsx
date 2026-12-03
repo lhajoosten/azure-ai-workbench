@@ -125,7 +125,11 @@ export function Dashboard(props: DashboardProps) {
               sessions
             </p>
           </div>
-          <TextAction label={planned ? 'Open plan' : 'Set study dates'} route="path" onGo={onGo} />
+          <TextAction
+            label={planned ? 'Open plan' : 'Set study dates'}
+            route={planned ? 'path' : 'path/plan'}
+            onGo={onGo}
+          />
         </div>
         <ol className="overview-weeks">
           {weeks.map(({ number, title, sessions }) => (

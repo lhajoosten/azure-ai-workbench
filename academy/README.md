@@ -162,3 +162,14 @@ path and exam-domain evidence. The active palette uses the same semantic tokens
 as the lesson reader and quizzes; decorative textures remain in the theme
 picker, not behind study content. Lesson reads and objective evidence are
 separate measures and neither is presented as an official exam score.
+
+## Use the Learning Path
+
+Select a week and a session, or open a week from the Overview. Without a deep
+link, the planner selects the first session with an unread lesson. Counts show
+lesson reads, not mastery or completed labs. The assessment review remains
+available after all lessons have been read.
+
+Open a lesson or practise its objective directly. Session reflections save
+as you type, with the same keys used by older Academy backups. Expand
+**Study dates** to add an optional start date; it does not create events.

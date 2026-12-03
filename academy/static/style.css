@@ -293,14 +293,7 @@ pre code {
   color: var(--accent);
   font-weight: 700;
 }
-.timeline {
-  display: grid;
-  gap: 7px;
-}
-.timeline div {
-  border-top: 1px solid var(--line);
-  padding: 8px;
-}
+
 .skip {
   position: absolute;
   left: -1000px;
@@ -1452,9 +1445,6 @@ progress::-moz-progress-bar {
 .overview-storage {
   margin-top: 19px;
 }
-[id^='study-week-'] {
-  scroll-margin-block: 16px;
-}
 .sheet-links .nav-group .nav-link {
   min-height: 44px;
 }
@@ -1489,5 +1479,317 @@ progress::-moz-progress-bar {
 @media (max-width: 430px) {
   .theme-trigger .theme-name {
     display: none;
+  }
+}
+
+/* Learning Path uses a compact index and one open session, not a screen of forms. */
+.learning-path {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.learning-path-header {
+  margin: 12px 0 24px;
+}
+.learning-path-header h1 {
+  margin: 6px 0;
+  font-size: clamp(2.15rem, 3.8vw, 3.05rem);
+}
+.learning-path-header p,
+.learning-week-heading p,
+.learning-outcome {
+  margin: 6px 0 0;
+  color: var(--sub);
+}
+.learning-weeks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+.learning-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.learning-weeks button {
+  min-width: 0;
+  min-height: 60px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  padding: 8px 10px 11px;
+  text-align: left;
+}
+.learning-weeks button:hover,
+.learning-session-list button:hover,
+.learning-lesson:hover {
+  background: var(--surface-soft);
+}
+.learning-weeks button[aria-pressed='true'] {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+  background: var(--accentbg);
+}
+.learning-weeks small,
+.learning-weeks strong {
+  display: block;
+}
+.learning-weeks small {
+  font-size: 0.8rem;
+  color: var(--sub);
+}
+.learning-week-heading {
+  display: flex;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-block: 20px 16px;
+}
+.learning-week-heading h2 {
+  margin: 0;
+  font-size: 1.24rem;
+}
+.learning-week-heading p {
+  margin-top: 2px;
+  font-size: 0.9rem;
+}
+.learning-week-progress {
+  min-width: 138px;
+  font-size: 0.83rem;
+  color: var(--sub);
+}
+.learning-week-progress .study-progress {
+  height: 4px;
+  margin-top: 3px;
+}
+.learning-layout {
+  display: grid;
+  grid-template-columns: minmax(160px, 0.6fr) minmax(0, 1.6fr);
+  gap: 15px;
+}
+.learning-session-list,
+.learning-session {
+  min-width: 0;
+}
+.learning-session-list h3 {
+  font-size: 0.87rem;
+  margin: 0 0 8px;
+  color: var(--sub);
+}
+.learning-session-list ol,
+.learning-lessons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.learning-session-list li + li {
+  margin-top: 4px;
+}
+.learning-session-list button {
+  position: relative;
+  width: 100%;
+  min-height: 48px;
+  text-align: left;
+  border: 1px solid transparent;
+  background: transparent;
+}
+.learning-session-list button[aria-pressed='true'] {
+  background: var(--accentbg);
+  color: var(--accent);
+}
+.learning-session-list button > strong {
+  display: block;
+  line-height: 1.3;
+}
+.learning-session-list button:has(svg) strong {
+  padding-right: 15px;
+}
+.learning-session-list button > svg {
+  position: absolute;
+  right: 8px;
+  top: 12px;
+  color: var(--green);
+}
+.learning-day-number {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--sub);
+}
+.learning-session {
+  padding: clamp(14px, 2.4vw, 25px);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 11px;
+}
+.learning-session h3 {
+  font-size: clamp(1.33rem, 2.35vw, 1.85rem);
+  margin: 8px 0 0;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+.learning-outcome {
+  max-width: 54ch;
+}
+.learning-primary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 16px 0;
+}
+.learning-primary button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  text-align: left;
+}
+.learning-primary > span {
+  font-size: 0.82rem;
+}
+.learning-lessons {
+  border-top: 1px solid var(--line);
+}
+.learning-lessons li {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border-bottom: 1px solid var(--line);
+}
+.learning-lesson {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  padding: 8px 6px;
+  min-height: 51px;
+}
+.learning-lesson-meta {
+  grid-column: 1;
+  font-size: 0.79rem;
+  color: var(--sub);
+}
+.learning-lesson > strong {
+  grid-column: 1;
+  line-height: 1.35;
+}
+.learning-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: var(--green);
+  font-size: 0.77rem;
+}
+.learning-lessons .overview-link {
+  min-height: 44px;
+  margin-left: 4px;
+}
+.learning-disclosure {
+  padding: 0;
+  border: 0;
+  margin: 10px 0 0;
+}
+.learning-disclosure summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 650;
+}
+.learning-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+.learning-disclosure summary span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.learning-disclosure summary small {
+  color: var(--sub);
+  font-weight: 450;
+}
+.learning-disclosure[open] summary > svg {
+  transform: rotate(180deg);
+}
+.learning-disclosure label {
+  display: block;
+  color: var(--sub);
+  margin: 7px 0 5px;
+  font-size: 0.88rem;
+}
+.learning-disclosure textarea {
+  width: 100%;
+  resize: vertical;
+}
+.learning-disclosure output {
+  display: block;
+  margin: 3px 0 6px;
+  font-size: 0.82rem;
+}
+.learning-schedule {
+  margin-top: 22px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 680px) {
+  .learning-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .learning-session-list ol {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .learning-session-list li + li {
+    margin-top: 0;
+  }
+  .learning-session-list button {
+    padding: 5px 2px;
+    text-align: center;
+    border-color: var(--line);
+    min-height: 44px;
+  }
+  .learning-session-list button:has(svg) {
+    padding-right: 10px;
+  }
+  .learning-session-list button > strong {
+    display: none;
+  }
+  .learning-session-list button > svg {
+    right: 3px;
+    top: 6px;
+    width: 12px;
+  }
+}
+@media (max-width: 430px) {
+  .learning-weeks button {
+    padding-inline: 5px;
+  }
+  .learning-weeks strong {
+    font-size: 0.82rem;
+    line-height: 1.25;
+  }
+  .learning-week-heading {
+    padding-block: 14px 12px;
+    gap: 7px;
   }
 }

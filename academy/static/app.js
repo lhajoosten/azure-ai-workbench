@@ -197,69 +197,37 @@ function dashboard() {
   return '<div id="react-dashboard"></div>';
 }
 
-// Use the same weeks in the overview and the detailed curriculum.
-const studyWeeks = [
-  { title: 'Cloud Infrastructure', days: ['C1 C2', 'C3', 'C4 C5', 'C6', 'C7'] },
-  { title: 'AI Data & Retrieval', days: ['D1 D2', 'D3 D4', 'D5 D6 D10', 'D7 D8 D9', 'D11 D12'] },
-  { title: 'Integration & Reliability', days: ['I1 I2', 'I3 I4', 'S1 S2', 'S3 S4', 'review'] },
-];
-
 function path() {
-  return (
-    pagetitle(
-      'DECEMBER · 15 SESSIONS',
-      'Learning Path',
-      'Each study day: 10 minutes of review, 15–30 minutes per lesson, one lab step or scenario, three practice questions and a short reflection. Adjust the sequence to your evidence, not the calendar.',
-    ) +
-    '<div class="card row"><label>Start date (personal study plan) <input id="start" type="date" value="' +
-    e(s.start) +
-    '"></label><span class="muted">This does not create a calendar event.</span></div>' +
-    studyWeeks
-      .map(
-        ({ title, days }, w) =>
-          '<section class="section" aria-labelledby="study-week-' +
-          (w + 1) +
-          '">' +
-          '<h2 id="study-week-' +
-          (w + 1) +
-          '" tabindex="-1">Week ' +
-          (w + 1) +
-          ' · ' +
-          e(title) +
-          '</h2>' +
-          '<div class="card timeline">' +
-          days
-            .map((line, i) => {
-              const d = s.start
-                ? new Date(Date.parse(s.start + 'T12:00:00') + (7 * w + i) * day)
-                : null;
-              return (
-                '<div><strong>Day ' +
-                (i + 1) +
-                (d
-                  ? ' · ' + e(d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))
-                  : '') +
-                '</strong><div class="row">' +
-                (line === 'review'
-                  ? button('Mock exam and focused review', 'go', 'exams')
-                  : line
-                      .split(' ')
-                      .map((o) => button(objectives[o][2], 'go', 'lesson/' + o))
-                      .join('')) +
-                '</div><label>Reflection <input data-ref="' +
-                w +
-                '-' +
-                i +
-                '" placeholder="What did I demonstrate independently?" value="' +
-                e(s.reflections[w + '-' + i] || '') +
-                '"></label></div>'
-              );
-            })
-            .join('') +
-          '</div></section>',
-      )
-      .join('')
-  );
+  return '<div id="react-learning-path"></div>';
+}
+
+function renderLearningPath() {
+  window.academyUI.learningPath({
+    route,
+    start: s.start,
+    reflections: s.reflections,
+    lessons: Object.fromEntries(
+      A.objectives.map(([id, service, title]) => [
+        id,
+        { service, title, read: Boolean(s.read[id]) },
+      ]),
+    ),
+    takeFocus: /^path\/[1-3](?:\/[1-5])?$/.test(route),
+    onSelectRoute: (selected) => {
+      route = selected;
+      history.replaceState(null, '', '#' + selected);
+    },
+    onGo: go,
+    onPractice: jumpPractice,
+    onDate: (value) => {
+      s.start = value;
+      return save();
+    },
+    onReflection: (key, value) => {
+      s.reflections[key] = value;
+      return save();
+    },
+  });
 }
 
 function matrix() {
@@ -1166,13 +1134,7 @@ function go(r) {
   if (location.hash.slice(1) !== r) history.replaceState(null, '', '#' + r);
   render();
   window.scrollTo(0, 0);
-  focusRoute();
-}
-
-function focusRoute() {
-  const [page, detail] = route.split('/');
-  const week = page === 'path' && /^[1-3]$/.test(detail) ? $('#study-week-' + detail) : null;
-  (week || $('#view')).focus();
+  $('#view').focus();
 }
 
 function render() {
@@ -1200,6 +1162,7 @@ function render() {
   const ui = window.academyUI;
   ui.clear('react-quiz');
   ui.clear('react-dashboard');
+  ui.clear('react-learning-path');
   ui.clear('react-lesson');
   ui.clear('react-workbench');
   ui.clear('react-local-status');
@@ -1221,6 +1184,7 @@ function render() {
     (f[r] || dashboard)();
   if (quizProps) ui.quiz(quizProps);
   if (lessonProps) ui.lesson(lessonProps);
+  if (r === 'path') renderLearningPath();
   if (workbenchProps) ui.workbench(workbenchProps);
   if ($('#react-local-status')) ui.localStatus();
   renderDashboard();
@@ -1366,10 +1330,6 @@ document.addEventListener('input', (ev) => {
     s.drafts[t.dataset.draft] = t.value;
     save();
   }
-  if (t.dataset.ref) {
-    s.reflections[t.dataset.ref] = t.value;
-    save();
-  }
 });
 
 document.addEventListener(
@@ -1403,11 +1363,6 @@ document.addEventListener('change', async (ev) => {
   if (x.id === 'query') {
     query = x.value;
     newQuestion();
-  }
-  if (x.id === 'start') {
-    s.start = x.value;
-    save();
-    render();
   }
   if (x.id === 'flash') {
     flash = x.value;
@@ -1463,10 +1418,10 @@ function renderDashboard() {
       inProgress: s.session?.type === 'diagnostic',
       due: Object.values(s.reviews).filter((x) => x.due <= Date.now()).length,
       planned: Boolean(s.start),
-      weeks: studyWeeks.map(({ title, days }, index) => ({
+      weeks: window.academyUI.studyWeeks.map(({ title, sessions }, index) => ({
         number: index + 1,
         title,
-        sessions: days.length,
+        sessions: sessions.length,
       })),
       recommendation: recommendation(),
       domains: Object.entries(domains).map(([id, d]) => {
@@ -1560,7 +1515,11 @@ sync = createAcademySync({
   },
 });
 
+window.addEventListener('hashchange', () => {
+  const target = location.hash.slice(1);
+  if (target !== route && /^path(?:\/(?:plan|[1-3](?:\/[1-5])?))?$/.test(target)) go(target);
+});
+
 route = location.hash.slice(1) || 'home';
 render();
-if (/^path\/[1-3]$/.test(route)) focusRoute();
 sync.init();

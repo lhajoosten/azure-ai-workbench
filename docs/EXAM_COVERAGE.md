@@ -2,7 +2,9 @@
 
 ## Source and use
 
-Reviewed on **2026-11-08** against the [official AI-200 study guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-200), whose displayed update date is 2026-10-30. The 27 rows below correspond to its current objective bullets. IDs and short labels are local tracking aids, not Microsoft's identifiers or a substitute for the full guide.
+Reviewed on **2026-12-03** against the [official AI-200 study guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-200), whose displayed update date is 2026-10-30. The 27 rows below correspond to its current objective bullets. IDs and short labels are local tracking aids, not Microsoft's identifiers or a substitute for the full guide.
+
+Verified domain weights: containers 20–25%, AI data management 25–30%, Azure service integration 20–25%, and security/monitoring/troubleshooting 20–25%. The 27 objectives still match the locally tracked assignments; no learning status changed in this review.
 
 The official guide determines exam scope; the linked learning paths supply study material. Exercises and evidence suggestions here are our project design. Reconcile this checklist with the guide at the start of formal study and before booking: add new objectives, retain prior evidence, and identify changed coverage. Do not assume these rows describe every possible exam question.
 

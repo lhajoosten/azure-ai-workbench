@@ -10,35 +10,24 @@ The [AI-200 Academy](academy/README.md) runs locally and includes a Workbench vi
 
 ## Run the Academy locally
 
-Use Node.js 24 and Python 3.12. The commands below use a POSIX shell (Linux, macOS, or WSL).
+Use Node.js 24, pnpm 11.25.0, Python 3.12 and uv.
 
 ```sh
 cd academy
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
-npm ci
-npm run build
-python server.py
+pnpm install --frozen-lockfile
+pnpm run build
+uv sync --locked
+uv run --locked python server.py
 ```
 
-Open `http://127.0.0.1:8765/` and choose **Workbench**. The Academy is a
-single-user app bound to loopback; do not expose it on your LAN or the
-internet. Progress is stored locally in `~/.ai200-academy/progress.sqlite3`.
-Use `--db` to choose another local file or `--port` if 8765 is already in use.
-Neither running the dashboard nor building it provisions anything in Azure.
+Open `http://127.0.0.1:8765/` and choose **Workbench**. The app binds to
+loopback and stores progress in `~/.ai200-academy/progress.sqlite3`.
+Neither the build nor the local service provisions Azure resources.
 
-To verify changes from the `academy/` directory, run `npm run typecheck`,
-`npm run lint`, `npm test`, and `npm run build`. Install `mypy==2.4.1` for
-static Python checks, then run `python -m unittest discover -s tests -v` and
-`python -m mypy --strict server.py git_workspace.py tests`. From the repository
-root, `python3 scripts/check_academy_materials.py` validates the objective links.
-
-### Optionele Git-workflow
-
-[Start de lokale Workbench met Git](academy/README.md#lokaal-schrijven-committen-en-pushen) om toegestane oefenbestanden te schrijven, één gereviewde wijziging te committen en apart een push te bevestigen. De normale Academy-start geeft geen Git-toegang.
-
-[Architectuurbesluiten](docs/adr/) beschrijven de scheiding tussen Academy en oefenproject, de lokale Git-grens en het voorstel voor GitHub App-autorisatie.
+See the [Academy guide](academy/README.md) for all development and quality
+commands. The optional Git editor requires a normal POSIX Git checkout and a
+practice branch. See [the editor guide](academy/README.md#edit-commit-and-push-locally)
+and the [ADRs](docs/adr/).
 
 ## The application
 

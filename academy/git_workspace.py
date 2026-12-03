@@ -4,6 +4,7 @@ Files are restricted to practice code paths. The working tree, reviewed bytes,
 single-file Git commit, and network push are distinct actions. The remote URL
 must match the owner's practice repository and is never returned to the browser.
 """
+
 from __future__ import annotations
 
 import difflib
@@ -17,7 +18,7 @@ import tempfile
 import threading
 from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
-from typing import Final, Iterator, TypedDict
+from typing import Final, Generator, TypedDict
 
 MAX_FILE: Final = 128 * 1024
 MAX_LIST: Final = 500
@@ -38,9 +39,21 @@ CONVENTIONAL: Final = re.compile(
 DIRECTORIES: Final = frozenset({"src", "tests", "workbench"})
 EXTENSIONS: Final = frozenset({".md", ".py", ".toml", ".txt"})
 SENSITIVE: Final = (
-    "credential", "secret", "password", "token", "private_key", "id_rsa",
-    "id_ed25519", "keyring", "pip.conf", "gitconfig", "config", "package-lock",
-    "sitecustomize", "usercustomize", "conftest",
+    "credential",
+    "secret",
+    "password",
+    "token",
+    "private_key",
+    "id_rsa",
+    "id_ed25519",
+    "keyring",
+    "pip.conf",
+    "gitconfig",
+    "config",
+    "package-lock",
+    "sitecustomize",
+    "usercustomize",
+    "conftest",
 )
 
 
@@ -80,7 +93,14 @@ class GitWrite(TypedDict):
 
 
 def disabled_status() -> GitStatus:
-    return {"enabled": False, "branch": None, "head": None, "files": [], "canWrite": False, "indexClean": False}
+    return {
+        "enabled": False,
+        "branch": None,
+        "head": None,
+        "files": [],
+        "canWrite": False,
+        "indexClean": False,
+    }
 
 
 def _path(raw: str) -> str:
@@ -146,31 +166,50 @@ class GitWorkspace:
             git_dir = self.root / ".git"
             if git_dir.is_symlink() or not git_dir.is_dir():
                 raise GitError("standard_git_checkout_required")
-            if Path(os.fsdecode(self._git("rev-parse", "--show-toplevel").stdout.rstrip(b"\n"))) != self.root:
+            if (
+                Path(os.fsdecode(self._git("rev-parse", "--show-toplevel").stdout.rstrip(b"\n")))
+                != self.root
+            ):
                 raise GitError("git_root_mismatch")
-            if Path(os.fsdecode(self._git("rev-parse", "--absolute-git-dir").stdout.rstrip(b"\n"))) != git_dir:
+            if (
+                Path(os.fsdecode(self._git("rev-parse", "--absolute-git-dir").stdout.rstrip(b"\n")))
+                != git_dir
+            ):
                 raise GitError("git_directory_mismatch")
             self._remote()
         except OSError as exc:
             raise GitError("git_checkout_unavailable", 503) from exc
 
     def _git(
-        self, *args: str, allowed: tuple[int, ...] = (0,), index: Path | None = None,
-        payload: bytes | None = None, timeout: int = 10,
+        self,
+        *args: str,
+        allowed: tuple[int, ...] = (0,),
+        index: Path | None = None,
+        payload: bytes | None = None,
+        timeout: int = 10,
     ) -> subprocess.CompletedProcess[bytes]:
         """Run argument-vector Git without shell, inherited Git overrides or prompts."""
         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-        env.update({"GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0", "GCM_INTERACTIVE": "Never"})
+        env.update(
+            {
+                "GIT_TERMINAL_PROMPT": "0",
+                "GIT_OPTIONAL_LOCKS": "0",
+                "GCM_INTERACTIVE": "Never",
+            }
+        )
         if index is not None:
             env["GIT_INDEX_FILE"] = str(index)
         git = shutil.which("git")
-        if not git:
+        if git is None:
             raise GitError("git_not_installed", 503)
         try:
             proc = subprocess.run(
                 [git, "--no-pager", "-C", str(self.root), *args],
                 input=payload if payload is not None else b"",
-                capture_output=True, timeout=timeout, env=env, check=False,
+                capture_output=True,
+                timeout=timeout,
+                env=env,
+                check=False,
             )
         except subprocess.TimeoutExpired as exc:
             raise GitError("git_timeout", 503) from exc
@@ -182,9 +221,19 @@ class GitWorkspace:
 
     def _remote(self) -> str:
         """Check fetch and push URL sets after Git URL rewriting; require one of each."""
-        fetch = self._git("remote", "get-url", "--all", "origin").stdout.decode("utf-8").splitlines()
-        push = self._git("remote", "get-url", "--push", "--all", "origin").stdout.decode("utf-8").splitlines()
-        if len(fetch) != 1 or len(push) != 1 or not all(GITHUB_REMOTE.fullmatch(url) for url in fetch + push):
+        fetch = (
+            self._git("remote", "get-url", "--all", "origin").stdout.decode("utf-8").splitlines()
+        )
+        push = (
+            self._git("remote", "get-url", "--push", "--all", "origin")
+            .stdout.decode("utf-8")
+            .splitlines()
+        )
+        if (
+            len(fetch) != 1
+            or len(push) != 1
+            or not all(GITHUB_REMOTE.fullmatch(url) for url in fetch + push)
+        ):
             raise GitError("origin_not_allowed", 403)
         return push[0]
 
@@ -196,19 +245,30 @@ class GitWorkspace:
         return result.stdout.decode("utf-8").strip() if result.returncode == 0 else None
 
     def _index_clean(self) -> bool:
-        return self._git("diff", "--cached", "--quiet", "--exit-code", "HEAD", "--", allowed=(0, 1)).returncode == 0
+        return (
+            self._git(
+                "diff",
+                "--cached",
+                "--quiet",
+                "--exit-code",
+                "HEAD",
+                "--",
+                allowed=(0, 1),
+            ).returncode
+            == 0
+        )
 
     def _writable(self) -> tuple[str, str]:
         self._remote()
         branch = self._branch()
-        if not branch or not PRACTICE_BRANCH.fullmatch(branch):
+        if branch is None or not PRACTICE_BRANCH.fullmatch(branch):
             raise GitError("practice_branch_required", 409)
         if not self._index_clean():
             raise GitError("index_not_clean", 409)
         return branch, self._head()
 
     @contextmanager
-    def _parent(self, path: str, *, create: bool = False) -> Iterator[tuple[int, str]]:
+    def _parent(self, path: str, *, create: bool = False) -> Generator[tuple[int, str]]:
         """Walk verified directory descriptors so links cannot redirect file edits."""
         if os.open not in os.supports_dir_fd or not hasattr(os, "O_NOFOLLOW"):
             raise GitError("safe_filesystem_unavailable", 503)
@@ -271,8 +331,14 @@ class GitWorkspace:
             paths: list[str] = []
             seen: set[str] = set()
             output = self._git(
-                "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--",
-                *sorted(DIRECTORIES), "pyproject.toml",
+                "ls-files",
+                "-z",
+                "--cached",
+                "--others",
+                "--exclude-standard",
+                "--",
+                *sorted(DIRECTORIES),
+                "pyproject.toml",
             ).stdout
             for value in output.split(b"\0"):
                 try:
@@ -284,9 +350,14 @@ class GitWorkspace:
                     continue
                 if len(paths) >= MAX_LIST:
                     break
-            return {"enabled": True, "branch": branch, "head": head, "files": sorted(paths),
-                    "canWrite": bool(branch and PRACTICE_BRANCH.fullmatch(branch) and clean),
-                    "indexClean": clean}
+            return {
+                "enabled": True,
+                "branch": branch,
+                "head": head,
+                "files": sorted(paths),
+                "canWrite": bool(branch and PRACTICE_BRANCH.fullmatch(branch) and clean),
+                "indexClean": clean,
+            }
 
     def file(self, raw_path: str) -> GitFile:
         path = _path(raw_path)
@@ -294,7 +365,11 @@ class GitWorkspace:
             value, _ = self._read_bytes(path)
             if value is None:
                 self._head_bytes(path)
-            return {"path": path, "content": _text(value) if value is not None else "", "revision": _revision(value)}
+            return {
+                "path": path,
+                "content": _text(value) if value is not None else "",
+                "revision": _revision(value),
+            }
 
     def save(self, raw_path: str, content: str, revision: str) -> GitFile:
         path, value = _path(raw_path), _bytes(content)
@@ -309,7 +384,9 @@ class GitWorkspace:
             try:
                 with self._parent(path, create=True) as (fd, name):
                     temporary = f".academy-write-{os.urandom(8).hex()}"
-                    file_fd = os.open(temporary, os.O_CREAT | os.O_EXCL | os.O_WRONLY, mode, dir_fd=fd)
+                    file_fd = os.open(
+                        temporary, os.O_CREAT | os.O_EXCL | os.O_WRONLY, mode, dir_fd=fd
+                    )
                     try:
                         with os.fdopen(file_fd, "wb") as file:
                             file.write(value)
@@ -332,14 +409,18 @@ class GitWorkspace:
             old, value = self._head_bytes(path), self._read_bytes(path)[0]
             text_before = (_text(old) if old is not None else "").splitlines(keepends=True)
             text_after = (_text(value) if value is not None else "").splitlines(keepends=True)
-            diff = "".join(difflib.unified_diff(
-                text_before, text_after, fromfile=f"a/{path}" if old is not None else "/dev/null",
-                tofile=f"b/{path}" if value is not None else "/dev/null",
-            ))
+            diff = "".join(
+                difflib.unified_diff(
+                    text_before,
+                    text_after,
+                    fromfile=f"a/{path}" if old is not None else "/dev/null",
+                    tofile=f"b/{path}" if value is not None else "/dev/null",
+                )
+            )
             return {"path": path, "diff": diff, "revision": _revision(value)}
 
     @contextmanager
-    def _index_lock(self) -> Iterator[tuple[Path, Path]]:
+    def _index_lock(self) -> Generator[tuple[Path, Path]]:
         """Keep normal Git processes from changing the real index during commit."""
         index = self.root / ".git" / "index"
         lock = index.with_suffix(".lock")
@@ -366,7 +447,13 @@ class GitWorkspace:
             _text(value)
             if self._head_bytes(path) == value:
                 raise GitError("no_file_changes", 409)
-            for marker in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply"):
+            for marker in (
+                "MERGE_HEAD",
+                "CHERRY_PICK_HEAD",
+                "REVERT_HEAD",
+                "rebase-merge",
+                "rebase-apply",
+            ):
                 if (self.root / ".git" / marker).exists():
                     raise GitError("git_operation_in_progress", 409)
             with tempfile.TemporaryDirectory(prefix="academy-index-") as directory:
@@ -374,7 +461,10 @@ class GitWorkspace:
                 shutil.copyfile(index, temp)
                 self._git("add", "--", path, index=temp)
                 staged = self._git("diff", "--cached", "--name-only", "-z", "--", index=temp).stdout
-                if staged != path.encode() + b"\0" or self._git("show", f":{path}", index=temp).stdout != value:
+                if (
+                    staged != path.encode() + b"\0"
+                    or self._git("show", f":{path}", index=temp).stdout != value
+                ):
                     raise GitError("staged_file_mismatch", 409)
                 tree = _ref(self._git("write-tree", index=temp).stdout)
                 if self._head() != head or self._branch() != branch:
@@ -384,7 +474,12 @@ class GitWorkspace:
                 actual_tree = _ref(self._git("rev-parse", f"{new_head}^{{tree}}").stdout)
                 parent = _ref(self._git("rev-parse", f"{new_head}^").stdout)
                 index_after = _ref(self._git("write-tree", index=temp).stdout)
-                if parent != head or actual_tree != tree or index_after != tree or self._branch() != branch:
+                if (
+                    parent != head
+                    or actual_tree != tree
+                    or index_after != tree
+                    or self._branch() != branch
+                ):
                     raise GitError("commit_created_review_required", 409)
                 shutil.copyfile(temp, lock)
                 os.replace(lock, index)
@@ -399,6 +494,13 @@ class GitWorkspace:
             remote = self._remote()
             # A literal source object is race-safe; the explicit refspec prevents
             # local push.default, push refspecs and mirror settings from expanding scope.
-            self._git("push", "--no-follow-tags", "--recurse-submodules=no", "--porcelain",
-                      remote, f"{head}:refs/heads/{branch}", timeout=60)
+            self._git(
+                "push",
+                "--no-follow-tags",
+                "--recurse-submodules=no",
+                "--porcelain",
+                remote,
+                f"{head}:refs/heads/{branch}",
+                timeout=60,
+            )
             return {"head": head, "branch": branch}

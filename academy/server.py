@@ -5,6 +5,7 @@ typed inputs, and delegate writes to a progress store. The browser owns the
 study model; the server persists its bounded JSON snapshot without duplicating
 quiz grading or business rules. Nothing here contacts Azure or a remote host.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -32,7 +33,8 @@ ROOT: Final = Path(__file__).resolve().parent
 MAX_BODY: Final = 2 * 1024 * 1024
 MAX_REVISION: Final = 2**53 - 1
 LOCAL_HOST: Final = re.compile(
-    r"(?:localhost|127\.0\.0\.1|\[::1\])(?::([1-9][0-9]{0,4}))?", re.ASCII,
+    r"(?:localhost|127\.0\.0\.1|\[::1\])(?::([1-9][0-9]{0,4}))?",
+    re.ASCII,
 )
 
 JSONValue: TypeAlias = "None | bool | int | float | str | list[JSONValue] | dict[str, JSONValue]"
@@ -206,7 +208,10 @@ def _problem(status: int, code: str) -> JSONResponse:
 
 async def _read_body(request: Request, limit: int = MAX_BODY) -> bytearray | RequestProblem:
     """Read only a bounded JSON body, including transfer without Content-Length."""
-    if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "application/json":
+    if (
+        request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+        != "application/json"
+    ):
         return RequestProblem(415, "json_required")
     length = request.headers.get("content-length")
     if length is not None:
@@ -279,7 +284,9 @@ def _mount_git(app: FastAPI, workbench: GitWorkspace | None) -> None:
         if isinstance(payload, RequestProblem):
             return _problem(payload.status, payload.code)
         try:
-            result = await asyncio.to_thread(workbench.save, payload["path"], payload["content"], payload["revision"])
+            result = await asyncio.to_thread(
+                workbench.save, payload["path"], payload["content"], payload["revision"]
+            )
             return JSONResponse(result)
         except GitError as err:
             return _problem(err.status, err.code)
@@ -292,7 +299,12 @@ def _mount_git(app: FastAPI, workbench: GitWorkspace | None) -> None:
         if isinstance(payload, RequestProblem):
             return _problem(payload.status, payload.code)
         try:
-            result = await asyncio.to_thread(workbench.commit, payload["path"], payload["revision"], payload["message"])
+            result = await asyncio.to_thread(
+                workbench.commit,
+                payload["path"],
+                payload["revision"],
+                payload["message"],
+            )
             return JSONResponse(result)
         except GitError as err:
             return _problem(err.status, err.code)
@@ -325,7 +337,11 @@ def _http_app(store: ProgressStore, static_dir: Path, workbench: GitWorkspace | 
         ):
             return _problem(403, "loopback_required")
         api = request.url.path.startswith("/api/")
-        if api and request.url.path != "/api/health" and request.headers.get("x-academy-client") != "1":
+        if (
+            api
+            and request.url.path != "/api/health"
+            and request.headers.get("x-academy-client") != "1"
+        ):
             return _problem(403, "academy_client_required")
         resp = await call_next(request)
         resp.headers["X-Content-Type-Options"] = "nosniff"
@@ -363,7 +379,10 @@ def _http_app(store: ProgressStore, static_dir: Path, workbench: GitWorkspace | 
 
 
 def create_app(
-    db_path: Path, static_dir: Path = ROOT / "dist", *, workbench: GitWorkspace | None = None,
+    db_path: Path,
+    static_dir: Path = ROOT / "dist",
+    *,
+    workbench: GitWorkspace | None = None,
 ) -> FastAPI:
     """Initialize local SQLite and compose the production HTTP application."""
     store = SQLiteProgressStore(db_path)
@@ -374,8 +393,14 @@ def create_app(
 def main() -> None:
     """Serve the bundled dashboard on loopback only, without trusting proxy headers."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--db", type=Path, default=Path.home() / ".ai200-academy" / "progress.sqlite3")
-    parser.add_argument("--workbench-repo", type=Path, help="Opt in with a separate azure-ai-workbench checkout.")
+    parser.add_argument(
+        "--db", type=Path, default=Path.home() / ".ai200-academy" / "progress.sqlite3"
+    )
+    parser.add_argument(
+        "--workbench-repo",
+        type=Path,
+        help="Opt in with a separate azure-ai-workbench checkout.",
+    )
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--host", choices=("127.0.0.1",), default="127.0.0.1")
     parser.add_argument(

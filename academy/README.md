@@ -173,3 +173,17 @@ available after all lessons have been read.
 Open a lesson or practise its objective directly. Session reflections save
 as you type, with the same keys used by older Academy backups. Expand
 **Study dates** to add an optional start date; it does not create events.
+
+## Use Workbench and the course libraries
+
+Workbench opens the current assignment first. **Change assignment** searches
+all six local exercises without taking space from the brief. **Record evidence**
+moves to the existing private note editor; save the note before leaving.
+Related practice, the transfer question, and source links are available below
+the note. The optional Git editor and GitHub App sign-in still require the local
+backend and the appropriate configuration.
+
+Lab, scenario, and mock-exam listings use compact rows. In Progress,
+**Knowledge by domain** separates objective-level evidence from readiness.
+Timed simulations show a sticky countdown above the question while preserving
+the existing timer, submission, and grading rules.

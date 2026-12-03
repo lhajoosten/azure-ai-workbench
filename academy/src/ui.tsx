@@ -11,6 +11,7 @@ import type {
 } from './model.ts';
 import { Badge, Button, Card, NavigationSheet, Progress } from './components/study-primitives';
 import { Workbench, type WorkbenchProps } from './workbench';
+import { LocalStatus } from './local-status';
 import { LessonReader } from './lesson-reader';
 import {
   isColorMode,
@@ -75,7 +76,8 @@ type RootId =
   | 'react-dashboard'
   | 'react-quiz'
   | 'react-lesson'
-  | 'react-workbench';
+  | 'react-workbench'
+  | 'react-local-status';
 const roots = new Map<RootId, Root>();
 /** Mount independent React islands while the existing lesson router remains stable. */
 function mount(id: RootId, node: React.ReactNode) {
@@ -510,6 +512,7 @@ const academyUI = {
   workbench: (p: WorkbenchProps) => mount('react-workbench', <Workbench {...p} />),
   lesson: (p: LessonProps) => mount('react-lesson', <LessonReader {...p} />),
   quiz: (p: QuizProps) => mount('react-quiz', <Quiz key={p.q.id} {...p} />),
+  localStatus: () => mount('react-local-status', <LocalStatus />),
   clear,
   scoreAnswer,
 };

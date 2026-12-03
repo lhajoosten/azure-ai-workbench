@@ -43,6 +43,8 @@ const blank = () => ({
   start: '',
   theme: '',
   palette: 'indigo',
+  bookmarks: {},
+  practiceSettings: { objective: '', difficulty: '', history: 'all' },
   session: null,
 });
 let storage = 'browser',
@@ -88,6 +90,18 @@ function theme() {
         : 'light';
 }
 theme();
+readPracticeSettings();
+
+function readPracticeSettings() {
+  s.practiceSettings = window.AcademyPractice.restorePracticeSettings(
+    s.practiceSettings,
+    Object.keys(objectives),
+  );
+  s.bookmarks = Object.fromEntries(
+    Object.entries(s.bookmarks || {}).filter(([id, value]) => bank[id] && value === true),
+  );
+  filter = s.practiceSettings.objective;
+}
 
 function button(label, action, v = '', cls = '') {
   return (
@@ -289,7 +303,7 @@ function relatedWorkbench(id) {
 }
 
 function jumpPractice(id) {
-  filter = id;
+  setPracticeSettings({ objective: id, difficulty: '', history: 'all' });
   query = '';
   go('practice');
   newQuestion();
@@ -481,7 +495,7 @@ function isCorrect(q, v) {
   return window.academyUI.scoreAnswer(q, v);
 }
 
-function record(q, v, c, hint, kind) {
+function record(q, v, c, hint, kind, elapsedMs) {
   const ok = isCorrect(q, v),
     now = Date.now(),
     prev = s.reviews[q.o],
@@ -489,7 +503,16 @@ function record(q, v, c, hint, kind) {
       ok && c > 1 && !hint
         ? Math.min(prev?.due <= now ? prev.stage + 1 : (prev?.stage ?? 0), 3)
         : 0;
-  s.attempts.push({ id: q.id, v, conf: c, hints: hint, ok, kind, at: now });
+  s.attempts.push({
+    id: q.id,
+    v,
+    conf: c,
+    hints: hint,
+    ok,
+    kind,
+    at: now,
+    ...(elapsedMs == null ? {} : { elapsedMs }),
+  });
   s.reviews[q.o] = { stage, due: now + dueDays[stage] * day };
   return ok;
 }
@@ -702,13 +725,51 @@ function result(idx) {
   );
 }
 
-function practice() {
-  const all = A.bank.filter(
-    (q) =>
-      (!filter || q.o === filter || q.o[0] === filter) &&
-      (!query ||
-        [q.stem, q.o, objectives[q.o]?.[1]].join(' ').toLowerCase().includes(query.toLowerCase())),
+function practiceOption(value, label, active) {
+  return (
+    '<option value="' +
+    e(value) +
+    '"' +
+    (value === active ? ' selected' : '') +
+    '>' +
+    e(label) +
+    '</option>'
   );
+}
+
+function eligiblePractice() {
+  return window.AcademyPractice.selectPractice(
+    A.bank,
+    s.attempts,
+    s.bookmarks,
+    s.practiceSettings,
+    query,
+    (id) => objectives[id]?.[1] || '',
+  );
+}
+
+function setPracticeSettings(next) {
+  s.practiceSettings = window.AcademyPractice.restorePracticeSettings(
+    next,
+    Object.keys(objectives),
+  );
+  filter = s.practiceSettings.objective;
+  save();
+}
+
+function updatePracticeClock() {
+  const target = $('#practice-elapsed');
+  if (!target || !lastPractice) return;
+  const millis =
+    lastPractice.elapsedMs ??
+    window.AcademyPractice.practiceElapsed(lastPractice.startedAt, Date.now());
+  const seconds = Math.floor(millis / 1000);
+  target.textContent =
+    'Elapsed ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+}
+
+function practice() {
+  const all = eligiblePractice();
   const q = lastPractice && bank[lastPractice.id];
   return (
     pagetitle(
@@ -741,6 +802,22 @@ function practice() {
           '</option>',
       )
       .join('') +
+    '</select></label>' +
+    '<label>Difficulty <select id="practice-difficulty">' +
+    ['']
+      .concat(window.AcademyPractice.difficulties)
+      .map((level) => practiceOption(level, level || 'All levels', s.practiceSettings.difficulty))
+      .join('') +
+    '</select></label><label>Review filter <select id="practice-history">' +
+    [
+      ['all', 'All questions'],
+      ['unseen', 'Unseen'],
+      ['seen', 'Attempted'],
+      ['incorrect', 'Last answer incorrect'],
+      ['bookmarked', 'Bookmarked'],
+    ]
+      .map(([value, label]) => practiceOption(value, label, s.practiceSettings.history))
+      .join('') +
     '</select></label><label>Search <input id="query" value="' +
     e(query) +
     '"></label>' +
@@ -754,7 +831,13 @@ function practice() {
         ? card(
             '<span class="pill">' +
               e(q.o + ' · ' + q.difficulty) +
-              '</span><p class="question">' +
+              '</span> ' +
+              button(
+                s.bookmarks[q.id] ? 'Remove bookmark' : 'Bookmark question',
+                'bookmark',
+                q.id,
+              ) +
+              ' <span id="practice-elapsed" class="muted"></span><p class="question">' +
               e(q.stem) +
               '</p>' +
               (lastPractice.answer
@@ -774,24 +857,30 @@ function practice() {
                     'Compare service behavior, configuration and failure modes before choosing.',
                   ])),
           )
-        : card('<p>Select a topic or load a question.</p>'),
+        : card(
+            '<p>' +
+              (all.length
+                ? 'Select a topic or load a question.'
+                : 'No questions match these filters.') +
+              '</p>',
+          ),
     )
   );
 }
 
 function newQuestion() {
-  const all = A.bank.filter(
-    (q) =>
-      (!filter || q.o === filter || q.o[0] === filter) &&
-      (!query ||
-        [q.stem, q.o, objectives[q.o]?.[1]].join(' ').toLowerCase().includes(query.toLowerCase())),
-  );
+  const all = eligiblePractice();
   const seen = new Set(s.attempts.map((x) => x.id));
   const fresh = all.filter((q) => !seen.has(q.id));
   const pick =
     shuffle(fresh.length ? fresh : all.filter((q) => q.id !== lastPractice?.id))[0] || all[0];
   lastPractice = pick
-    ? { id: pick.id, order: shuffle(pick.options.map((_, i) => i)), hints: 0 }
+    ? {
+        id: pick.id,
+        order: shuffle(pick.options.map((_, i) => i)),
+        hints: 0,
+        startedAt: Date.now(),
+      }
     : null;
   render();
 }
@@ -1060,7 +1149,8 @@ function progress() {
             )
             .join('')
         : card('No completed assessments yet.'),
-    )
+    ) +
+    '<div class="section" id="react-local-status"></div>'
   );
 }
 
@@ -1099,6 +1189,7 @@ function render() {
   ui.clear('react-dashboard');
   ui.clear('react-lesson');
   ui.clear('react-workbench');
+  ui.clear('react-local-status');
   quizProps = null;
   lessonProps = null;
   workbenchProps = null;
@@ -1118,6 +1209,7 @@ function render() {
   if (quizProps) ui.quiz(quizProps);
   if (lessonProps) ui.lesson(lessonProps);
   if (workbenchProps) ui.workbench(workbenchProps);
+  if ($('#react-local-status')) ui.localStatus();
   renderDashboard();
   tick();
 }
@@ -1132,7 +1224,11 @@ function submit(v, c) {
     t.answers[t.ids[t.i]] = { v, conf: c };
     if (t.type !== 'learning' && t.i < t.ids.length - 1) t.i++;
   } else if (lastPractice && !lastPractice.answer) {
-    record(bank[lastPractice.id], v, c, lastPractice.hints, 'practice');
+    lastPractice.elapsedMs = window.AcademyPractice.practiceElapsed(
+      lastPractice.startedAt,
+      Date.now(),
+    );
+    record(bank[lastPractice.id], v, c, lastPractice.hints, 'practice', lastPractice.elapsedMs);
     lastPractice.answer = v;
   }
   save();
@@ -1145,6 +1241,7 @@ function submit(v, c) {
 }
 
 function tick() {
+  updatePracticeClock();
   const clock = $('#clock'),
     end = s.session?.end;
   if (!clock || !end) return;
@@ -1185,12 +1282,22 @@ document.addEventListener('click', (ev) => {
   }
   if (act === 'finish') finish();
   if (act === 'practice') {
-    filter = v;
+    setPracticeSettings({ objective: v, difficulty: '', history: 'all' });
     query = '';
     go('practice');
     newQuestion();
   }
   if (act === 'newq') newQuestion();
+  if (act === 'bookmark' && bank[v]) {
+    if (s.bookmarks[v]) delete s.bookmarks[v];
+    else s.bookmarks[v] = true;
+    save();
+    if (s.practiceSettings.history === 'bookmarked' && !s.bookmarks[v]) newQuestion();
+    else {
+      b.textContent = s.bookmarks[v] ? 'Remove bookmark' : 'Bookmark question';
+      b.setAttribute('aria-pressed', String(Boolean(s.bookmarks[v])));
+    }
+  }
   if (act === 'nextFlash') {
     flash =
       A.objectives[(A.objectives.findIndex((x) => x[0] === flash) + 1) % A.objectives.length][0];
@@ -1233,7 +1340,7 @@ document.addEventListener('click', (ev) => {
     const link = document.createElement('a');
     link.download = 'ai200-progress.json';
     link.href = URL.createObjectURL(
-      new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' }),
+      new Blob([window.AcademyPortability.createProgressBackup(s)], { type: 'application/json' }),
     );
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
@@ -1270,7 +1377,14 @@ document.addEventListener(
 document.addEventListener('change', async (ev) => {
   const x = ev.target;
   if (x.id === 'filter') {
-    filter = x.value;
+    setPracticeSettings({ ...s.practiceSettings, objective: x.value });
+    newQuestion();
+  }
+  if (x.id === 'practice-difficulty' || x.id === 'practice-history') {
+    setPracticeSettings({
+      ...s.practiceSettings,
+      [x.id === 'practice-difficulty' ? 'difficulty' : 'history']: x.value,
+    });
     newQuestion();
   }
   if (x.id === 'query') {
@@ -1287,27 +1401,41 @@ document.addEventListener('change', async (ev) => {
     render();
   }
   if (x.id === 'import' && x.files[0]) {
+    const file = x.files[0];
+    x.value = '';
+    if (file.size > window.AcademyPortability.MAX_BACKUP_BYTES) {
+      alert('This backup exceeds the import limit. Your progress has not changed.');
+      return;
+    }
     try {
-      const n = JSON.parse(await x.files[0].text());
-      if (
-        n.version !== 1 ||
-        !Array.isArray(n.attempts) ||
-        !Array.isArray(n.results) ||
-        n.attempts.some((a) => !bank[a.id] || !Array.isArray(a.v)) ||
-        n.results.some(
-          (r) => !Array.isArray(r.rows) || r.rows.some((a) => !bank[a.id] || !Array.isArray(a.v)),
-        ) ||
-        n.session?.ids.some((id) => !bank[id])
-      )
-        throw Error();
-      if (confirm('Replace this browser’s progress with this file?')) {
-        s = Object.assign(blank(), n);
+      const incoming = window.AcademyPortability.inspectProgressBackup(await file.text(), bank);
+      const n = incoming.summary;
+      const activity =
+        n.lastActivity === null ? 'none' : new Date(n.lastActivity).toLocaleString('en-GB');
+      const message =
+        'Restore this study backup?\n\n' +
+        n.attempts +
+        ' attempts, ' +
+        n.lessons +
+        ' lessons, ' +
+        n.labs +
+        ' labs, ' +
+        n.results +
+        ' assessments.\nLatest activity: ' +
+        activity +
+        '.\n' +
+        (n.hasSession ? 'Contains an in-progress assessment.\n' : '') +
+        'This replaces the current copy. Cancel to leave it untouched.';
+      if (confirm(message)) {
+        s = Object.assign(blank(), incoming.state);
+        readPracticeSettings();
+        lastPractice = null;
         save();
         theme();
         render();
       }
-    } catch {
-      alert('This is not a compatible Academy export.');
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'This is not a compatible Academy backup.');
     }
   }
 });
@@ -1399,6 +1527,8 @@ sync = createAcademySync({
   getState: () => s,
   acceptState: (x) => {
     s = Object.assign(blank(), x);
+    readPracticeSettings();
+    lastPractice = null;
     theme();
     save();
     render();

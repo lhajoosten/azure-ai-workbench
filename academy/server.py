@@ -19,7 +19,7 @@ import sqlite3
 from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Final, NoReturn, Protocol, TypeAlias, TypedDict
+from typing import Final, NoReturn, Protocol, TypedDict
 
 import uvicorn
 from fastapi import FastAPI, Request
@@ -27,9 +27,10 @@ from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.base import RequestResponseEndpoint
 
+from git_workspace import GitError, GitWorkspace, disabled_status
 from github_auth import CALLBACK_PATH, GitHubAuth, OAuthConfig, OAuthError
 from github_routes import mount_github
-from git_workspace import GitError, GitWorkspace, disabled_status
+from local_diagnostics import BACKEND_NAME, sqlite_readiness, support_summary
 
 ROOT: Final = Path(__file__).resolve().parent
 MAX_BODY: Final = 2 * 1024 * 1024
@@ -39,8 +40,8 @@ LOCAL_HOST: Final = re.compile(
     re.ASCII,
 )
 
-JSONValue: TypeAlias = "None | bool | int | float | str | list[JSONValue] | dict[str, JSONValue]"
-JSONObject: TypeAlias = dict[str, "JSONValue"]
+type JSONValue = None | bool | int | float | str | list[JSONValue] | dict[str, JSONValue]
+type JSONObject = dict[str, JSONValue]
 
 
 class Progress(TypedDict):
@@ -94,7 +95,7 @@ def _json_value(value: object, depth: int = 0) -> JSONValue:
         obj: JSONObject = {}
         for key, element in value.items():
             if not isinstance(key, str):
-                raise ValueError("JSON object keys must be strings")
+                raise TypeError("JSON object keys must be strings")
             obj[key] = _json_value(element, depth + 1)
         return obj
     raise ValueError("Unsupported JSON value")
@@ -141,7 +142,7 @@ def _row_progress(row: object) -> Progress:
         raise ValueError("Invalid progress columns")
     state = _decode(raw)
     if not isinstance(state, dict):
-        raise ValueError("Stored progress must be a JSON object")
+        raise TypeError("Stored progress must be a JSON object")
     return {"revision": revision, "state": state}
 
 
@@ -205,7 +206,7 @@ def _valid_local(host: str, peer: str | None, origin: str | None, scheme: str) -
 
 def _problem(status: int, code: str) -> JSONResponse:
     """Render a stable rejection code without leaking internal state."""
-    return JSONResponse({"error": code}, status_code=status)
+    return JSONResponse({"error": code}, status_code=status, headers={"Cache-Control": "no-store"})
 
 
 async def _read_body(request: Request, limit: int = MAX_BODY) -> bytearray | RequestProblem:
@@ -326,6 +327,7 @@ def _mount_git(app: FastAPI, workbench: GitWorkspace | None) -> None:
 
 def _http_app(
     store: ProgressStore,
+    db_path: Path,
     static_dir: Path,
     workbench: GitWorkspace | None,
     github: GitHubAuth | None,
@@ -360,8 +362,18 @@ def _http_app(
     @app.get("/api/health")
     def health() -> JSONResponse:
         """Allow the dashboard to distinguish its local server from static hosting."""
-        health: Health = {"backend": "ai200-fox"}
+        health: Health = {"backend": BACKEND_NAME}
         return JSONResponse(health)
+
+    @app.get("/api/diagnostics")
+    def diagnostics() -> JSONResponse:
+        """Show redacted SQLite readiness and local opt-in capability flags."""
+        summary = support_summary(
+            sqlite_readiness(db_path),
+            git_enabled=workbench is not None,
+            github_enabled=github is not None,
+        )
+        return JSONResponse(summary)
 
     @app.get("/api/progress")
     def get_progress() -> JSONResponse:
@@ -396,7 +408,7 @@ def create_app(
     """Initialize local SQLite and compose the production HTTP application."""
     store = SQLiteProgressStore(db_path)
     store.initialize()
-    return _http_app(store, static_dir, workbench, github)
+    return _http_app(store, db_path, static_dir, workbench, github)
 
 
 def main() -> None:

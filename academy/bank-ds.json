@@ -1,122 +1,1722 @@
-[["D1","Id en partition key bekend: snelste read?",["Point read met beide waarden","Globale query","Python-scan"],[0],"Point reads routeer je rechtstreeks; de andere opties zoeken breder.","Applied"],
-["D1","Dezelfde id komt bij twee tenants voor. Hoe kan dat?",["Uniciteit geldt per logische partitie","De SDK dedupliceert globale id’s","id moet wereldwijd uniek zijn"],[0],"Itemidentiteit omvat de partitie; de SDK garandeert geen globale id-uniciteit.","Foundation"],
-["D1","Hoe neem je gebruikersinvoer veilig op in een Cosmos SQL-filter?",["Gebonden queryparameters","Een f-string","Alleen quotes trimmen"],[0],"Binding scheidt data van querystructuur; interpolatie en trimmen niet.","Applied"],
-["D1","Wat bewaar je voor een ondersteunde query bij hervatten vanaf laatste verwerkte pagina?",["Continuation token plus ongewijzigde query/scope","Item-ETag","Aantal ontvangen KB"],[0],"De token draagt paginastatus; ETag is een itemversie, bytes niet de positie.","Advanced"],
-["D1","Waarom per proces één langlevende CosmosClient?",["Hergebruik van connecties/resources","Hiermee omzeil je RU-limieten","Hiermee wordt consistency Strong"],[0],"Hergebruik beperkt setup, zonder de throughput of consistency te wijzigen.","Foundation"],
-["D1","Hoe wijzig je één veld zonder de rest van het item te vervangen?",["Patch met juiste id en partitie","Upsert met slechts dat veld","Create met dezelfde identiteit"],[0],"Patch verandert gericht; upsert kan vervangen, create conflicteren.","Advanced"],
-["D2","429’s zijn gebundeld in één key-range, accountgemiddelde laag. Waar begin je?",["Genormaliseerde RU per partitie en sleuteldistributie","Alleen applicatie-CPU","Alleen globale DNS-latency"],[0],"Lokale saturatie kan in gemiddelde verdwijnen; CPU en DNS bewijzen dat niet.","Advanced"],
-["D2","Groot auditveld wordt nooit gefilterd en writes zijn duur. Wat test je?",["Sluit indexpad gericht uit en vergelijk RU","Schakel blind alle indexen uit","Verhoog Strong consistency"],[0],"Gerichte uitsluiting kan indexwerk verminderen; alles uitsluiten raakt zoekopdrachten, consistency is iets anders.","Applied"],
-["D2","Welk niveau is bedoeld voor read-your-writes binnen dezelfde sessie?",["Session","Eventual","Consistent Prefix"],[0],"Session biedt dit als sessiegarantie; de andere doen dat niet.","Foundation"],
-["D2","Query haalt één tenant op maar fan-out domineert. Eerste wijziging?",["Scope op de partition key","Verhoog timeout","Verhoog consistency"],[0],"Scope beperkt fan-out; de andere wijzigingen niet.","Expert"],
-["D2","Query sorteert over twee velden en vraagt een passende index. Welke?",["Composite index op die paden en richting","TTL op beide velden","Vectorindex op id"],[0],"Composite indexes ondersteunen geschikte meerkoloms sortering; TTL en vectorindex zijn andere mechanismen.","Advanced"],
-["D2","Waarom wacht je bij nieuwe indexpolicy met benchmarken?",["De indextransformatie moet gereed zijn","De SDK herschrijft oude benchmarks","Consistency wordt eerst opnieuw ingesteld"],[0],"Nieuwe indexen moeten worden opgebouwd; de andere processen verklaren het niet.","Advanced"],
-["D2","18 RU op een response betekent wat?",["Genormaliseerd resourceverbruik voor die request","18 ms latency","18% van het eurobudget"],[0],"RU is geen tijd- of prijsmaat.","Foundation"],
-["D3","Hoe vraag je de dichtstbijzijnde embeddingkandidaten op in Cosmos?",["VectorDistance met kleine TOP en passend filter","Sorteer op het eerste vectorelement","JOIN over containergrenzen"],[0],"Gebruik de volledige embedding; één component en een cross-container join zijn geen alternatief.","Applied"],
-["D3","Nieuw embeddingmodel heeft 1536 dimensies, bestaande opslag 768. Aanpak?",["Compatibele policy en gecontroleerde re-embedding","Query met nullen opvullen","Vectorwaarden sorteren"],[0],"Vorm én semantische ruimte moeten overeenkomen; opvullen en sorteren vervormen ze.","Advanced"],
-["D3","Hoe weet je of approximate search relevante buren mist?",["Vergelijk met exact search en meet recall@k","Meet alleen RU","Meet alleen indexgrootte"],[0],"Zonder exacte referentie zie je niet hoeveel juiste kandidaten gemist zijn.","Expert"],
-["D3","Waarom sla je embeddingmodelversie op?",["Compatibiliteit en migratie van embeddings bewaken","TTL van de database overschrijven","Strong consistency forceren"],[0],"Modelversie geeft semantische herkomst; TTL en consistency veranderen niet.","Applied"],
-["D3","Welke metadata hoort in de embedding policy?",["Pad, dimensies en distance function","HTTP-ingress timeout","Session-token van gebruiker"],[0],"De policy beschrijft de embedding; netwerk en login horen elders.","Foundation"],
-["D3","Waarom global top 20 niet achteraf op tenant filteren?",["Je kunt juiste tenantkandidaten missen en data te breed lezen","Het is functioneel altijd equivalent","Het verbetert cacheconsistency"],[0],"Globale top-k en gefilterde top-k verschillen; cache is niet het punt.","Advanced"],
-["D4","Welke route heeft Python voor directe change feed-consumptie met eigen checkpoints?",["Change feed pull model","De .NET Change Feed Processor als native Python SDK-object","Periodieke volledige containerexport"],[0],"Python biedt pull; de processor-library is .NET/Java en een export is geen feed.","Applied"],
-["D4","De handler krijgt na een crash updates opnieuw. Wat borgt correctness?",["Idempotente downstream write","Willekeurige key per retry","Een extra globale timestamp zonder unieke correlatie"],[0],"At-least-once vereist duplicate-safe effecten; random keys/tijd alleen dedupliceren niet.","Advanced"],
-["D4","Wat gebruikt Change Feed Processor voor verdeelde voortgang?",["Lease container","Key Vault-versie","Portalsessie"],[0],"Leases coördineren ranges en voortgang; secrets en logins niet.","Foundation"],
-["D4","Levert Latest Version mode hard deletes als delete-event?",["Nee, toets passende andere mode of ontwerp soft delete","Ja als id niet wordt hergebruikt","Ja bij Strong consistency"],[0],"Latest Version geeft geen hard-delete-event; key-hergebruik en consistency wijzigen de mode niet.","Advanced"],
-["D4","Wanneer bewaar je het handmatige pull-checkpoint?",["Na duurzame verwerking van de batch","Vóór ophalen van de batch","Bij eerste poll ongeacht resultaat"],[0],"Een vroeg checkpoint kan werk overslaan bij crash.","Applied"],
-["D4","Is een globale volgorde van changes uit meerdere logical partitions gegarandeerd?",["Nee","Ja indien ids UUID’s zijn","Ja indien alle workers leases delen"],[0],"Ordering is niet globaal; UUID’s en leasecoördinatie creëren die garantie niet.","Foundation"]
- ,["D4","Hoe voer je twee onafhankelijke processors uit met eigen voortgang?",["Gebruik gescheiden leases of unieke lease-prefix","Zelfde leasegroep en verwacht volledige dubbele bezorging","Scheid uitsluitend hun logbestandsnamen"],[0],"Aparte checkpoints vragen aparte namespaces; gelijke leasegroep verdeelt werk.","Expert"],
-["D5","Hoe meldt Azure-worker zich zonder vast DB-wachtwoord aan op Flexible Server?",["Entra-authenticatie, gemapte databaseprincipal en geldige token","Alleen NSG bij poort 5432","Alleen Azure-resource Owner"],[0],"Netwerk/rechten op managementplane vervangen geen PostgreSQL-identiteit.","Advanced"],
-["D5","Hoe voorkom je SQL-injectie met een documenttitel uit webinvoer?",["Bind als SQL-parameter in de driver","Concateneer na trimmen","Base64-encodeer SQL"],[0],"Binding scheidt parameters van SQL; inputtransformatie biedt dat niet.","Applied"],
-["D5","Welke libpq-modus verifieert zowel keten als servernaam?",["verify-full met juist trustmateriaal","disable via private route","require zonder hostverificatie"],[0],"verify-full verifieert trust en host; transportencryptie alleen bewijst de host niet.","Foundation"],
-["D5","Import schrijft document en drie chunks; tweede chunk faalt. Hoe voorkom je halve import?",["Rollback van de atomaire transactie","Commit na elke statement","Sla één mislukte chunk over"],[0],"Atomaire rollback houdt de import coherent; andere opties maken partiële data zichtbaar.","Advanced"],
-["D5","Waarom staat een Entra access token voor DB-login niet statisch in Git?",["Tokens verlopen en worden opgehaald via het identiteitsmechanisme","Een token in Git bereikt PostgreSQL te snel","Statische tokens forceren vectorindexherbouw"],[0],"Tokenvernieuwing en geheimhouding zijn relevant; snelheid/indexen niet.","Foundation"],
-["D5","connect() loopt in timeout; geen loginfout. Waar begin je?",["DNS en route/poort vanuit dezelfde worker","Geef meer SQL-rechten","Maak extra index"],[0],"Onderzoek netwerk vóór authenticatie; rechten/indexen lossen transport niet op.","Advanced"],
-["D5","Login slaagt maar SELECT op documents geeft permission denied. Wat geef je?",["Noodzakelijke DB-rechten op schema/tabellen voor runtimeprincipal","Subscription Owner","Publieke netwerktoegang"],[0],"Dit is SQL-autorisatie, geen Azure-managementplane of netwerkprobleem.","Applied"],
-["D6","Hoe dwing je maximaal één chunk per positie binnen een document af?",["UNIQUE(document_id, ordinal)","HNSW op embedding","Index op tenant zonder UNIQUE"],[0],"De samengestelde constraint voorkomt dubbele posities; de zoekindexen niet.","Applied"],
-["D6","Hoe modelleer je flexibele JSON-metadata met vaste veelgebruikte filters?",["JSONB plus getypeerde kolommen voor vaste filters","Alle metadata in platte tekst","Metadata als vectorcomponenten"],[0],"JSONB bewaart structuur en getypeerde kolommen ondersteunen vaste filters en constraints.","Advanced"],
-["D6","Welke kolomdefinitie dwingt embeddinglengte af?",["vector(n)","Ongespecificeerde VARCHAR","integer voor eerste component"],[0],"vector(n) bewaakt dimensie; de andere slaan geen gelijkwaardige vector op.","Applied"],
-["D6","Waarom een FK van chunks.document_id naar documents?",["Geen chunks zonder bestaand document","Snellere cosine-afstand","Alle chunks in dezelfde Azure-zone"],[0],"De FK dwingt referentiële integriteit af, geen vectorperformance of datacentrumplaatsing.","Foundation"],
-["D6","Steeds filteren op tenant en status. Eerste indexhypothese?",["Passende samengestelde B-tree benchmarken","HNSW op status","Alle denkbare indexen toevoegen zonder meting"],[0],"B-tree is voor relationele filters; HNSW niet, overindexeren belast writes.","Advanced"],
-["D6","Hoe laat je dezelfde document-id per tenant veilig voorkomen?",["Neem tenant_id mee in sleutel en referenties waar nodig","Vertrouw op ORDER BY tenant","Log tenant alleen"],[0],"Sleutels modelleren identiteit; sortering en logging dwingen die niet af.","Applied"],
-["D6","Welke index test je voor query’s op verschillende JSONB-velden via containment?",["Passende GIN-index","BRIN op embeddingdimensie","UUID per databaseverbinding"],[0],"GIN is geschikt voor passende JSONB-operatoren; de andere veranderen die zoekstrategie niet.","Foundation"],
-["D7","Hoe laat je cosine-queries een pgvector HNSW gebruiken?",["Cosine operator class, passende ORDER BY/LIMIT","Maak L2-index en laat metriek converteren","Sorteer eerst op created_at"],[0],"Metriek en queryvorm moeten overeenkomen; L2 en primaire tijdsortering wijken af.","Advanced"],
-["D7","Waar zie je of PostgreSQL daadwerkelijk de vectorindex kiest?",["EXPLAIN ANALYZE","Aantal databasegebruikers","Azure Resource Graph alleen"],[0],"Het plan bevat operators; de andere geven geen queryplan.","Expert"],
-["D7","Wanneer vergelijk je IVFFlat met HNSW?",["Bij prioriteit voor lichtere indexbouw en acceptabele recall/latency","Als exactheid per definitie nodig is","Als de index niet met gegevens mag worden gebouwd"],[0],"IVFFlat kan lichter zijn in bouw maar blijft approximate en profiteert van representatieve trainingdata.","Advanced"],
-["D7","Wat valideert een snellere vectorindex overtuigend?",["Latencywinst binnen recall- en throughputdoelen","Alleen lager CPU-gemiddelde","Alleen meer indexbytes"],[0],"Vectorperformance moet zoekkwaliteit en operationele grenzen bewaken.","Expert"],
-["D7","HNSW levert met selectief metadatafilter minder dan k terwijl meer bestaan. Wat test je?",["Vergroot kandidaatonderzoek of test iterative scan/exacte fallback","Verwijder filter","Herschik tabel willekeurig"],[0],"Breder kandidaatonderzoek houdt filter intact; verwijderen schendt requirements.","Advanced"],
-["D7","Wat kan hogere HNSW ef_search opleveren?",["Meer kandidaten en mogelijk hogere recall tegen meer zoektijd","Altijd snellere query’s","Minder embeddingdimensies op disk"],[0],"De instelling beïnvloedt kandidaatonderzoek, niet de vectorvorm.","Advanced"],
-["D7","Waarom meet je inserts na indexwijziging?",["Indexonderhoud kan ingestion vertragen","Vectorindexes werken alleen op writes","Reads en writes concurreren nooit"],[0],"Indexwerk kost ook schrijfcapaciteit; de andere beweringen kloppen niet.","Expert"],
-["D8","Hoge p95, hoge I/O-wachttijd, lage CPU. Eerste schaalhypothese?",["Storage IOPS/throughput en plan onderzoeken","Blind meer cores kopen","Meer connecties openen"],[0],"I/O wijst op opslag; extra connecties kunnen druk verhogen.","Foundation"],
-["D8","Waarom verhoog je work_mem niet zonder loadtest overal?",["Verbruik kan per planoperatie en parallelle worker stapelen","Het geldt enkel voor de OS-kernel","Het wordt één keer per database gereserveerd"],[0],"Gelijktijdige operaties stapelen geheugen; de andere opties onderschatten het.","Advanced"],
-["D8","Wat ontbreekt voor sizing als je alleen een klein devbestand hebt?",["Representatieve dimensies, aantallen, concurrency en querymix","Servernaam","Extra DNS-zone"],[0],"Sizing hangt af van data en belasting, niet labels of DNS.","Expert"]
- ,["D8","Hoe isoleer je cold/warm-cache-effecten voor sizing?",["Test dezelfde query’s onder gecontroleerde warme/koude condities en vergelijk buffers","Gebruik andere queries per conditie","Meet alleen logins"],[0],"Gecontroleerde condities isoleren cache; alternatieven introduceren ruis of meten iets anders.","Foundation"],
-["D8","Indexbouw tijdens piek maakt API instabiel. Eerste maatregel?",["Plan en benchmark apart, monitor CPU, geheugen en I/O","Zet alle limieten uit","Verwijder logging"],[0],"Indexbouw concurreert om resources; limieten wegnemen en minder observability vergroten risico.","Advanced"],
-["D8","Waarom dataset- en indexgrootte registreren bij sizingbenchmark?",["Resultaten bij datagroei verklaren en reproduceren","Certificaat kiezen","Microsoft automatisch score geven"],[0],"Grootte beïnvloedt geheugen/I/O; de andere opties zijn niet relevant.","Advanced"],
-["D8","Tweemaal zoveel cores verandert p99 bijna niet. Volgende stap?",["Verifieer waits en plan op werkelijke bottleneck","Verdubbel blind opnieuw","Interpreteer p99 als gemiddelde"],[0],"Schaal gericht; p99 is een percentiel, geen gemiddelde.","Foundation"],
-["D9","Welke queryvorm houdt retrieval binnen de toegestane documentcollectie vóór teruggeven?",["SQL filtert bevoegde tenant/documenten en rangschikt daar op vectorafstand","Haal globaal op en laat de LLM geheimen weglaten","Gebruik willekeurige tenantlabels in de prompt"],[0],"Toegangsgrens hoort in gegevensselectie; de prompt is geen autorisatiesysteem.","Advanced"],
-["D9","Documentbreed retrieval vindt vaak één rapport met duplicaten en niets anders. Welke ingreep test je?",["Deduplicatie/diversiteit over document-id passend bij use case","Verhoog alleen de embeddingdimensies","Gebruik één gedeelde embedding voor alle documenten"],[0],"Diversiteit adresseert herhaling; de andere opties voegen geen documentspreiding toe.","Advanced"],
-["D9","Hoe bewijs je dat metadatafilters effect hebben in een RAG A/B?",["Test dezelfde bekende query’s met gelabelde toegestane resultaten, beoordeel recall en leakage","Beoordeel uitsluitend schrijflatency","Laat de LLM zeggen of de resultaten privé lijken"],[0],"Relevantie én isolatie vragen concrete retrieval-evidence, niet latency of een oordeel over gevoelige data.","Advanced"],
-["D9","Na her-embedding wil je v1 en v2 gedurende migratie bewaren. Wat doe je bij querytijd?",["Match het querymodel met de versiespecifieke index/kolom en vergelijk beide apart","Sorteren over gemengde embeddings ongeacht model","Vergelijk uitsluitend vectorlengtes"],[0],"Semantische ruimtes kunnen verschillen zelfs bij gelijke dimensie; match model en opgeslagen vectors.","Expert"],
-["D9","Waarom naast embedding ook bron-id, chunkpositie en modelversie opslaan?",["Voor citaten, reconstructie, filters en migratie","Omdat cosine-afstand zonder bron-id nooit werkt","Om PostgreSQL automatisch te laten partitioneren"],[0],"Metadata draagt herkomst en beheer; vectorafstand en partitionering zijn afzonderlijk.","Applied"],
-["D9","De praktijk vraagt exact top-k op slechts 150 na filtering. Welke baseline is geschikt?",["Exacte vectorafstand op de gefilterde groep","ANN als enige benchmark","Globale top-k en eerst daarna filteren"],[0],"Exact op kleine subset geeft referentie en is vaak betaalbaar; ANN kan kandidaten missen en globaal filteren verandert top-k.","Advanced"],
-["D9","Een query over policy-documenten vindt verouderde versies. Wat wijzig je eerst?",["Metadatafilter of versiebeleid in de retrieval-query","Schakel TLS uit voor snellere resultaten","Verkort de prompt zonder filters"],[0],"Filter of policy stuurt effectieve versies; TLS en promptlengte vervangen gegevensselectie niet.","Applied"],
-["D10","400 tijdelijke workers veroorzaken 400 nieuwe PostgreSQL-handshakes tegelijk. Wat helpt?",["Kleinschalige app-pools en eventueel PgBouncer binnen connectiebudget","Maak per query twee extra connecties","Zet max_connections op 10000 zonder belastingstest"],[0],"Pooling dempt churn en begrenst druk; meer connecties verhogen het risico.","Applied"],
-["D10","Waarom kan sessie-afhankelijke state problemen geven bij transaction pooling?",["Een volgende transactie kan op een andere serververbinding draaien","Het verandert automatisch PostgreSQL-instellingen","Dit geldt alleen bij vector queries"],[0],"Transaction pooling bindt niet aan één backend voor de hele client-sessie.","Advanced"],
-["D10","Welke metricset laat onderscheiden of poolwachten of querytijd domineert?",["Meet apart pool acquire latency, serverquerytijd en poolgebruik","Alleen totale HTTP p99","Alleen Azure-regio"],[0],"Gescheiden tijdlagen maken wachtrij zichtbaar; één end-to-endgetal niet.","Applied"],
-["D10","Application pool is vol terwijl de database lage CPU heeft, en requests stapelen. Welke oorzaken test je?",["Uitchecktijden, niet gesloten transacties en pooltimeout","Alleen vector recall","Vervang TLS-certificaat zonder bewijs"],[0],"Verbindingen kunnen bezet blijven zonder CPU; recall en certificaat verklaren dit patroon niet.","Advanced"],
-["D10","Waarom moet connection budget het aantal app replicas meenemen?",["Elke replica kan eigen pool hebben, dus maxima vermenigvuldigen","Alle replicas delen altijd hetzelfde driverobject","CPU-reservering repliceert databaseconnecties automatisch"],[0],"Pools zijn vaak per proces; het databasebudget is gezamenlijk.","Applied"],
-["D10","Welke test laat zien dat een vergroting van de pool daadwerkelijk helpt?",["Vergelijk onder gelijke concurrency p95, timeouts, throughput en DB-belasting","Vergelijk één warme request uit twee releases","Meet alleen het aantal geconfigureerde slots"],[0],"De relevante uitkomst is end-to-end gedrag bij vergelijkbare belasting; configuratie of één request volstaat niet.","Applied"],
-["D10","Waarom opent een worker met parallelle taken niet noodzakelijk per taak een permanente verbinding?",["Gebruik een begrensde pool en houd transacties kort","Permanente connecties worden nooit op de server geteld","Een pool garandeert nul databasebelasting"],[0],"Begrensde pool beschermt de server; permanente verbindingen kosten resources en pooling neemt workload niet weg.","Applied"],
-["D11","Wat betekent cache-aside voor een document dat niet in Redis staat?",["Lees authoritative store en vul cache met een gekozen TTL","Geef altijd 404 zonder origin te bevragen","Schrijf alleen naar cache en behandel deze altijd als bron"],[0],"Een cache miss is geen document miss; cache-aside houdt de oorsprong gezaghebbend.","Foundation"],
-["D11","Alle cache-keys verlopen tegelijk en overbelasten PostgreSQL. Passende maatregel?",["TTL-jitter plus geschikte coalescing","Maak elke TTL exact gelijk","Maak retries onbeperkt zonder backoff"],[0],"Jitter spreidt verlopen en coalescing beperkt dubbel werk; de andere opties versterken pieken.","Advanced"],
-["D11","De database is bijgewerkt, maar het oude resultaat blijft minuten zichtbaar. Wat wijzig je?",["Een expliciete invalidatiestrategie passend bij consistentie-eis plus TTL als vangnet","Verhoog alleen Redis-geheugen","Verhoog de cache-TTL"],[0],"Geheugen verandert freshness niet en langere TTL kan veroudering verlengen.","Expert"],
-["D11","Waarom scheid je Redis cache keys per tenant en relevante configuratieversie?",["Om cachehit voor afwijkende toegangscontext/configuratie te vermijden","Om Redis een andere zone te laten kiezen","Om cookies niet te hoeven valideren"],[0],"Cache-identiteit moet resultaatbepalende context bevatten; zone/cookies horen elders.","Advanced"],
-["D11","Wat is het relevante onderscheid tussen expiration en eviction?",["Expiration is leeftijdsgebaseerd; eviction is verwijdering onder geheugenbeleid","Eviction repliceert alle sleutels","Expiration wordt enkel door PostgreSQL gestart"],[0],"TTL en geheugenbeleid zijn verschillende mechanismen; replicatie en PostgreSQL zijn niet de oorzaak.","Foundation"],
-["D11","Het hitpercentage stijgt maar origin-belasting neemt niet af. Wat meet je aanvullend?",["Hit/miss uitgesplitst per kostenklasse en daadwerkelijke origin-calls","Kies zonder meting een langere TTL","Kijk uitsluitend naar totaal keys"],[0],"Een hoog hitpercentage kan goedkope paden domineren; alleen TTL of keycount geeft geen causale verklaring.","Advanced"],
-["D11","Waarom maak je Redis-storing niet automatisch tot totale API-storing bij een gewone resultcache?",["Ontwerp een begrensde origin-fallback met load protection","Fail open voor autorisatiebeslissingen","Herhaal elke request onbeperkt"],[0],"Cache is een versneller, niet de bron; fallback moet geen beveiligings- of overloadrisico openen.","Advanced"]
- ,["D12","Welk attribuut moet overeenkomen tussen Redis vectorindex en app-vector?",["Onder andere dimensie en type van het vectorveld","Alleen het Redis-keyprefix","Alleen de TTL"],[0],"De index moet vectorbytes correct kunnen interpreteren; keyprefix en TTL zijn orthogonaal.","Foundation"],
-["D12","Wanneer vergelijk je HNSW met FLAT in Redis?",["Wanneer approximate snelheid en recall moeten worden afgewogen tegen exacte scan","Als FLAT automatisch webverkeer verdeelt","Wanneer HNSW exactheid altijd moet garanderen"],[0],"HNSW is approximate en FLAT is een exacte baseline; geen van beide is ingress.","Applied"],
-["D12","Je index vindt geen documenten hoewel keys bestaan. Eerste diagnose?",["Toets prefix, recordtype, gevolgd vectorpad, dimensie en indexeringsstatus","Verhoog alle TTL’s zonder inspectie","Schakel TLS permanent uit"],[0],"Bestaande keys hoeven niet binnen het indexschema te vallen; TTL/TLS geeft geen selectief antwoord.","Advanced"],
-["D12","Hoe bewijs je dat een nieuw Redis-vectorindexprofiel sneller is zonder teveel kwaliteit te verliezen?",["Vergelijk p95 en recall@k tegen FLAT op dezelfde gelabelde dataset","Meet alleen replica-count","Meet alleen totale netwerkbytes"],[0],"Latency én recall zijn nodig; de andere cijfers zijn geen kwaliteitssignaal.","Advanced"],
-["D12","De applicatie zoekt embeddings alleen binnen een productfamilie. Wat hoort bij het retrieval-ontwerp?",["Filterbare indexmetadata plus gerichte vectorquery","Vertrouw dat semantische nabijheid productfamilie garandeert","Haal globaal de top drie en verwerp verkeerde resultaten"],[0],"Semantische afstand is geen hard filter; globale korte top-k kan juiste documenten missen.","Applied"],
-["D12","Waarom plan je een herindexering bij overgang naar nieuwe dimensie?",["Het indexschema en de opgeslagen vectoren moeten bij het model passen","Key expiry verandert de dimensie vanzelf","Een nieuwe connectie vertaalt vectoren om"],[0],"Noch TTL noch nieuwe sockets converteert embeddings of hun schema.","Applied"],
-["D12","Wanneer is TTL op de enige kopie van een vectorcorpus een slechte keuze?",["Als heropbouw niet gegarandeerd is en retrieval duurzaam moet blijven","Als keys elke dag worden aangevraagd","Als de verbinding private is"],[0],"Enige kopie vraagt duurzaamheid; verkeer of networking neemt het verliesrisico niet weg.","Advanced"],
-["S1","Een app leest secrets maar mag ze niet wijzigen in een RBAC-vault. Welke rol?",["Key Vault Secrets User op passende scope","Key Vault Administrator","Reader op de resourcegroep"],[0],"Secrets User geeft noodzakelijke data-plane toegang; Administrator is te breed en Reader geeft geen secretinhoud.","Applied"],
-["S1","Als een server al Key Vault Contributor is, mag deze secretwaarden lezen in Azure RBAC-mode?",["Nee, beheerrechten en data plane zijn verschillend","Ja, Contributor omvat standaard alle secretwaarden","Ja, mits de vault private is"],[0],"Contributor beheert de resource; secret access vraagt data-plane-rol en private netwerktoegang is apart.","Applied"],
-["S1","Wat is het voordeel én aandachtspunt van verwijzen zonder specifieke secretversie?",["Een nieuwe fetch kan nieuwste versie zien, maar runtimecache kan verversen vertragen","Het garandeert dat iedere client exact tegelijk roteert","Het schakelt RBAC uit"],[0],"Versionless volgt bij een nieuwe fetch, niet noodzakelijk direct in alle ontvangers; autorisatie blijft nodig.","Advanced"],
-["S1","Bij rotatie vallen bestaande clients uit als je oud wachtwoord direct intrekt. Welke veilige uitrol?",["Valideer nieuwe versie, geef overgangstijd waar ondersteund en trek oude versie gecontroleerd in","Log beide wachtwoorden voor diagnose","Bewaar oud wachtwoord permanent zonder reden"],[0],"Gefaseerde rotatie geeft observability en rollback; logging lekt, permanent houden verwijdert het rotatie-effect.","Advanced"],
-["S1","Key Vault Secret Get geeft 403 na verhuis naar een ander subnet. Wat wil je onderscheiden?",["Data-plane-rol, gebruikte identiteit en netwerk/firewall-signaal","Alleen het aantal secretversies","De lokaal geïnstalleerde git-versie"],[0],"Een 403 vraagt controle van identiteit én toegangspad; versies en git zijn niet de primaire verklaringen.","Expert"],
-["S1","Welke auditmaatregel helpt bewijzen wie secrettoegang gebruikte zonder waarden te delen?",["Bekijk vault-auditlogs en gecorreleerde runtime-identiteit; redacteer secretwaarden","Print alle secrets in pipelineoutput","Schakel diagnose uit tot na rotatie"],[0],"Toegangsevidence vraagt identiteit/operatie, niet de payload; logging van waarden is onveilig.","Applied"],
-["S1","Een externe credential gaat verlopen. Mogelijke trigger voor eigen rotatieworkflow?",["Key Vault near-expiry-event via Event Grid met gecontroleerde handler","Het label van een App Configuration key verandert altijd mee","Een index rebuild op PostgreSQL"],[0],"Near-expiry kan workflow initiëren; label en PostgreSQL zijn niet gekoppeld aan secretrotatie.","Expert"],
-["S1","Vault maakt verwijderde secrets herstelbaar; wat voorkomt daarnaast vroegtijdig definitief verwijderen tijdens retentie?",["Purge protection","Extra HNSW-index","Een HTTP retry in de client"],[0],"Purge protection beschermt retentie; index en clientretry veranderen deletebeleid niet.","Foundation"],
-["S1","Waar bewaar je alleen de URI naar een Key Vault-secret, niet de waarde, voor appconfiguratie?",["App Configuration Key Vault reference","De echte waarde in de gitgeschiedenis","De secretwaarde in distributed trace-baggage"],[0],"Een referentie scheidt config en geheim; git en baggage verspreiden de waarde.","Applied"],
-["S2","Hoe bewaar je dezelfde sleutel met aparte waarden voor staging en productie?",["Gebruik labels en selecteer de bedoelde combinatie","Gebruik dezelfde key zonder label en vertrouw op subnet","Bewaar beide waarden in één trace-ID"],[0],"Labels ondersteunen varianten; subnet of trace-ID maakt geen selecteerbare configuratie.","Applied"],
-["S2","De Python-provider verwerkt updates niet onmiddellijk. Wat controleer je?",["Refreshconfiguratie, refreshinterval en waar refresh() wordt aangeroepen","Of PostgreSQL meer CPU nodig heeft","Of een nieuw TLS-certificaat direct alle keys pusht"],[0],"Refresh gebeurt volgens providerconfiguratie en aanroep; compute en TLS pushen geen keywijzigingen.","Advanced"],
-["S2","Waarom een sentinel key pas als laatste wijzigen in een configrollout?",["Een sentinel kan het refreshmoment markeren nadat samenhangende waarden klaarstaan","De sentinel is verplicht een geheime clienttoken","Omdat labels anders verwijderd worden"],[0],"Een sentinel coördineert refresh; het is geen credential en verwijdert geen labels.","Advanced"],
-["S2","Welke controle past bij een App Configuration Key Vault reference die niet oplost?",["Controleer in runtime toegang tot App Configuration én Key Vault en resolutieconfiguratie","Geef alleen toegang tot het Git-repo","Roteer PostgreSQL-gebruiker"],[0],"Een verwijzing vraagt toegang tot beide diensten en ondersteuning door de provider.","Applied"],
-["S2","Wat is geschikt voor het percentage gebruikers dat nieuwe retrieval ontvangt?",["Feature flag met gerichte evaluatie en runtimecontext","Een database-wachtwoord toevoegen aan de flag","Een nieuwe app identity voor elke gebruiker"],[0],"Feature flags sturen uitrol, niet secrets of identiteitsprovisioning.","Applied"],
-["S2","Welke rol is passend voor identiteitsgebaseerde runtime die alleen configuratie leest?",["App Configuration Data Reader","App Configuration Data Owner","Key Vault Secrets Officer alleen"],[0],"Data Reader geeft toegang tot App Configuration-data; Owner is te breed, vaultrol helpt daar niet.","Applied"],
-["S2","Hoe maak je een rollback reproduceerbaar voor een release die bij een vaste configuratieset hoort?",["Leg versie/selectie vast, bijvoorbeeld via gecontroleerd snapshot","Vertrouw dat de huidige defaultwaarden gelijk blijven","Sla wijzigingen alleen op als screenshot"],[0],"Een vastgelegde versie/selectie is herstelbaar; een beweeglijke default of screenshot niet betrouwbaar.","Advanced"],
-["S2","Welke configuratie hoort in App Configuration waardes, niet rechtsreeks als secret?",["Niet-geheime timeout of feature-setting","Actueel databasewachtwoord","Signing private key"],[0],"Gewone operationele waarden horen in configuratie; secrets moeten worden afgeschermd.","Foundation"],
-["S2","Een ontwikkelapp pakt productieconfig door brede labelselectie. Wat verifieer je?",["Volgorde, filters en expliciete environment-selectie","Azure-regio wijzigen","Een langere requesttimeout"],[0],"Filtering en precedence bepalen de uiteindelijke waarde; regio of timeout lost dit niet op.","Advanced"]
- ,["S3","Welke identifier bindt spans van dezelfde gedistribueerde request aan elkaar?",["Trace ID","Request-path als enige key","Timestamp alleen"],[0],"Trace-ID volgt de trace; paden/tijden kunnen door veel requests worden gedeeld.","Foundation"],
-["S3","Twee services maken spans voor dezelfde request maar in verschillende traces. Eerste check?",["Inspecteer W3C tracecontext-injectie/extractie bij de grens","Verhoog allemaal de loglevel naar debug","Voeg willekeurig een extra span toe"],[0],"Correlatie vereist juiste contextpropagatie; meer output zonder context lost dat niet op.","Applied"],
-["S3","Een async worker ontvangt een Service Bus-bericht. Hoe houd je causale link?",["Propageren van context in berichtmetadata en passend parent/link-model","Alleen queue name in beide logs","Een nieuw trace-ID zonder link forceren"],[0],"Context verbindt producers en consumers; gedeelde queue name is niet uniek.","Advanced"],
-["S3","Waarom staan onbewerkte documentnamen of secrets niet standaard in span-attributen?",["Privacy en cardinaliteit; houd metadata beperkt en geschikt","Azure Monitor kan alle secrets veilig openbaar tonen","OTel kan alleen wachtwoorden opnemen"],[0],"Gevoelige inhoud en onbegrensde labels geven risico en meetkosten; telemetrie is geen secret store.","Expert"],
-["S3","Je wil alleen visibility op dependencycall en niet dubbel instrumenteren. Wat test je?",["Controleer welke auto-instrumentation al actief is, voeg alleen ontbrekende semantische spans toe","Activeer meerdere identieke instrumentors blind","Gebruik logs als vervanging voor alle tracing"],[0],"Dubbele instrumentatie maakt traces misleidend; logs vervangen niet de tracegraph.","Advanced"],
-["S3","De Azure Monitor traceweergave is leeg terwijl lokale spans zichtbaar zijn. Wat test je?",["Exporterinstelling, verzending/auth en sampling/filters","Alleen span-namen op Engels zetten","Meer tabellen in PostgreSQL maken"],[0],"Exportpad en sampling bepalen zichtbaarheid; taal en opslag doen dit niet.","Applied"],
-["S3","Welke resource-attribuut scheidt meerdere services in de traceweergave functioneel?",["service.name","Het willekeurige span-id","De laatste HTTP-status van de app"],[0],"service.name identificeert de producerende service; span-id is per span en status per resultaat.","Foundation"],
-["S3","Waarom is laag samplingpercentage geen betrouwbaar bewijs dat er geen errors waren?",["Onbemonsterde traces zijn niet zichtbaar; bekijk ook metrics en samplingstrategie","Sampling vindt altijd alleen foutloze requests","De traces zijn per definitie compleet als er één span is"],[0],"Geselecteerde sporen kunnen fouten missen; combineer signalen en beoordeel beleid.","Advanced"],
-["S3","Wat is het nut van een expliciete exception/SpanStatus op een falende dependency?",["Een zichtbare fout aan de juiste span koppelen, naast gecorreleerde telemetry","Een platformretry automatisch garanderen","De oorzaak altijd automatisch bewijzen"],[0],"Exceptions/status verbeteren diagnose maar regelen geen retries of bewijs zonder extra data.","Applied"],
-["S4","Welke KQL-aggregatie geeft p95-responstijd per tijdsvenster?",["summarize percentile(DurationMs, 95) by bin(TimeGenerated, 5m)","summarize avg(DurationMs) gebruikend zonder tijdvak","top 1 by DurationMs"],[0],"Percentiel per bin toont tijdpatroon; gemiddeld of maximum is niet p95.","Applied"],
-["S4","Hoe analyseer je app-requests uitsluitend in het laatste uur?",["Filter TimeGenerated > ago(1h) zo vroeg mogelijk","Sorteer alle records op DurationMs","Groepeer op RoleName zonder tijdsfilter"],[0],"Een vroege tijdsfilter beperkt bereik; sortering/groepering kiest geen tijdvak.","Foundation"],
-["S4","Welke KQL-kenmerken correleren requests en dependencies betrouwbaar?",["Gedeelde OperationId met passende projectie en joinstrategie","Alleen dezelfde HTTP-statuscode","Alleen hetzelfde vijfminutenvenster"],[0],"OperationId draagt correlatie; status en tijd zijn onvoldoende specifiek.","Applied"],
-["S4","Waarom onderscheid maken tussen AppRequests en AzureMetrics in een query?",["Ze vertegenwoordigen ander schema en signalen; inspecteer beschikbare kolommen en filtering","AppRequests bewaart altijd exact dezelfde rijen als AzureMetrics","AzureMetrics is altijd verboden met KQL"],[0],"Tabelkeuze hangt af van telemetrietype en schema; ze zijn geen kopieën.","Applied"],
-["S4","Wat is een valkuil als je eerst summarize gebruikt en daarna individuele failure-details verwacht?",["Aggregatie reduceert individuele records; doe detailonderzoek apart","Summarize bewaart ieder record automatisch","Filters komen altijd uit Key Vault"],[0],"Geaggregeerde resultaten verliezen detail; secrets bepalen de filters niet.","Applied"],
-["S4","Twee series lijken door dezelfde incidentpiek geraakt. Hoe beperk je schijncorrelatie?",["Segmenteer per operatie, service en interval en inspecteer betrokken traces/dependencies","Neem p95-stijging als bewijs van causaliteit","Tel de ruwe aantallen bij elkaar op"],[0],"Segmenteer en verzamel causale evidence; gelijke piek of totale som bewijst niets.","Expert"],
-["S4","Synthetische availability-tests worden vermengd met echte gebruikers. Welke stap past?",["Splits/filter op betrouwbaar synthetic signaal vóór aggregatie","Verwijder failures uit elke dataset","Verhoog logretentie"],[0],"Segmenteren bewaart bruikbare datasets; failures weglaten vertekent, retentie lost classificatie niet op.","Advanced"],
-["S4","Waarom deelt een availability-ratio het aantal succesvolle requests door alle relevante requests in hetzelfde segment?",["Om een interpreteerbare verhouding met gelijke populatie te meten","Omdat p95 hetzelfde is als succespercentage","Omdat een jaargemiddelde altijd een beter incidentbeeld geeft"],[0],"Teller en noemer moeten dezelfde populatie/venster delen; latency en jaargemiddelde meten iets anders.","Applied"],
-["S4","Bij gesamplede Application Insights-data wil je het geschatte requestvolume meten. Wat controleer je?",["Of het schema ItemCount bevat en of je gewogen totalen moet gebruiken","Dat count() altijd het ongesamplede totaal is","Dat elke request een andere tabel vereist"],[0],"Sampling kan rijen representatief maken voor meerdere items; valideer het schema en de samplingvorm.","Expert"],
-["D2","Selecteer twee plausibele ingrepen tegen 429’s die grotendeels één sleutelbereik raken.",["Sleuteldistributie herontwerpen","SDK-backoff respecteren en genormaliseerd RU per partitie meten","Direct alle databaseprivileges verhogen","429 als lege lijst teruggeven"],[0,1],"Distributie adresseert hot ranges en backoff plus meting geeft veiliger gedrag en evidence. Privileges lossen throttling niet op; een lege lijst verbergt mislukking.","Advanced","Configuration misunderstanding"],
-["D9","Welke twee observaties zijn noodzakelijk om tenant-filtering bij vector-RAG te beoordelen?",["Recall onder bevoegde kandidaten","Geen ongeautoriseerde IDs in de geselecteerde resultaten","Alleen de gemiddelde duur van promptopbouw","Het ISO-land van de engineer"],[0,1],"De filter moet relevante bevoegde resultaten vinden en de grens behouden. Promptlatency en het land zeggen daar niets over.","Advanced","Architecture reasoning error"],
-["S3","Welke twee zaken controleer je als alleen de producer en consumer van een message in losse traces vallen?",["Injectie van tracecontext in properties bij publiceren","Extractie en correcte parent- of linkrelatie bij consumer","Of de queue al een TTL heeft","Of de website dark mode ondersteunt"],[0,1],"Propagatie over de messagegrens vraagt beide kanten. TTL en UI veranderen de tracecorrelatie niet.","Applied","Configuration misunderstanding"],
-["S1","Welke twee controles doe je bij een Key Vault-reference vanuit workload met managed identity?",["Klopt de gebruikte principal en diens vault data-plane toegang?","Werkt de bedoelde netwerkroute en providerresolutie?","Heeft de gebruiker een screenshot van de secretwaarde?","Heeft de DNS-zone een nieuwe naam per secret?"],[0,1],"Identiteit en bereikbaar resolving endpoint zijn nodig. Screenshots van secrets zijn gevaarlijk; DNS wordt niet per secret opgezet.","Applied","Service confusion"]]
+[
+  [
+    "D1",
+    "You know the item ID and partition key. What is the fastest way to read it?",
+    [
+      "Point read with both values",
+      "Cross-partition query",
+      "Scan and filter in Python"
+    ],
+    [
+      0
+    ],
+    "A point read goes directly to the target partition. The other options search more broadly.",
+    "Applied"
+  ],
+  [
+    "D1",
+    "The same item ID appears in two tenants. How is that possible?",
+    [
+      "Uniqueness is scoped to each logical partition",
+      "The SDK deduplicates IDs globally",
+      "An item ID must be globally unique"
+    ],
+    [
+      0
+    ],
+    "An item is identified by its partition key and ID. The SDK does not enforce global ID uniqueness.",
+    "Foundation"
+  ],
+  [
+    "D1",
+    "How do you safely use user input in a Cosmos SQL filter?",
+    [
+      "Bind query parameters",
+      "Interpolate with an f-string",
+      "Just trim quotation marks"
+    ],
+    [
+      0
+    ],
+    "Binding separates data from query syntax; interpolation and trimming do not.",
+    "Applied"
+  ],
+  [
+    "D1",
+    "What should you save to resume a supported query from the last processed page?",
+    [
+      "Continuation token plus the unchanged query and scope",
+      "The item ETag",
+      "Number of kilobytes received"
+    ],
+    [
+      0
+    ],
+    "The token carries pagination state. An ETag identifies an item version, and bytes received do not identify a query position.",
+    "Advanced"
+  ],
+  [
+    "D1",
+    "Why create one long-lived CosmosClient per process?",
+    [
+      "Reuse connections and client resources",
+      "Bypass the RU limits",
+      "Upgrade consistency to Strong"
+    ],
+    [
+      0
+    ],
+    "Client reuse reduces setup overhead without changing throughput limits or consistency.",
+    "Foundation"
+  ],
+  [
+    "D1",
+    "How do you change one field without replacing the rest of the item?",
+    [
+      "Patch with the correct ID and partition key",
+      "Upsert an item containing only that field",
+      "Create an item with the same identity"
+    ],
+    [
+      0
+    ],
+    "Patch updates specified fields. Upsert can replace the item, and Create can conflict with an existing item.",
+    "Advanced"
+  ],
+  [
+    "D2",
+    "Most 429s affect one key range, but average account usage is low. Where do you start?",
+    [
+      "Check normalized RU consumption per partition and key distribution",
+      "Check only application CPU",
+      "Check only global DNS latency"
+    ],
+    [
+      0
+    ],
+    "Account averages can hide a saturated partition. CPU and DNS latency alone do not establish the cause.",
+    "Advanced"
+  ],
+  [
+    "D2",
+    "A large audit field is never filtered on and writes are expensive. What do you test?",
+    [
+      "Exclude that path from the index and compare RU consumption",
+      "Disable all indexes without testing",
+      "Switch to Strong consistency"
+    ],
+    [
+      0
+    ],
+    "Targeted exclusion can reduce index work. Disabling all indexes affects queries; changing consistency does not exclude fields from indexing.",
+    "Applied"
+  ],
+  [
+    "D2",
+    "Which level is designed to provide read-your-writes within one session?",
+    [
+      "Session",
+      "Eventual",
+      "Consistent Prefix"
+    ],
+    [
+      0
+    ],
+    "Session provides this guarantee within a session. The other levels listed do not.",
+    "Foundation"
+  ],
+  [
+    "D2",
+    "A query retrieves one tenant, but fan-out dominates. What do you change first?",
+    [
+      "Scope it to the partition key",
+      "Increase the timeout",
+      "Raise consistency"
+    ],
+    [
+      0
+    ],
+    "Partition scope limits fan-out; a timeout or stronger consistency does not.",
+    "Expert"
+  ],
+  [
+    "D2",
+    "A query orders by two fields and needs a supporting index. Which one?",
+    [
+      "A composite index matching the paths and directions",
+      "TTL on both fields",
+      "A vector index on the ID"
+    ],
+    [
+      0
+    ],
+    "Composite indexes support suitable multi-field ordering. TTL and vector indexes solve different problems.",
+    "Advanced"
+  ],
+  [
+    "D2",
+    "Why wait before benchmarking a new indexing policy?",
+    [
+      "The index transformation needs to complete",
+      "The SDK has to rewrite old benchmark results",
+      "The consistency level has to reset first"
+    ],
+    [
+      0
+    ],
+    "The new index must be built first. SDK benchmark rewriting and consistency resets do not explain the wait.",
+    "Advanced"
+  ],
+  [
+    "D2",
+    "What does a response charge of 18 RU mean?",
+    [
+      "Normalized resource consumption for that request",
+      "18 milliseconds of latency",
+      "18 percent of the cash budget"
+    ],
+    [
+      0
+    ],
+    "Request Units measure resource consumption, not time or price.",
+    "Foundation"
+  ],
+  [
+    "D3",
+    "How do you retrieve the nearest embedding candidates in Cosmos DB?",
+    [
+      "Use VectorDistance with a small TOP and an appropriate filter",
+      "Order by the first vector component",
+      "JOIN across containers"
+    ],
+    [
+      0
+    ],
+    "Distance evaluates the full embedding. Neither a single component nor a cross-container join replaces vector ranking.",
+    "Applied"
+  ],
+  [
+    "D3",
+    "The new model produces 1,536 dimensions and existing embeddings have 768. What do you do?",
+    [
+      "Use a compatible policy and re-embed in a controlled migration",
+      "Pad the query with zeros",
+      "Sort the vector values"
+    ],
+    [
+      0
+    ],
+    "Dimensionality and semantic space must be compatible. Padding and sorting change the input without making it compatible.",
+    "Advanced"
+  ],
+  [
+    "D3",
+    "How do you tell whether approximate search misses relevant neighbors?",
+    [
+      "Compare with exact search and measure recall@k",
+      "Measure only RU consumption",
+      "Measure only index size"
+    ],
+    [
+      0
+    ],
+    "An exact reference tells you how many true neighbors were missed. RU consumption and index size do not.",
+    "Expert"
+  ],
+  [
+    "D3",
+    "Why store the embedding model version?",
+    [
+      "Track compatibility and support embedding migrations",
+      "Override database TTL",
+      "Force Strong consistency"
+    ],
+    [
+      0
+    ],
+    "The version records semantic provenance. It does not change TTL or consistency.",
+    "Applied"
+  ],
+  [
+    "D3",
+    "Which metadata belongs in the embedding policy?",
+    [
+      "Path, dimensionality, and distance function",
+      "HTTP ingress timeout",
+      "The user's session token"
+    ],
+    [
+      0
+    ],
+    "The policy describes the embedding. Networking and sign-in configuration belong elsewhere.",
+    "Foundation"
+  ],
+  [
+    "D3",
+    "Why not take the global top 20 and then filter by tenant?",
+    [
+      "You can miss valid tenant candidates and retrieve data outside the allowed scope",
+      "It always gives equivalent results",
+      "It improves cache consistency"
+    ],
+    [
+      0
+    ],
+    "Global top-k and filtered top-k are different. Cache consistency is unrelated.",
+    "Advanced"
+  ],
+  [
+    "D4",
+    "How can a Python client consume the change feed directly and manage its own checkpoints?",
+    [
+      "Use the change feed pull model",
+      "Use the .NET Change Feed Processor as a native Python SDK class",
+      "Export the full container periodically"
+    ],
+    [
+      0
+    ],
+    "Python supports the pull model. The processor library targets .NET and Java; periodic exports are not the change feed.",
+    "Applied"
+  ],
+  [
+    "D4",
+    "A handler receives the same updates again after a crash. What preserves correctness?",
+    [
+      "An idempotent downstream write",
+      "A random key on every retry",
+      "An extra global timestamp without a unique correlation key"
+    ],
+    [
+      0
+    ],
+    "At-least-once delivery requires retry-safe effects. Random keys and timestamps alone do not deduplicate them.",
+    "Advanced"
+  ],
+  [
+    "D4",
+    "What does the Change Feed Processor use to coordinate progress across workers?",
+    [
+      "A lease container",
+      "A Key Vault secret version",
+      "A portal sign-in session"
+    ],
+    [
+      0
+    ],
+    "Leases coordinate feed ranges and progress. Secret versions and sign-ins do not.",
+    "Foundation"
+  ],
+  [
+    "D4",
+    "Does Latest Version mode surface a hard delete as a delete event?",
+    [
+      "No. Evaluate another supported mode or implement soft delete",
+      "Yes, as long as IDs are not reused",
+      "Yes, with Strong consistency"
+    ],
+    [
+      0
+    ],
+    "Latest Version mode does not emit hard-delete events. ID reuse and consistency do not change the mode.",
+    "Advanced"
+  ],
+  [
+    "D4",
+    "When should you persist a manual pull-model checkpoint?",
+    [
+      "After the batch has been durably processed",
+      "Before fetching the batch",
+      "On the first poll, regardless of the result"
+    ],
+    [
+      0
+    ],
+    "Checkpointing before durable processing can skip work after a crash.",
+    "Applied"
+  ],
+  [
+    "D4",
+    "Is global ordering guaranteed for changes across multiple logical partitions?",
+    [
+      "No",
+      "Yes, if IDs are UUIDs",
+      "Yes, if all workers share leases"
+    ],
+    [
+      0
+    ],
+    "Ordering is not global; neither UUIDs nor lease coordination add that guarantee.",
+    "Foundation"
+  ],
+  [
+    "D4",
+    "How can two independent processors each track their own progress?",
+    [
+      "Use separate leases or unique lease prefixes",
+      "Use the same lease group and expect both to get all the changes",
+      "Give them different log file names only"
+    ],
+    [
+      0
+    ],
+    "Independent checkpoints require distinct lease namespaces. A shared lease group shares the work.",
+    "Expert"
+  ],
+  [
+    "D5",
+    "How can an Azure worker sign in to Flexible Server without a static database password?",
+    [
+      "Microsoft Entra authentication, a mapped database principal, and a valid token",
+      "Only allow port 5432 through the NSG",
+      "Only assign Owner on the Azure resource"
+    ],
+    [
+      0
+    ],
+    "Network access and management-plane roles do not establish a PostgreSQL identity.",
+    "Advanced"
+  ],
+  [
+    "D5",
+    "How do you prevent SQL injection when a web user supplies a document title?",
+    [
+      "Bind the title as a SQL parameter in the driver",
+      "Concatenate it after trimming",
+      "Base64-encode the SQL"
+    ],
+    [
+      0
+    ],
+    "Binding separates data from SQL syntax. Trimming and encoding do not provide that protection.",
+    "Applied"
+  ],
+  [
+    "D5",
+    "Which libpq mode verifies both the certificate chain and the server name?",
+    [
+      "verify-full with correctly configured trust",
+      "disable over a private route",
+      "require without explicit hostname verification"
+    ],
+    [
+      0
+    ],
+    "verify-full validates trust and host identity. An encrypted or private transport does not by itself prove the server identity.",
+    "Foundation"
+  ],
+  [
+    "D5",
+    "An import writes a document and three chunks, but the second chunk fails. How do you prevent a partial import?",
+    [
+      "Rollback the atomic transaction",
+      "Commit after each statement",
+      "Skip the failed chunk"
+    ],
+    [
+      0
+    ],
+    "An atomic rollback preserves consistency. The other options can leave partially imported data.",
+    "Advanced"
+  ],
+  [
+    "D5",
+    "Why not store a Microsoft Entra database access token as a static value in Git?",
+    [
+      "Tokens expire and should be acquired through the identity mechanism",
+      "A token stored in Git reaches PostgreSQL too quickly",
+      "Static tokens force a vector index rebuild"
+    ],
+    [
+      0
+    ],
+    "Expiry and confidentiality matter here. Network speed and vector indexing do not.",
+    "Foundation"
+  ],
+  [
+    "D5",
+    "connect() times out without an authentication error. Where do you start?",
+    [
+      "Check DNS, routing, and the port from the same worker",
+      "Grant more SQL privileges",
+      "Build another index"
+    ],
+    [
+      0
+    ],
+    "Check network reachability before authentication. Permissions and indexes do not fix transport.",
+    "Advanced"
+  ],
+  [
+    "D5",
+    "Sign-in succeeds, but SELECT on documents is denied. What do you grant?",
+    [
+      "Necessary database schema and table privileges to the runtime principal",
+      "Subscription Owner",
+      "Public network access"
+    ],
+    [
+      0
+    ],
+    "This is SQL authorization, not an Azure management-plane or network issue.",
+    "Applied"
+  ],
+  [
+    "D6",
+    "How do you enforce at most one chunk per position within a document?",
+    [
+      "UNIQUE(document_id, ordinal)",
+      "HNSW on the embedding",
+      "An index on tenant without UNIQUE"
+    ],
+    [
+      0
+    ],
+    "The composite constraint prevents duplicate positions. These search indexes do not.",
+    "Applied"
+  ],
+  [
+    "D6",
+    "How would you model flexible JSON metadata with frequently used fixed filters?",
+    [
+      "Use JSONB plus typed columns for fixed filters",
+      "Store all metadata in plain text",
+      "Store metadata as vector components"
+    ],
+    [
+      0
+    ],
+    "JSONB preserves structure, and typed columns support targeted filters and constraints.",
+    "Advanced"
+  ],
+  [
+    "D6",
+    "Which column definition enforces the embedding length?",
+    [
+      "vector(n)",
+      "Unbounded VARCHAR",
+      "An integer for the first component"
+    ],
+    [
+      0
+    ],
+    "vector(n) enforces dimensionality. The other types do not store an equivalent vector.",
+    "Applied"
+  ],
+  [
+    "D6",
+    "Why create a foreign key from chunks.document_id to documents?",
+    [
+      "Prevent chunks from referencing missing documents",
+      "Make cosine distance faster to calculate",
+      "Place all chunks in the same Azure zone"
+    ],
+    [
+      0
+    ],
+    "A foreign key enforces referential integrity, not search performance or physical placement.",
+    "Foundation"
+  ],
+  [
+    "D6",
+    "A query consistently filters by tenant and status. What index hypothesis do you test first?",
+    [
+      "Benchmark a suitable composite B-tree index",
+      "Create HNSW on status",
+      "Add every possible index without measuring"
+    ],
+    [
+      0
+    ],
+    "A B-tree suits relational filters. HNSW does not, and unnecessary indexes add write overhead.",
+    "Advanced"
+  ],
+  [
+    "D6",
+    "How do you safely allow the same document ID in multiple tenants?",
+    [
+      "Include tenant_id in keys and references where needed",
+      "Rely on ORDER BY tenant",
+      "Log tenant but leave it out of keys"
+    ],
+    [
+      0
+    ],
+    "Keys represent identity. Sorting and logging do not enforce it.",
+    "Applied"
+  ],
+  [
+    "D6",
+    "Which index would you test for containment queries over multiple JSONB fields?",
+    [
+      "A suitable GIN index",
+      "BRIN on embedding dimensions",
+      "A UUID per database connection"
+    ],
+    [
+      0
+    ],
+    "GIN supports suitable JSONB operators. The alternatives do not support this search pattern.",
+    "Foundation"
+  ],
+  [
+    "D7",
+    "How can a cosine query use a pgvector HNSW index?",
+    [
+      "Use the cosine operator class and a matching ORDER BY and LIMIT",
+      "Build an L2 index and rely on automatic metric conversion",
+      "Sort by created_at first"
+    ],
+    [
+      0
+    ],
+    "The metric and query shape must match. L2 and a primary time-based order do not.",
+    "Advanced"
+  ],
+  [
+    "D7",
+    "Where can you see whether PostgreSQL actually chose the vector index?",
+    [
+      "EXPLAIN ANALYZE",
+      "The number of database users",
+      "Azure Resource Graph alone"
+    ],
+    [
+      0
+    ],
+    "The query plan shows the operators used. The alternatives do not show a query plan.",
+    "Expert"
+  ],
+  [
+    "D7",
+    "When would you compare IVFFlat with HNSW?",
+    [
+      "When lighter index builds are a priority and you can test the recall and latency trade-off",
+      "When you require exact results by definition",
+      "When the index must be built without representative data"
+    ],
+    [
+      0
+    ],
+    "IVFFlat can be lighter to build, but it is approximate and benefits from representative training data.",
+    "Advanced"
+  ],
+  [
+    "D7",
+    "What would convincingly validate a faster vector index?",
+    [
+      "Lower latency while meeting recall and throughput targets",
+      "Lower average CPU alone",
+      "More bytes allocated to the index"
+    ],
+    [
+      0
+    ],
+    "An index must preserve retrieval quality and operational limits, not just improve one resource metric.",
+    "Expert"
+  ],
+  [
+    "D7",
+    "HNSW returns fewer than k results with a selective metadata filter even though more exist. What do you test?",
+    [
+      "Widen candidate exploration or test iterative scans or exact fallback",
+      "Remove the filter",
+      "Shuffle table rows arbitrarily"
+    ],
+    [
+      0
+    ],
+    "Broader exploration preserves the filter. Removing it breaks requirements, and row shuffling is not a valid fix.",
+    "Advanced"
+  ],
+  [
+    "D7",
+    "What can a higher HNSW ef_search value do?",
+    [
+      "Explore more candidates and potentially raise recall at the cost of search time",
+      "Always make queries faster",
+      "Reduce embedding dimensionality on disk"
+    ],
+    [
+      0
+    ],
+    "The setting controls candidate exploration, not vector shape or guaranteed latency.",
+    "Advanced"
+  ],
+  [
+    "D7",
+    "Why measure inserts after changing an index?",
+    [
+      "Index maintenance can slow ingestion",
+      "Vector indexes work only on writes",
+      "Reads and writes never compete for resources"
+    ],
+    [
+      0
+    ],
+    "Indexes add write work and share resources with other operations.",
+    "Expert"
+  ],
+  [
+    "D8",
+    "p95 latency and I/O wait are high, but CPU is low. What do you investigate first?",
+    [
+      "Storage IOPS and throughput, and the plan",
+      "Buy more cores without measuring",
+      "Open more connections"
+    ],
+    [
+      0
+    ],
+    "I/O wait points to storage or the workload generating I/O. More connections may increase pressure.",
+    "Foundation"
+  ],
+  [
+    "D8",
+    "Why not raise work_mem globally without load testing?",
+    [
+      "Memory consumption can accumulate per plan operation and parallel worker",
+      "It applies only to the OS kernel",
+      "It is reserved once per database"
+    ],
+    [
+      0
+    ],
+    "Concurrent operations can accumulate memory use; the other descriptions underestimate it.",
+    "Advanced"
+  ],
+  [
+    "D8",
+    "What do you need for sizing if all you have is a small development dataset?",
+    [
+      "Representative dimensions, record counts, concurrency, and query mix",
+      "The server name",
+      "Another DNS zone"
+    ],
+    [
+      0
+    ],
+    "Sizing depends on data and load, not labels or DNS.",
+    "Expert"
+  ],
+  [
+    "D8",
+    "How do you isolate cold- and warm-cache effects for sizing?",
+    [
+      "Test the same queries under controlled warm and cold conditions and compare buffers",
+      "Use different queries in each condition",
+      "Measure sign-ins only"
+    ],
+    [
+      0
+    ],
+    "Controlled conditions isolate cache effects. Different queries introduce noise, and logins measure something else.",
+    "Foundation"
+  ],
+  [
+    "D8",
+    "Building an index during peak hours destabilizes the API. What do you do first?",
+    [
+      "Schedule and benchmark the operation separately, monitoring CPU, memory, and I/O",
+      "Remove all resource limits",
+      "Remove logging"
+    ],
+    [
+      0
+    ],
+    "Index builds compete for resources. Removing limits or observability raises the risk.",
+    "Advanced"
+  ],
+  [
+    "D8",
+    "Why record dataset and index sizes during a sizing benchmark?",
+    [
+      "To explain and reproduce results as data grows",
+      "To choose a network certificate",
+      "To score a Microsoft certification automatically"
+    ],
+    [
+      0
+    ],
+    "Size affects memory and I/O; certificates and exam scoring are unrelated.",
+    "Advanced"
+  ],
+  [
+    "D8",
+    "Doubling the core count hardly changes p99 latency. What next?",
+    [
+      "Check waits and query plans for the actual bottleneck",
+      "Double the cores again without measuring",
+      "Treat p99 as the average"
+    ],
+    [
+      0
+    ],
+    "Scale for the measured bottleneck. p99 is a percentile, not an average.",
+    "Foundation"
+  ],
+  [
+    "D9",
+    "Which query shape limits retrieval to the authorized document collection before returning results?",
+    [
+      "Filter by authorized tenant and documents in SQL, then rank by vector distance",
+      "Retrieve globally and ask the LLM to omit secrets",
+      "Use random tenant labels in the prompt"
+    ],
+    [
+      0
+    ],
+    "Authorization belongs in data selection; a prompt is not an access-control mechanism.",
+    "Advanced"
+  ],
+  [
+    "D9",
+    "Retrieval repeatedly returns duplicates from one report and nothing else. What do you test?",
+    [
+      "Deduplicate or diversify by document ID to suit the use case",
+      "Only increase embedding dimensions",
+      "Use one shared embedding for all documents"
+    ],
+    [
+      0
+    ],
+    "Diversification addresses repeated results. The alternatives do not improve document coverage.",
+    "Advanced"
+  ],
+  [
+    "D9",
+    "How do you demonstrate that metadata filters are effective in a RAG A/B test?",
+    [
+      "Use the same known queries and labeled authorized results, then measure recall and leakage",
+      "Only compare write latency",
+      "Ask the LLM whether the results look private"
+    ],
+    [
+      0
+    ],
+    "Relevance and isolation require retrieval evidence; write speed and the model's impression are not enough.",
+    "Advanced"
+  ],
+  [
+    "D9",
+    "You retain v1 and v2 embeddings during a migration. How should queries work?",
+    [
+      "Match the query model to its version-specific index or column and compare versions separately",
+      "Rank mixed embeddings regardless of model",
+      "Compare vector lengths only"
+    ],
+    [
+      0
+    ],
+    "Equal dimensions do not guarantee compatible semantic spaces. Match the query model to the stored embeddings.",
+    "Expert"
+  ],
+  [
+    "D9",
+    "Why store source ID, chunk position, and model version alongside the embedding?",
+    [
+      "To support citations, reconstruction, filtering, and migration",
+      "Cosine distance does not work without a source ID",
+      "It makes PostgreSQL partition the table automatically"
+    ],
+    [
+      0
+    ],
+    "Metadata supports provenance and operations. Vector distance and partitioning are separate.",
+    "Applied"
+  ],
+  [
+    "D9",
+    "You need exact top-k on just 150 rows after filtering. What is a suitable baseline?",
+    [
+      "Exact vector distance on the filtered set",
+      "ANN as the only benchmark",
+      "Global top-k followed by filtering"
+    ],
+    [
+      0
+    ],
+    "Exact search on the small set provides a reference, often at a reasonable cost. ANN may miss candidates, and filtering after global ranking changes the result.",
+    "Advanced"
+  ],
+  [
+    "D9",
+    "A query returns outdated versions of policy documents. What do you change first?",
+    [
+      "The retrieval query's metadata filter or version policy",
+      "Disable TLS for faster results",
+      "Shorten the prompt without adding a filter"
+    ],
+    [
+      0
+    ],
+    "A filter or version policy controls which versions qualify. TLS and prompt length do not.",
+    "Applied"
+  ],
+  [
+    "D10",
+    "Four hundred short-lived workers open PostgreSQL connections at once. What helps?",
+    [
+      "Bounded application pools and, if appropriate, PgBouncer within the connection budget",
+      "Open two extra connections per query",
+      "Set max_connections to 10000 without a load test"
+    ],
+    [
+      0
+    ],
+    "Pooling reduces connection churn and bounds pressure. Adding connections without evidence increases risk.",
+    "Applied"
+  ],
+  [
+    "D10",
+    "Why can session-scoped state cause issues with transaction pooling?",
+    [
+      "A subsequent transaction can use a different backend connection",
+      "It automatically changes PostgreSQL settings",
+      "It happens only with vector queries"
+    ],
+    [
+      0
+    ],
+    "Transaction pooling does not preserve one backend connection for the client's whole session.",
+    "Advanced"
+  ],
+  [
+    "D10",
+    "Which metrics distinguish waiting for a connection from slow query execution?",
+    [
+      "Measure pool acquisition time, server execution time, and pool utilization separately",
+      "Only total HTTP p99",
+      "Only the Azure region"
+    ],
+    [
+      0
+    ],
+    "Separating the timing layers reveals queueing; one end-to-end number does not.",
+    "Applied"
+  ],
+  [
+    "D10",
+    "The application pool is full, database CPU is low, and requests are queueing. What do you inspect?",
+    [
+      "Connection checkout duration, unclosed transactions, and pool timeouts",
+      "Only vector recall",
+      "Replace the TLS certificate without evidence"
+    ],
+    [
+      0
+    ],
+    "Connections can remain occupied without driving CPU. Recall and certificates do not explain this pattern by themselves.",
+    "Advanced"
+  ],
+  [
+    "D10",
+    "Why does a connection budget include application replica count?",
+    [
+      "Each replica may own a pool, multiplying the maximum number of connections",
+      "All replicas always share a single driver instance",
+      "CPU reservations automatically replicate database connections"
+    ],
+    [
+      0
+    ],
+    "Pools are often per process, but those processes share the database's connection budget.",
+    "Applied"
+  ],
+  [
+    "D10",
+    "How do you test whether increasing the connection pool actually helps?",
+    [
+      "Compare p95, timeouts, throughput, and database load under equal concurrency",
+      "Compare one warm request from each release",
+      "Only count configured slots"
+    ],
+    [
+      0
+    ],
+    "Comparable load reveals end-to-end effects. A setting or single request is not sufficient.",
+    "Applied"
+  ],
+  [
+    "D10",
+    "Why not give each parallel worker task its own permanent connection?",
+    [
+      "A bounded pool with short transactions protects shared capacity",
+      "Permanent connections do not count on the server",
+      "A pool guarantees zero database load"
+    ],
+    [
+      0
+    ],
+    "Pooling limits pressure, but connections still consume resources and queries still create load.",
+    "Applied"
+  ],
+  [
+    "D11",
+    "In cache-aside, what happens when a document is absent from Redis?",
+    [
+      "Read the authoritative store and populate the cache with a chosen TTL",
+      "Always return 404 without checking the origin",
+      "Write only to the cache and treat it as the source of truth"
+    ],
+    [
+      0
+    ],
+    "A cache miss is not a document miss. The origin remains authoritative.",
+    "Foundation"
+  ],
+  [
+    "D11",
+    "Cache keys expire together and overload PostgreSQL. What is an appropriate measure?",
+    [
+      "Add TTL jitter and coalesce concurrent requests for the same key where appropriate",
+      "Give every key the exact same TTL",
+      "Retry without limit or backoff"
+    ],
+    [
+      0
+    ],
+    "Jitter spreads expiry, and request coalescing reduces duplicate work. The other options amplify peaks.",
+    "Advanced"
+  ],
+  [
+    "D11",
+    "The database was updated, but clients still see the old result for minutes. What do you change?",
+    [
+      "Use an explicit invalidation strategy appropriate for the freshness requirement, with TTL as a fallback",
+      "Only add Redis memory",
+      "Increase cache TTL"
+    ],
+    [
+      0
+    ],
+    "Memory does not guarantee freshness. A longer TTL may keep stale values around longer.",
+    "Expert"
+  ],
+  [
+    "D11",
+    "Why include tenant and relevant configuration version in Redis cache keys?",
+    [
+      "Avoid serving a cached value under a different access or configuration context",
+      "Make Redis pick a different zone",
+      "Avoid validating session cookies"
+    ],
+    [
+      0
+    ],
+    "Cache identity must include context that changes the result. Physical placement and authentication are separate.",
+    "Advanced"
+  ],
+  [
+    "D11",
+    "How do expiration and eviction differ?",
+    [
+      "Expiration is age-based. Eviction removes items under the configured memory policy",
+      "Eviction replicates keys",
+      "Only PostgreSQL can trigger Redis expiration"
+    ],
+    [
+      0
+    ],
+    "TTL and memory policies are different mechanisms; replication and PostgreSQL are not their cause.",
+    "Foundation"
+  ],
+  [
+    "D11",
+    "The hit rate rises, but origin load does not decrease. What else do you measure?",
+    [
+      "Hits and misses by cost class, plus actual origin calls",
+      "Choose a longer TTL without measuring",
+      "Only check the total number of keys"
+    ],
+    [
+      0
+    ],
+    "Cheap requests can dominate hit rates. TTL and key counts alone cannot explain origin load.",
+    "Advanced"
+  ],
+  [
+    "D11",
+    "Why should a Redis outage not automatically take down the API when Redis is only a result cache?",
+    [
+      "Use a bounded origin fallback with load protection",
+      "Fail open on authorization decisions",
+      "Retry every request indefinitely"
+    ],
+    [
+      0
+    ],
+    "A cache speeds up access rather than owning the data. A fallback must preserve security and avoid overload.",
+    "Advanced"
+  ],
+  [
+    "D12",
+    "Which attributes must match between a Redis vector index and application vectors?",
+    [
+      "The vector field's dimension and data type, among other schema settings",
+      "Only the Redis key prefix",
+      "Only TTL"
+    ],
+    [
+      0
+    ],
+    "The index must interpret the vector bytes correctly. Prefixes and TTL are separate.",
+    "Foundation"
+  ],
+  [
+    "D12",
+    "When should you compare HNSW with FLAT in Redis?",
+    [
+      "When comparing approximate search speed and recall against an exact scan",
+      "When FLAT should automatically distribute web traffic",
+      "When HNSW must always be exact"
+    ],
+    [
+      0
+    ],
+    "HNSW is approximate; FLAT can be the exact reference. Neither is ingress.",
+    "Applied"
+  ],
+  [
+    "D12",
+    "Redis has keys, but the index finds no documents. What do you inspect first?",
+    [
+      "Key prefix, record type, indexed vector path, dimension, and indexing status",
+      "Raise all TTLs without inspection",
+      "Permanently disable TLS"
+    ],
+    [
+      0
+    ],
+    "Existing keys do not necessarily match the index schema. TTL and TLS changes do not isolate that issue.",
+    "Advanced"
+  ],
+  [
+    "D12",
+    "How do you validate that a new Redis vector index is faster without losing too much quality?",
+    [
+      "Compare p95 and recall@k against FLAT on the same labeled dataset",
+      "Only count replicas",
+      "Only measure total network bytes"
+    ],
+    [
+      0
+    ],
+    "You need both latency and recall. Replica and byte counts do not measure quality.",
+    "Advanced"
+  ],
+  [
+    "D12",
+    "The app searches embeddings only within a product family. What should the retrieval design include?",
+    [
+      "Filterable metadata and a constrained vector query",
+      "Rely on semantic proximity to guarantee the product family",
+      "Take the global top three and discard the wrong families"
+    ],
+    [
+      0
+    ],
+    "Similarity is not a hard filter. A small global top-k can miss valid matches.",
+    "Applied"
+  ],
+  [
+    "D12",
+    "Why plan reindexing when the vector dimension changes?",
+    [
+      "The index schema and stored vectors must match the new model",
+      "Expiry automatically changes dimensionality",
+      "Opening a new connection translates vectors"
+    ],
+    [
+      0
+    ],
+    "Neither expiry nor a new connection converts embeddings or their schema.",
+    "Applied"
+  ],
+  [
+    "D12",
+    "When is TTL a poor choice for the only copy of a vector corpus?",
+    [
+      "When rebuilding is not guaranteed and retrieval must remain durable",
+      "When keys are requested every day",
+      "When the connection is private"
+    ],
+    [
+      0
+    ],
+    "An only copy needs durability. Network access and request frequency do not protect it from expiration.",
+    "Advanced"
+  ],
+  [
+    "S1",
+    "An app can read secrets but must not modify them in an RBAC-enabled vault. What role fits?",
+    [
+      "Key Vault Secrets User at the appropriate scope",
+      "Key Vault Administrator",
+      "Reader on the resource group"
+    ],
+    [
+      0
+    ],
+    "Secrets User provides necessary data-plane access. Administrator is too broad, and Reader does not grant secret values.",
+    "Applied"
+  ],
+  [
+    "S1",
+    "A server has Key Vault Contributor. Does that let it read secret values in Azure RBAC mode?",
+    [
+      "No. Management permissions and data-plane permissions are separate",
+      "Yes. Contributor includes all secret values by default",
+      "Yes, as long as the vault uses private access"
+    ],
+    [
+      0
+    ],
+    "The role manages the vault resource. Reading secret values requires a data-plane role; network access is separate.",
+    "Applied"
+  ],
+  [
+    "S1",
+    "What is the benefit and caveat of a reference that omits a secret version?",
+    [
+      "A fresh fetch can get the latest version, but client caching can delay adoption",
+      "Every client is guaranteed to rotate at the same instant",
+      "It disables RBAC"
+    ],
+    [
+      0
+    ],
+    "A versionless reference can follow the latest version on fetch, not necessarily instantly for all clients. Authorization still applies.",
+    "Advanced"
+  ],
+  [
+    "S1",
+    "Revoking the old password immediately during rotation takes clients offline. What is a safer rollout?",
+    [
+      "Validate the new version, allow overlap where supported, then revoke the old version in a controlled way",
+      "Log both passwords to diagnose failures",
+      "Keep the old password forever without a reason"
+    ],
+    [
+      0
+    ],
+    "Staged rotation gives you a verification and rollback opportunity. Logging leaks credentials; indefinite retention undermines rotation.",
+    "Advanced"
+  ],
+  [
+    "S1",
+    "Key Vault Secret Get returns a 403 after a move to a new subnet. What do you distinguish?",
+    [
+      "Data-plane access, the actual identity, and networking or firewall evidence",
+      "Only the number of secret versions",
+      "The local Git version"
+    ],
+    [
+      0
+    ],
+    "A 403 warrants checking both identity and access path. Secret version count and Git are not primary explanations.",
+    "Expert"
+  ],
+  [
+    "S1",
+    "Which audit measure helps establish who accessed secrets without sharing their values?",
+    [
+      "Check vault audit logs and correlate the runtime identity without logging secret values",
+      "Print every secret in pipeline output",
+      "Disable diagnostics until rotation completes"
+    ],
+    [
+      0
+    ],
+    "Access evidence needs identity and operation, not secret contents. Printing the values leaks them.",
+    "Applied"
+  ],
+  [
+    "S1",
+    "An external credential is about to expire. What could trigger a custom rotation workflow?",
+    [
+      "A Key Vault near-expiry event through Event Grid with a controlled handler",
+      "An App Configuration label always changes automatically",
+      "A PostgreSQL index rebuild"
+    ],
+    [
+      0
+    ],
+    "A near-expiry event can start rotation. Labels and database indexes are not rotation triggers.",
+    "Expert"
+  ],
+  [
+    "S1",
+    "Deleted secrets are recoverable. What also prevents permanent removal before the retention period ends?",
+    [
+      "Purge protection",
+      "An additional HNSW index",
+      "An HTTP retry in the client"
+    ],
+    [
+      0
+    ],
+    "Purge protection protects the retention window. Indexes and retries do not change deletion policy.",
+    "Foundation"
+  ],
+  [
+    "S1",
+    "Where can app configuration store just the URI to a Key Vault secret, not the value?",
+    [
+      "An App Configuration Key Vault reference",
+      "The real secret in Git history",
+      "The secret value in distributed trace baggage"
+    ],
+    [
+      0
+    ],
+    "A reference separates configuration from the secret. Git and baggage propagate the value.",
+    "Applied"
+  ],
+  [
+    "S2",
+    "How do you store the same key with separate staging and production values?",
+    [
+      "Apply labels and explicitly select the intended combination",
+      "Use an unlabeled key and rely on subnet placement",
+      "Put both values in a trace ID"
+    ],
+    [
+      0
+    ],
+    "Labels allow variants. Neither subnet placement nor trace IDs creates selectable configuration.",
+    "Applied"
+  ],
+  [
+    "S2",
+    "The Python provider does not pick up updates immediately. What do you check?",
+    [
+      "Refresh setup, refresh interval, and where refresh() is called",
+      "Whether PostgreSQL needs more CPU",
+      "Whether a new TLS certificate pushes all keys"
+    ],
+    [
+      0
+    ],
+    "Refresh follows provider setup and how the application invokes it. Compute and TLS do not push key updates.",
+    "Advanced"
+  ],
+  [
+    "S2",
+    "Why update a sentinel key last in a configuration rollout?",
+    [
+      "A sentinel can mark the point when related values are ready for a refresh",
+      "The sentinel must contain a client secret",
+      "Otherwise labels are deleted"
+    ],
+    [
+      0
+    ],
+    "A sentinel coordinates refresh; it is not a credential and does not delete labels.",
+    "Advanced"
+  ],
+  [
+    "S2",
+    "An App Configuration Key Vault reference does not resolve. What should you check?",
+    [
+      "Runtime access to both App Configuration and Key Vault, and reference resolution setup",
+      "Only Git repository access",
+      "Rotate the PostgreSQL user"
+    ],
+    [
+      0
+    ],
+    "A reference requires access to both services and resolution support from the provider.",
+    "Applied"
+  ],
+  [
+    "S2",
+    "What can control the percentage of users given a new retrieval feature?",
+    [
+      "A feature flag with targeted evaluation and runtime context",
+      "A database password stored in the flag",
+      "A separate app identity for each user"
+    ],
+    [
+      0
+    ],
+    "Feature flags control rollout; they are not for secrets or provisioning identities.",
+    "Applied"
+  ],
+  [
+    "S2",
+    "Which role fits an identity-based runtime that only reads configuration?",
+    [
+      "App Configuration Data Reader",
+      "App Configuration Data Owner",
+      "Only Key Vault Secrets Officer"
+    ],
+    [
+      0
+    ],
+    "Data Reader allows reading App Configuration data. Owner is overbroad, and a vault role does not grant that access.",
+    "Applied"
+  ],
+  [
+    "S2",
+    "How can you make rollback reproducible for a release tied to fixed configuration?",
+    [
+      "Pin the version or selection, for example with a controlled snapshot",
+      "Assume current default values never change",
+      "Record changes only in a screenshot"
+    ],
+    [
+      0
+    ],
+    "A pinned version or selection is recoverable. Mutable defaults and screenshots are not reliable restoration mechanisms.",
+    "Advanced"
+  ],
+  [
+    "S2",
+    "Which value belongs in App Configuration rather than a secret store?",
+    [
+      "A nonsecret timeout or feature setting",
+      "The current database password",
+      "A signing private key"
+    ],
+    [
+      0
+    ],
+    "Ordinary settings belong in configuration. Credentials and private keys require protection.",
+    "Foundation"
+  ],
+  [
+    "S2",
+    "A development app loads production config because it selects labels too broadly. What do you verify?",
+    [
+      "Selection order, filters, and explicit environment selection",
+      "Change Azure region",
+      "Increase request timeout"
+    ],
+    [
+      0
+    ],
+    "Filters and precedence determine the resulting value. Region and timeout do not fix selection.",
+    "Advanced"
+  ],
+  [
+    "S3",
+    "What identifier connects spans from the same distributed request?",
+    [
+      "Trace ID",
+      "The request path alone",
+      "A timestamp alone"
+    ],
+    [
+      0
+    ],
+    "A trace ID identifies the trace. Many requests can share paths and time ranges.",
+    "Foundation"
+  ],
+  [
+    "S3",
+    "Two services create spans for the same request, but in separate traces. What do you check first?",
+    [
+      "W3C trace context injection and extraction at the boundary",
+      "Set all log levels to debug",
+      "Add another span at random"
+    ],
+    [
+      0
+    ],
+    "Correlation needs context propagation. More telemetry without context does not connect the traces.",
+    "Applied"
+  ],
+  [
+    "S3",
+    "An asynchronous worker receives a Service Bus message. How do you preserve the causal relationship?",
+    [
+      "Propagate context in message metadata and use an appropriate parent or span link",
+      "Only record the queue name in both logs",
+      "Force a new trace ID without a link"
+    ],
+    [
+      0
+    ],
+    "Context connects producer and consumer. A queue name alone is not unique.",
+    "Advanced"
+  ],
+  [
+    "S3",
+    "Why avoid putting raw document names or secrets in span attributes by default?",
+    [
+      "Protect privacy and control cardinality by limiting metadata",
+      "Azure Monitor can safely expose all secrets publicly",
+      "OpenTelemetry only accepts passwords"
+    ],
+    [
+      0
+    ],
+    "Sensitive values and unbounded labels raise privacy and measurement costs. Telemetry is not a secret store.",
+    "Expert"
+  ],
+  [
+    "S3",
+    "You want visibility into a dependency call without duplicate instrumentation. What do you test?",
+    [
+      "Check which automatic instrumentation is already active and add only missing semantic spans",
+      "Blindly activate multiple identical instrumentors",
+      "Replace all tracing with logs"
+    ],
+    [
+      0
+    ],
+    "Duplicate spans distort traces. Logs cannot replace the span graph.",
+    "Advanced"
+  ],
+  [
+    "S3",
+    "The Azure Monitor trace view is empty, although spans appear locally. What do you test?",
+    [
+      "Exporter setup, export authentication and delivery, and sampling or filters",
+      "Translate all span names into English",
+      "Create more PostgreSQL tables"
+    ],
+    [
+      0
+    ],
+    "The export path and sampling affect visibility. Span language and database schema do not.",
+    "Applied"
+  ],
+  [
+    "S3",
+    "What resource attribute identifies different services in trace views?",
+    [
+      "service.name",
+      "A random span ID",
+      "The application's latest HTTP status"
+    ],
+    [
+      0
+    ],
+    "service.name identifies the producing service. A span ID is per span and status is per outcome.",
+    "Foundation"
+  ],
+  [
+    "S3",
+    "Why does a low sampling rate not prove there were no errors?",
+    [
+      "Unsampled traces are absent. Review metrics and the sampling strategy too",
+      "Sampling always selects only successful requests",
+      "A trace is necessarily complete once you find one span"
+    ],
+    [
+      0
+    ],
+    "A sampled subset may miss failures. Combine signals and understand the sampling policy.",
+    "Advanced"
+  ],
+  [
+    "S3",
+    "Why mark a failed dependency span with an explicit exception or error status?",
+    [
+      "To associate the failure with the correct span and correlated telemetry",
+      "To guarantee a platform retry",
+      "To automatically prove the root cause every time"
+    ],
+    [
+      0
+    ],
+    "Exceptions and status improve diagnostics. They do not configure retries or prove causality by themselves.",
+    "Applied"
+  ],
+  [
+    "S4",
+    "Which KQL aggregation yields p95 response duration by time window?",
+    [
+      "summarize percentile(DurationMs, 95) by bin(TimeGenerated, 5m)",
+      "summarize avg(DurationMs) without grouping by time",
+      "top 1 by DurationMs"
+    ],
+    [
+      0
+    ],
+    "A percentile by time bin exposes trends; neither an average nor the maximum is p95.",
+    "Applied"
+  ],
+  [
+    "S4",
+    "How do you analyze app requests from only the past hour?",
+    [
+      "Filter TimeGenerated > ago(1h) as early as practical",
+      "Sort every record by DurationMs",
+      "Group by RoleName without a time filter"
+    ],
+    [
+      0
+    ],
+    "An early time filter limits scope. Sorting and grouping cannot select a time range.",
+    "Foundation"
+  ],
+  [
+    "S4",
+    "What reliably correlates requests and dependencies in KQL?",
+    [
+      "A shared OperationId, with an appropriate projection and join",
+      "Only the same HTTP status code",
+      "Only the same five-minute window"
+    ],
+    [
+      0
+    ],
+    "OperationId carries correlation. Status and proximity in time are not specific enough.",
+    "Applied"
+  ],
+  [
+    "S4",
+    "Why distinguish AppRequests and AzureMetrics in queries?",
+    [
+      "They have different schemas and signals; inspect the available fields and filters",
+      "AppRequests always contains exactly the same rows as AzureMetrics",
+      "AzureMetrics can never be queried with KQL"
+    ],
+    [
+      0
+    ],
+    "Choose tables based on telemetry and schema. These tables are not copies.",
+    "Applied"
+  ],
+  [
+    "S4",
+    "What can go wrong if you summarize before expecting individual failure details?",
+    [
+      "Aggregation collapses records; inspect details separately",
+      "summarize automatically retains every input record",
+      "All filters come from Key Vault"
+    ],
+    [
+      0
+    ],
+    "Aggregation can discard individual record details. Key Vault does not determine query filters.",
+    "Applied"
+  ],
+  [
+    "S4",
+    "Two series spike during the same incident. How do you reduce the risk of a false correlation?",
+    [
+      "Segment by operation, service, and interval and inspect relevant traces and dependencies",
+      "Treat a p95 spike as proof of causation",
+      "Add the raw totals together"
+    ],
+    [
+      0
+    ],
+    "Segmentation and trace evidence help establish causality. Shared spikes and totals are not proof.",
+    "Expert"
+  ],
+  [
+    "S4",
+    "Synthetic availability checks are mixed with real traffic. What should you do?",
+    [
+      "Split or filter by a reliable synthetic traffic signal before aggregation",
+      "Remove failures from every dataset",
+      "Increase the log retention period"
+    ],
+    [
+      0
+    ],
+    "Segmentation keeps both datasets useful. Removing failures biases results, and retention does not classify records.",
+    "Advanced"
+  ],
+  [
+    "S4",
+    "Why divide successful requests by all relevant requests in the same segment for an availability ratio?",
+    [
+      "To compute an interpretable proportion over a consistent population",
+      "Because p95 is equal to the success percentage",
+      "An annual average always gives a better incident picture"
+    ],
+    [
+      0
+    ],
+    "The numerator and denominator must represent the same population and time window. Latency and annual averages represent other things.",
+    "Applied"
+  ],
+  [
+    "S4",
+    "You want to estimate request volume from sampled Application Insights data. What should you check?",
+    [
+      "Whether the schema includes ItemCount and weighted totals are appropriate",
+      "Whether count() always gives the unsampled total",
+      "Whether each request requires a different table"
+    ],
+    [
+      0
+    ],
+    "A sampled row may represent multiple items. Verify the schema and sampling method.",
+    "Expert"
+  ],
+  [
+    "D2",
+    "Select two plausible responses to 429s that mostly affect one key range.",
+    [
+      "Redesign key distribution",
+      "Honor SDK backoff and measure normalized RU usage per partition",
+      "Immediately raise all database privileges",
+      "Silently return an empty list for a 429"
+    ],
+    [
+      0,
+      1
+    ],
+    "Key distribution addresses hotspots. Backoff and metrics improve safety and evidence. Permissions do not relieve throttling, and an empty list hides failure.",
+    "Advanced",
+    "Configuration misunderstanding"
+  ],
+  [
+    "D9",
+    "Which two observations are necessary when evaluating tenant filters in vector RAG?",
+    [
+      "Recall among authorized candidates",
+      "No unauthorized IDs in the selected results",
+      "Only average prompt assembly time",
+      "The engineer's country code"
+    ],
+    [
+      0,
+      1
+    ],
+    "A tenant filter must retain relevant authorized matches and enforce isolation. Prompt speed and country are unrelated.",
+    "Advanced",
+    "Architecture reasoning error"
+  ],
+  [
+    "S3",
+    "Which two things do you check if only the producer and consumer of a message end up in separate traces?",
+    [
+      "Whether trace context was injected into message properties on publish",
+      "Whether the consumer extracted context and used an appropriate parent or link",
+      "Whether the queue has a TTL",
+      "Whether the website supports dark mode"
+    ],
+    [
+      0,
+      1
+    ],
+    "Message propagation requires both sender and receiver behavior. Queue TTL and the website's design do not connect traces.",
+    "Applied",
+    "Configuration misunderstanding"
+  ],
+  [
+    "S1",
+    "Which two checks apply to a Key Vault reference used by a workload with managed identity?",
+    [
+      "Verify the actual principal and its vault data-plane access",
+      "Verify the intended network path and provider resolution",
+      "Ask for a screenshot of the secret value",
+      "Set up a separate DNS zone name per secret"
+    ],
+    [
+      0,
+      1
+    ],
+    "The principal and resolvable endpoint determine access. Screenshots expose secrets, and you do not create DNS zones per secret.",
+    "Applied",
+    "Service confusion"
+  ]
+]

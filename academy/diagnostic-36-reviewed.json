@@ -1,1 +1,544 @@
-[["C1","Een rollback moet exact dezelfde containerbytes starten die gisteren zijn getest. Welke imageverwijzing zet je in het deploymentmanifest?",["Hetzelfde semantische tagnummer, ongeacht of tags overschrijfbaar zijn","De digest van het geteste image","De naam van de ACR zonder repository","De laatst aangemaakte tag"],[1],"Een digest adresseert de inhoud. Een verplaatsbare tag, ook een versietag, kan later naar andere bytes wijzen.","Applied","Tag verward met image-identiteit"],["C2","Je wilt vanaf je laptop een Dockerfile in ACR bouwen zonder een draaiende Docker-daemon op je laptop. Welke handeling past?",["Een ACR quick task met az acr build starten","az acr import uitvoeren op de lokale Dockerfile","De ACR admin user activeren en docker build lokaal uitvoeren","Een Container Apps revision aanmaken op basis van alleen de Git-URL"],[0],"Een ACR quick task bouwt in Azure en kan het resultaat pushen. Import kopieert een bestaand image; een deployment bouwt niet vanzelf uit een Dockerfile.","Applied"],["C3","Dezelfde Linux-container draait op App Service in test en productie. De waarde DB_PASSWORD komt uit een andere Key Vault per omgeving en mag niet in het image. Welke aanpak past?",["ARG DB_PASSWORD in Dockerfile en image opnieuw bouwen","Een App Service app setting met een Key Vault reference en een bevoegde managed identity","De waarde opnemen als label op het ACR-image","Alleen de naam van de vault instellen, zonder reference of applicatiecode"],[1],"App Service kan een Key Vault reference in app settings oplossen en de waarde als omgevingvariabele beschikbaar maken. De identiteit heeft leestoegang nodig; image metadata is geen secrets-opslag.","Applied"],["C4","Je wilt dat 5% van het HTTP-verkeer van een Container App naar een nieuwe versie gaat en snel terug kunnen naar 0%. Welke aanpak?",["Wijzig alleen de minimum replica’s naar 5","Activeer multiple revision mode, houd beide revisions actief en wijzig de ingress traffic weights","Publiceer de nieuwe image met dezelfde tag en laat de oude revision automatisch meedraaien","Verhoog de readiness timeout op één revision"],[1],"In multiple revision mode kun je actief verkeer verdelen tussen revisions; replica-aantallen en probe-instellingen zijn geen verkeersgewichten.","Applied"],["C5","Een interne Container Apps-worker ontvangt geen HTTP-verkeer. Hij moet op basis van Service Bus-queuebacklog starten vanuit nul replicas. Wat is nodig? Kies twee.",["Een KEDA custom scale rule voor die queue","Een HTTP concurrency scale rule","Geldige authenticatie voor de scaler op de queue","Alleen een liveness probe die de backlog afleest"],[0,2],"Bij nul replicas moet een externe scaler backlog kunnen lezen. Een probe draait pas binnen een actieve replica; een HTTP-rule ziet deze berichten niet.","Applied"],["C6","Een AKS Deployment maakt gezonde pods met label app: ingest. De ClusterIP Service selecteert app: parser en zijn EndpointSlices bevatten geen backends. Wat wijzig je?",["De Deployment replicas verhogen","De Service selector op app: ingest zetten","Een nieuwe load balancer aanmaken","De liveness probe uitschakelen"],[1],"Een Service vindt pods via zijn selector. Zonder match blijft de backendset leeg, ongeacht het replica-aantal.","Applied"],["C7","Een AKS-revision toont ImagePullBackOff. De Events bevatten 401 Unauthorized voor het bedoelde ACR-image; de container start nooit. Wat onderzoek je eerst?",["De CPU-limiet van de container","De toegangsrechten van de identiteit waarmee kubelet het image ophaalt","De readiness-path van de app","Een extra Service-port"],[1],"Image pull vindt plaats vóór de app start. Controleer de pull-identiteit en het vereiste registry- of repositoryrecht; probes en app-CPU verklaren deze 401 niet.","Applied"],["C4","Je verhoogt alleen verkeer naar een al bestaande, gezonde Container Apps revision. Moet je daarvoor een nieuw image bouwen of een nieuwe revision maken?",["Ja, beide zijn nodig","Ja, alleen een nieuwe revision","Nee, pas de traffic weights aan","Nee, maar je moet wel een image opnieuw taggen"],[2],"Traffic weights zijn configuratie van ingress, niet een wijziging aan de containertemplate. Er hoeft geen nieuwe revision of image te komen.","Foundation"],["D1","Je kent zowel de document-id als de partition key (/tenantId) van een Cosmos DB for NoSQL-item. Je wilt precies dat document ophalen met minimale overhead. Wat past?",["Een point read met id én partition key via de SDK","Een cross-partition SELECT * en filteren in Python","Een SDK-query op id zonder partition key uitvoeren","Eerst de change feed uitlezen"],[0],"Een point read adresseert direct één item met id en partition key. Een query kan werken, maar is niet de rechtstreekse point-read route.","Applied"],["D2","Een Cosmos DB-container krijgt geregeld 429’s voor één drukke tenant; andere tenants hebben ruimte. Genormaliseerd RU-verbruik is hoog op één fysieke partitie. Wat onderzoek je eerst?",["Of een tenant-hotspot in de partition-keyverdeling de belasting concentreert","Of Strong consistency de tenant over alle partities verdeelt","De totale RU-capaciteit als enige maat gebruiken en concluderen dat 429 niet van Cosmos DB kan komen","Of je de hele index zonder meting kunt verwijderen"],[0],"De signalen wijzen op een hot partition; totale capaciteit alleen beschrijft de verdeling niet. Consistency herverdeelt geen partities en een indexwijziging zonder meting kan andere queries verslechteren.","Advanced"],["D3","Je wilt in Cosmos DB for NoSQL embeddings opslaan en efficiënt nearest-neighbor-query’s uitvoeren met de juiste afstandsmaat. Welke twee configuratieonderdelen horen erbij?",["Een vector embedding policy passend bij pad, dimensie en afstandsfunctie","Een vector index op het embeddingpad","Een TTL op alle documenten","Een unique-key policy op de embedding-array"],[0,1],"De embedding policy beschrijft de vectorrepresentatie; de index ondersteunt retrieval. TTL en unique keys voegen geen vectorzoekfunctionaliteit toe.","Applied"],["D4","Een Cosmos DB Change Feed-consument schrijft een resultaat naar een andere service. Wat voorkomt dat een gebeurtenis na herstart hetzelfde externe effect tweemaal veroorzaakt?",["Een idempotente verwerking op basis van een stabiele gebeurtenis-/itemversiesleutel","Een grotere leasecontainer zodat een wijziging nooit opnieuw wordt geleverd","Een client die na elk bericht opnieuw maakt","Eventuele duplicaten wissen uit de broncontainer"],[0],"Leases en checkpoints beheren voortgang, maar sluiten herlevering niet uit. Maak het externe effect idempotent, bijvoorbeeld met een duurzame sleutel. Voor Python biedt Microsoft de pull API met handmatige checkpoints of een Azure Functions trigger; de losse Change Feed Processor-bibliotheek hoort bij .NET/Java.","Applied"],["D5","Een Python-client moet een PostgreSQL-query uitvoeren voor een document-id uit een API-request. Hoe behandel je die waarde?",["Zelf quotes toevoegen met stringinterpolatie","De driver een afzonderlijke queryparameter laten binden","De waarde in de database-connection-string opnemen","De waarde als SQL-identificator uitvoeren"],[1],"Waarden en querystructuur blijven gescheiden via parameterbinding. Een document-id maakt deel uit van de data, niet van identificatoren of verbindingsinstellingen.","Foundation"],["D6","Je wilt met pgvector alle embeddings in één kolom opslaan. Je model levert altijd precies 1536 dimensies. Welke definitie laat PostgreSQL die invariant controleren voor niet-NULL-waarden?",["jsonb zonder constraint","vector(1536)","text met maximaal 1536 tekens","numeric(1536)"],[1],"De dimensiemodifier van het pgvector-type valideert de vectorlengte. Tekstlengte en numerieke precisie zijn andere eigenschappen.","Foundation"],["D7","Een pgvector-query sorteert rechtstreeks op cosine distance met <=> en gebruikt LIMIT. Welke HNSW operator class past bij die index?",["vector_l2_ops","vector_ip_ops","vector_cosine_ops","text_pattern_ops"],[2],"De operator class moet overeenkomen met de afstand die de query gebruikt. L2 en inner product hebben andere operatoren en semantiek.","Applied"],["D8","Na het toevoegen van een grote pgvector-index stijgt de retrieval-latency onder gelijktijdige belasting. Welke twee metingen helpen een capaciteitsknelpunt onderscheiden van een verkeerd queryplan?",["CPU-, geheugen- en storage I/O-metrics tijdens dezelfde loadtest","EXPLAIN (ANALYZE, BUFFERS) voor een representatieve query","Alleen de SKU-naam uit de portal","Het aantal tekens in de databasehostnaam"],[0,1],"Service-metrics tonen resourcegebruik; het SQL-plan toont de gekozen toegangspaden en bufferactiviteit. Een SKU-naam zegt niet wat tijdens de test bottleneckt.","Advanced"],["D9","Documenten van tenant A mogen nooit in prompts voor tenant B belanden. Waar hoort de tenantfilter bij een pgvector-retrievalstap?",["Pas op het antwoord van het taalmodel","In de retrievalquery voordat resultaten de prompt bereiken, aangevuld met een passende data-autorisatiegrens","Alleen in de schermweergave","In een instructie aan het taalmodel om ongewenste chunks te negeren"],[1],"Filter en autoriseer vóórdat content de modelcontext bereikt. Achteraf verbergen voorkomt geen blootstelling aan het model.","Applied"],["D10","Bij pieken opent iedere request een nieuwe PostgreSQL-connectie; verbindingsopbouw domineert en het serverlimiet wordt geraakt. Wat probeer je eerst?",["Een begrensde connection pool en meten bij representatieve concurrency","Een poolsessie per afzonderlijke SQL-statement creëren","Elke query opnieuw verbinden met een hogere timeout","De vectorafstand wijzigen"],[0],"Pooling hergebruikt connecties en maakt concurrency beheersbaar. Een hogere timeout of meer connecties lost verbindingschurn niet op.","Applied"],["D11","Een Redis-cache toont vaak verouderde documentmetadata na een succesvolle database-update. Welk patroon beperkt die staleness zonder iedere read naar de database te dwingen?",["Cache-aside met gerichte invalidatie bij succesvolle write, plus begrensde TTL","Geen TTL, vertrouw op LRU als inhoudsvalidatie","TTL op de bronrecords in PostgreSQL zetten","Per read opnieuw een permanente cachekey maken"],[0],"Gerichte invalidatie reageert op writes; TTL begrenst de levensduur als een invalidatie gemist wordt. Evictionbeleid controleert geen versheid.","Applied"],["D12","Een Azure Managed Redis-index verwacht FLOAT32-vectors van dimensie 768, maar clientqueries serialiseren 1536 waarden per vector. Wat wijzig je voor geldige en betekenisvolle resultaten?",["Index en queryvectoren afstemmen op hetzelfde model, dimensie en representatie, en zo nodig het corpus opnieuw embedden","Alle queryvectoren ongezien afkappen tot 768","Alleen de TTL verhogen","Afstandsmaat wisselen; daardoor verdwijnt de dimensie-eis"],[0],"Indexschema en binaire queryvector moeten matchen; ook geometrie tussen verschillende modellen is niet uitwisselbaar. Afkappen is geen betrouwbare algemene conversie.","Applied"],["I1","Een Service Bus-worker schrijft een resultaat, maar verliest daarna zijn PeekLock vóór Complete. Wat moet je ontwerp aan kunnen?",["Hetzelfde bericht kan opnieuw worden aangeboden; de databasewrite moet idempotent zijn","Service Bus trekt de databasewrite automatisch terug","Een tweede aflevering is onmogelijk als de originele send geslaagd is","De lock gaat over op de volgende replica zonder nieuwe delivery"],[0],"Een verlopen lock maakt redelivery mogelijk. Service Bus kan een aparte databasewrite niet ongedaan maken.","Applied"],["I2","Een Event Grid-subscription mag alleen custom events van type Document.Classified afleveren aan de audit-handler. Waar leg je dit vast?",["In een eventtypefilter op de event subscription","Een subject-filter toevoegen die de typewaarde als subject veronderstelt","De publisher beperken tot één eventtype voor alle consumers","Het event pas filteren nadat het naar de audit-handler is afgeleverd"],[0],"Event Grid filtert op de event subscription. De andere componenten bepalen niet welke events die subscription routeert.","Foundation"],["I3","Een Python Azure Function moet één keer per eventinvocatie starten op Service Bus en een optioneel resultaat naar een andere queue publiceren via een declaratieve integratie. Hoe modelleer je dit?",["Twee triggers, één per queue","Eén Service Bus trigger voor de invoer en één output binding voor de uitvoer","Twee input bindings zonder trigger","Een Timer trigger naast de Service Bus trigger in dezelfde functie"],[1],"Een functie heeft één trigger. Een output binding doet declaratieve output zonder een extra bron van invocaties te creëren.","Applied"],["I4","Een Python Function werkt lokaal met een Service Bus-connection setting uit local.settings.json. Na deploy is de trigger ongeldig: de configuratienaam ontbreekt. Wat controleer je eerst?",["Of de overeenkomstige instelling of identity-based setting collection in de doel-Function App staat","local.settings.json meepakken in het deployment package","Enkel de connection name wijzigen naar de naam van de queue","De bindingconfiguratie vervangen door alleen de runtime stack te selecteren"],[0],"Lokale settings moet je niet als productieconfiguratie veronderstellen. Controleer de Function App-instellingen met exact de verwachte naam of prefix.","Applied"],["I1","Indexing en audit moeten ieder hun eigen kopie van dezelfde classificatieopdracht krijgen en onafhankelijk verwerken. Welke topology past?",["Eén queue met twee competing consumers","Eén topic met twee subscriptions","Twee instanties in één Service Bus session op een queue","Eén subscription met twee worker-replicas"],[1],"Een topic maakt per passende subscription een kopie. Competing consumers op één queue of subscription verdelen werk in plaats van fan-out.","Applied"],["I1","In de Service Bus dead-letter queue groeit een groep berichten met MaxDeliveryCountExceeded. Wat doe je voordat je ze opnieuw aanbiedt? Kies twee.",["De DLQ-reason en de workerlogs correleren en de oorzaak verhelpen","Idempotentie en veilige redrive van een klein gecontroleerd aantal verifiëren","Zonder diagnose de hele DLQ naar de live queue verplaatsen","Het max delivery count steeds verdubbelen zonder monitoren"],[0,1],"Voorkom een poison-message-lus of dubbel effect. Diagnoseer de oorzaak, herstel en bewijs met een kleine redrive dat de verwerking veilig is.","Advanced"],["I2","Een custom Event Grid consumer krijgt soms dezelfde event-id tweemaal. Welke uitspraak is juist?",["Voor een stabiele handler moet je rekening houden met duplicaten en idempotent verwerken","Een identieke id is onmogelijk en bewijst dat Event Grid verkeerd geconfigureerd is"],[0],"Event Grid levert at least once. De identiteit van het event is bruikbaar om een dubbel ontvangen event zonder dubbel effect af te handelen.","Foundation"],["I3","Een Azure Function moet output-fouten zelf classificeren en met eigen foutlogica afhandelen. Een declaratieve output binding levert de fout pas buiten de handler. Wat past?",["Roep de doelservice via een SDK aan vanuit de handler en behandel daar de fout","Voeg een tweede trigger toe uitsluitend voor foutafhandeling","Forceer een HTTP 200 zonder output te controleren","Verplaats de exceptionhandler naar een App Configuration-label"],[0],"Bij een expliciete SDK-aanroep heeft je code controle over het resultaat en de exception; output-bindingsfouten zijn niet noodzakelijk in de functiecode af te vangen.","Advanced"],["S1","Een App Service gebruikt Key Vault references met een RBAC-vault. De identiteit heeft Azure Reader op de vault, maar het geheim wordt niet opgehaald. Welke actie past volgens least privilege?",["De app-identiteit een toepasselijke data-plane-rol zoals Key Vault Secrets User geven binnen de benodigde scope","De app-identiteit Owner op het Azure-abonnement maken","Azure Reader opnieuw toewijzen; elke Reader leest automatisch secretwaarden","De vault openbaar maken zodat autorisatie niet meer hoeft"],[0],"Azure Reader is geen data-plane secretleesrecht. Gebruik een gerichte rol voor secretwaarden en houd het bereik klein.","Applied"],["S2","Test en productie gebruiken hetzelfde App Configuration-store maar moeten verschillende waarden voor dezelfde logische sleutel selecteren. Welk ingebouwd onderscheid helpt daarbij, los van autorisatiescheiding?",["Labels per omgeving en expliciet laden van de gewenste labelset","Alleen de Key Vault soft-delete-retentie wijzigen","Een nieuwe OpenTelemetry trace-id per setting","Key casing als toegangsgrens gebruiken"],[0],"Labels onderscheiden varianten voor dezelfde key. Ze regelen selectie, niet automatisch de toegangsbeveiliging tussen omgevingen.","Foundation"],["S3","Een FastAPI-request en volgende worker-span zijn allebei zichtbaar in Application Insights, maar hebben verschillende trace-id's. Wat onderzoek je eerst?",["Of de producer de tracecontext injecteert in het bericht en de worker die extraheert voor de consumer-span","Of beide componenten exact dezelfde service.name gebruiken","Of de twee spans dezelfde duration hebben","De timeout van de exporter verhogen zonder context te inspecteren"],[0],"Context propagation verbindt spans over een asynchronous boundary. Een gedeelde servicenaam is geen vervanging en zou componentidentiteit vervagen.","Applied"],["S4","Sampling staat uit. In een workspace-based Application Insights-resource bevat AppRequests de kolommen TimeGenerated, OperationName en Success. Welke query geeft het aantal mislukte requests per bewerking in het laatste uur?",["AppRequests | where TimeGenerated > ago(1h) and Success == false | summarize Failures=count() by OperationName","AppRequests | summarize Failures=count() | where OperationName == false","AppRequests | where Success == true | project Failures=count()","AppRequests | sort by TimeGenerated desc | take 1"],[0],"Filter eerst tijd en uitkomst; aggregateer daarna per operation. De andere queries tellen niet de vereiste failures per groep.","Applied"],["S1","Een client leest een Key Vault-geheim via een URI die een expliciet versiesegment bevat. Zonder configuratiewijziging laat de client na rotatie direct de nieuwste versie zien. Waar of onwaar?",["Waar","Onwaar"],[1],"Een versiespecifieke URI blijft naar dezelfde versie verwijzen. Een versionless referentie kan de actuele versie volgen, afhankelijk van refresh- en cachinggedrag van de client.","Applied"],["S2","Een niet-geheime featureflag en een databasesleutel worden nu in hetzelfde platte ontwikkelconfigbestand opgeslagen. Welke scheiding is passend?",["Featureflag als App Configuration-setting; secretwaarde in Key Vault; waar nodig alleen de Key Vault reference in App Configuration","Beide waarden als containerlabel in ACR","Beide waarden in App Configuration onder een Key Vault-label plaatsen","Expliciete private key van de managed identity in App Configuration bewaren"],[0],"App Configuration beheert settings en kan naar een vault verwijzen. Key Vault houdt de secretwaarde; een managed identity heeft geen door de app te beheren privésleutel.","Foundation"],["S3","Je wilt de Azure Monitor-spans van api en worker in dezelfde trace kunnen bekijken, maar ze moeten per component herkenbaar blijven. Welke twee instellingen passen?",["Context propagation aan weerszijden van de procesgrens","Een eigen service.name per component","Dezelfde willekeurige span-id voor elk request","Unieke trace-id opnieuw genereren in iedere service"],[0,1],"De context bewaart samenhang terwijl service.name componenten onderscheidt. Span-id's identificeren afzonderlijke spans; steeds een nieuwe trace-id verbreekt samenhang.","Applied"],["S4","AppRequests bevat DurationMs. Je wilt services met incidentele trage requests zichtbaar maken over tijd. Welk KQL-patroon is het meest geschikt?",["summarize percentile(DurationMs, 95) by bin(TimeGenerated, 5m), AppRoleName","summarize min(DurationMs) zonder tijdsindeling","sort by DurationMs asc | take 10","project alleen AppRoleName"],[0],"P95 per tijdsvenster en component laat de hogere latency zien. Een minimum of een lijst van snelle rijen beschrijft de staart niet. Bij lage aantallen moet je de percentielgrafiek naast het volume interpreteren.","Advanced"]]
+[
+  [
+    "C1",
+    "A rollback must start the exact container bytes tested yesterday. Which image reference should the deployment manifest use?",
+    [
+      "The same semantic version tag, even if tags can be overwritten",
+      "The digest of the tested image",
+      "The ACR name without a repository",
+      "The most recently created tag"
+    ],
+    [
+      1
+    ],
+    "A digest identifies the image by content. A mutable tag, even a version tag, can later point to different bytes.",
+    "Applied",
+    "Confusing a tag with image identity"
+  ],
+  [
+    "C2",
+    "You want to build a local Dockerfile in ACR without running a Docker daemon on your laptop. Which action fits?",
+    [
+      "Start an ACR quick task with az acr build",
+      "Run az acr import against the local Dockerfile",
+      "Enable the ACR admin user and run docker build locally",
+      "Create a Container Apps revision from only the Git URL"
+    ],
+    [
+      0
+    ],
+    "An ACR quick task builds in Azure and can push the result. Import copies an existing image; deployment does not automatically build a Dockerfile.",
+    "Applied"
+  ],
+  [
+    "C3",
+    "The same Linux container runs on App Service in test and production. DB_PASSWORD comes from a different Key Vault in each environment and must not be baked into the image. Which approach fits?",
+    [
+      "Use ARG DB_PASSWORD in the Dockerfile and rebuild the image",
+      "Use an App Service app setting with a Key Vault reference and an authorized managed identity",
+      "Put the value in a label on the ACR image",
+      "Set only the vault name, without a reference or application code"
+    ],
+    [
+      1
+    ],
+    "App Service can resolve a Key Vault reference in an app setting and expose the value as an environment variable. The identity needs read access; image metadata is not a secrets store.",
+    "Applied"
+  ],
+  [
+    "C4",
+    "You want 5% of a container app’s HTTP traffic to reach a new version, with a quick rollback to 0%. Which approach fits?",
+    [
+      "Change only the minimum replica count to 5",
+      "Use multiple revision mode, keep both revisions active, and change ingress traffic weights",
+      "Publish the new image under the same tag and let the old revision run alongside it automatically",
+      "Increase the readiness timeout on one revision"
+    ],
+    [
+      1
+    ],
+    "In multiple revision mode, ingress weights distribute traffic among active revisions. Replica counts and probe settings do not control traffic percentages.",
+    "Applied"
+  ],
+  [
+    "C5",
+    "An internal Container Apps worker receives no HTTP traffic. It must start from zero replicas when its Service Bus queue builds a backlog. What is required? Select two.",
+    [
+      "A KEDA custom scale rule for that queue",
+      "An HTTP concurrency scale rule",
+      "Valid queue authentication for the scaler",
+      "Only a liveness probe that reads the backlog"
+    ],
+    [
+      0,
+      2
+    ],
+    "When there are zero replicas, an external scaler must be able to read the backlog. A probe runs only inside an active replica, and an HTTP rule does not see those messages.",
+    "Applied"
+  ],
+  [
+    "C6",
+    "An AKS Deployment has healthy pods labeled app: ingest. The ClusterIP Service selects app: parser, and its EndpointSlices have no backends. What should you change?",
+    [
+      "Increase the Deployment replica count",
+      "Change the Service selector to app: ingest",
+      "Create a new load balancer",
+      "Disable the liveness probe"
+    ],
+    [
+      1
+    ],
+    "A Service finds pods through its selector. If none match, the backend set stays empty regardless of replica count.",
+    "Applied"
+  ],
+  [
+    "C7",
+    "An AKS rollout reports ImagePullBackOff. Events show 401 Unauthorized for the expected ACR image, and the container never starts. What should you investigate first?",
+    [
+      "The container CPU limit",
+      "The permissions of the identity kubelet uses to pull the image",
+      "The app’s readiness path",
+      "An extra Service port"
+    ],
+    [
+      1
+    ],
+    "The image is pulled before the app starts. Check the pull identity and the required registry or repository permission; probes and CPU limits do not explain this 401.",
+    "Applied"
+  ],
+  [
+    "C4",
+    "You only want to send more traffic to an existing, healthy Container Apps revision. Must you build a new image or create a new revision?",
+    [
+      "Yes, both",
+      "Yes, only a new revision",
+      "No, adjust the traffic weights",
+      "No, but the image must be retagged"
+    ],
+    [
+      2
+    ],
+    "Traffic weights are ingress configuration, not a change to the revision template. You do not need a new revision or image.",
+    "Foundation"
+  ],
+  [
+    "D1",
+    "You know both the document ID and the partition key (/tenantId) of a Cosmos DB for NoSQL item. You want exactly that item with minimal overhead. Which approach fits?",
+    [
+      "Use an SDK point read with both the ID and partition key",
+      "Run a cross-partition SELECT * and filter in Python",
+      "Supply only the partition key to a point read",
+      "Read the change feed first"
+    ],
+    [
+      0
+    ],
+    "A point read directly addresses one item by ID and partition key. A query can work, but it does not take the direct point-read route.",
+    "Applied"
+  ],
+  [
+    "D2",
+    "A Cosmos DB container regularly returns 429s for one busy tenant while others have capacity. Normalized RU consumption is high on one physical partition. What should you investigate first?",
+    [
+      "Whether the partition key concentrates traffic into a tenant hotspot",
+      "Whether Strong consistency redistributes that tenant’s load",
+      "Whether total RU capacity alone rules out Cosmos DB as the source of the 429",
+      "Whether you can remove the whole index without measuring"
+    ],
+    [
+      0
+    ],
+    "The signals point to a hot partition. Total capacity does not describe the distribution. Consistency does not redistribute partitions, and unmeasured index changes may hurt other queries.",
+    "Advanced"
+  ],
+  [
+    "D3",
+    "You want to store embeddings in Cosmos DB for NoSQL and efficiently run nearest-neighbor queries with the correct distance metric. Which two configuration elements belong in the design?",
+    [
+      "A vector embedding policy matching the path, dimensions, and distance function",
+      "A vector index on the embedding path",
+      "A TTL on every document",
+      "A unique key policy on the embedding array"
+    ],
+    [
+      0,
+      1
+    ],
+    "The embedding policy defines the vector representation; the index supports retrieval. TTL and unique keys do not provide vector search.",
+    "Applied"
+  ],
+  [
+    "D4",
+    "A Cosmos DB change feed consumer writes a result to another service. What prevents a replay after restart from causing the same external effect twice?",
+    [
+      "Idempotent processing keyed by a stable event or item version identifier",
+      "A larger lease container so a change can never be delivered twice",
+      "Recreating the client after each message",
+      "Deleting duplicate deliveries from the source container"
+    ],
+    [
+      0
+    ],
+    "Leases and checkpoints track progress but do not rule out redelivery. Make the external effect idempotent, for example with a durable deduplication key. Python supports the pull API with manual checkpointing or an Azure Functions trigger; the standalone Change Feed Processor library is for .NET and Java.",
+    "Applied"
+  ],
+  [
+    "D5",
+    "A Python client must run a PostgreSQL query for a document ID from an API request. How should it pass that value?",
+    [
+      "Add quotes yourself using string interpolation",
+      "Have the driver bind the value as a separate query parameter",
+      "Put the value in the database connection string",
+      "Treat the value as a SQL identifier"
+    ],
+    [
+      1
+    ],
+    "Parameter binding keeps data separate from query structure. A document ID is a value, not an identifier or a connection setting.",
+    "Foundation"
+  ],
+  [
+    "D6",
+    "You want to store all pgvector embeddings in a single column. Your model always returns exactly 1,536 dimensions. Which definition makes PostgreSQL enforce this for non-NULL values?",
+    [
+      "jsonb without a constraint",
+      "vector(1536)",
+      "text with at most 1,536 characters",
+      "numeric(1536)"
+    ],
+    [
+      1
+    ],
+    "The pgvector dimension modifier validates vector length. Text length and numeric precision are unrelated.",
+    "Foundation"
+  ],
+  [
+    "D7",
+    "A pgvector query orders directly by cosine distance using <=> and has a LIMIT. Which HNSW operator class matches?",
+    [
+      "vector_l2_ops",
+      "vector_ip_ops",
+      "vector_cosine_ops",
+      "text_pattern_ops"
+    ],
+    [
+      2
+    ],
+    "The operator class must match the query’s distance operator. L2 and inner product use different operators and semantics.",
+    "Applied"
+  ],
+  [
+    "D8",
+    "After adding a large pgvector index, retrieval latency increases under concurrent load. Which two measurements help distinguish a capacity bottleneck from a bad query plan?",
+    [
+      "CPU, memory, and storage I/O metrics during the same load test",
+      "EXPLAIN (ANALYZE, BUFFERS) for a representative query",
+      "Only the SKU name from the portal",
+      "The number of characters in the database host name"
+    ],
+    [
+      0,
+      1
+    ],
+    "Service metrics show resource pressure. The SQL plan shows access paths and buffer activity. A SKU name does not tell you what constrained this test.",
+    "Advanced"
+  ],
+  [
+    "D9",
+    "Tenant A’s documents must never appear in prompts for tenant B. Where should the tenant filter be applied in pgvector retrieval?",
+    [
+      "Only after the language model answers",
+      "In the retrieval query before results reach the prompt, backed by an appropriate data authorization boundary",
+      "Only in the UI",
+      "In a prompt telling the model to ignore unauthorized chunks"
+    ],
+    [
+      1
+    ],
+    "Filter and authorize before content reaches the model context. Hiding it eventually does not prevent disclosure to the model.",
+    "Applied"
+  ],
+  [
+    "D10",
+    "At peak load, every request opens a new PostgreSQL connection. Connection setup dominates latency, and the server limit is reached. What should you try first?",
+    [
+      "A bounded connection pool measured under representative concurrency",
+      "A separate pool session for every SQL statement",
+      "Reconnecting for every query with a larger timeout",
+      "Changing the vector distance metric"
+    ],
+    [
+      0
+    ],
+    "A pool reuses connections and bounds concurrency. Longer timeouts and more connections do not eliminate connection churn.",
+    "Applied"
+  ],
+  [
+    "D11",
+    "A Redis cache often returns stale document metadata after a successful database update. Which pattern limits staleness without sending every read to the database?",
+    [
+      "Cache-aside with targeted invalidation after a successful write and a bounded TTL",
+      "No TTL; rely on LRU to detect stale content",
+      "Set the TTL on the PostgreSQL source records",
+      "Create a new permanent key for every read"
+    ],
+    [
+      0
+    ],
+    "Targeted invalidation reacts to writes, and TTL bounds staleness if invalidation is missed. Eviction policies do not check freshness.",
+    "Applied"
+  ],
+  [
+    "D12",
+    "An Azure Managed Redis index expects 768-dimensional FLOAT32 vectors, but the client serializes 1,536 values per query vector. What should change for valid and meaningful results?",
+    [
+      "Align the index and query vectors on one model, dimension, and representation; re-embed the corpus if needed",
+      "Silently truncate every query vector to 768",
+      "Increase the TTL only",
+      "Change the distance metric to remove the dimension requirement"
+    ],
+    [
+      0
+    ],
+    "The index schema and binary query vector must match. Embedding geometry is not interchangeable between models. Blind truncation is not a reliable general conversion.",
+    "Applied"
+  ],
+  [
+    "I1",
+    "A Service Bus worker writes a result, then loses its Peek-Lock before Complete. What must its design handle?",
+    [
+      "The same message may be redelivered, so the database write must be idempotent",
+      "Service Bus automatically rolls back the database write",
+      "Redelivery is impossible if the original send succeeded",
+      "The lock passes to the next replica without a new delivery"
+    ],
+    [
+      0
+    ],
+    "An expired lock allows redelivery. Service Bus cannot roll back a write to an independent database.",
+    "Applied"
+  ],
+  [
+    "I2",
+    "An Event Grid subscription should deliver only custom events of type Document.Classified to the audit handler. Where should you define this?",
+    [
+      "In an event-type filter on the event subscription",
+      "In a subject filter that assumes the type value is the event subject",
+      "In a publisher restricted to one event type for all consumers",
+      "In a filter that runs only after the audit handler receives the event"
+    ],
+    [
+      0
+    ],
+    "Event Grid applies filters on the subscription. The event type and subject are separate properties.",
+    "Foundation"
+  ],
+  [
+    "I3",
+    "A Python Azure Function should start from a Service Bus message and optionally publish a result to another queue through a declarative integration. How should you model it?",
+    [
+      "Two triggers, one per queue",
+      "One Service Bus trigger for input and one output binding for publishing",
+      "Two input bindings without a trigger",
+      "A Timer trigger alongside a Service Bus trigger in the same function"
+    ],
+    [
+      1
+    ],
+    "A function has one trigger. An output binding provides declarative output without introducing another source of invocations.",
+    "Applied"
+  ],
+  [
+    "I4",
+    "A Python Function works locally with a Service Bus setting in local.settings.json. After deployment, the trigger is invalid because the setting is missing. What should you check first?",
+    [
+      "Whether the equivalent setting or identity-based settings collection is configured on the target Function App",
+      "Whether local.settings.json was included in the deployment package",
+      "Whether replacing the connection name with the queue name would fix it",
+      "Whether selecting a runtime stack alone would replace binding configuration"
+    ],
+    [
+      0
+    ],
+    "Do not assume local settings become production configuration. Confirm the target Function App has the exact setting name or prefix expected by the trigger.",
+    "Applied"
+  ],
+  [
+    "I1",
+    "Indexing and audit each need a copy of the same classification command and must process their copies independently. Which topology fits?",
+    [
+      "One queue with two competing consumers",
+      "One topic with two subscriptions",
+      "Two instances sharing one Service Bus session on a queue",
+      "One subscription with two worker replicas"
+    ],
+    [
+      1
+    ],
+    "A topic delivers a copy to each matching subscription. Competing consumers on one queue or subscription split the work instead of fanning it out.",
+    "Applied"
+  ],
+  [
+    "I1",
+    "A Service Bus dead-letter queue is filling with messages marked MaxDeliveryCountExceeded. What should you do before redelivery? Select two.",
+    [
+      "Correlate the DLQ reason with worker logs and address the cause",
+      "Verify idempotency and safely redrive a small controlled batch",
+      "Move the entire DLQ back to the live queue without diagnosis",
+      "Keep doubling the maximum delivery count without monitoring"
+    ],
+    [
+      0,
+      1
+    ],
+    "Avoid poison-message loops and repeated side effects. Diagnose the cause, fix it, and use a small redrive to prove that processing is safe.",
+    "Advanced"
+  ],
+  [
+    "I2",
+    "A custom Event Grid consumer sometimes receives the same event ID twice. Which statement is correct?",
+    [
+      "A robust handler must expect duplicates and process idempotently",
+      "An identical ID is impossible and proves Event Grid is misconfigured"
+    ],
+    [
+      0
+    ],
+    "Event Grid provides at-least-once delivery. A stable event ID can help the consumer handle repeated delivery without repeating the effect.",
+    "Foundation"
+  ],
+  [
+    "I3",
+    "An Azure Function needs to classify output errors and apply its own recovery logic. A declarative output binding surfaces failures outside the handler. Which approach fits?",
+    [
+      "Call the target service with its SDK and handle the failure inside the handler",
+      "Add a second trigger solely for error handling",
+      "Force an HTTP 200 without checking the output",
+      "Move exception handling into an App Configuration label"
+    ],
+    [
+      0
+    ],
+    "An explicit SDK call gives the code control over the result and exception. Output binding failures cannot necessarily be caught inside the function code.",
+    "Advanced"
+  ],
+  [
+    "S1",
+    "An App Service uses Key Vault references with an RBAC-enabled vault. Its identity has Azure Reader on the vault but cannot retrieve a secret. What is the least-privilege fix?",
+    [
+      "Give the application identity an appropriate data-plane role such as Key Vault Secrets User at the required scope",
+      "Make the application identity Owner on the subscription",
+      "Reassign Azure Reader, because any Reader can read secret values",
+      "Make the vault publicly reachable so authorization is not required"
+    ],
+    [
+      0
+    ],
+    "Azure Reader cannot read secret values on the data plane. Use a scoped role that grants the needed secret access.",
+    "Applied"
+  ],
+  [
+    "S2",
+    "Test and production use the same App Configuration store but need different values for the same logical key. Which built-in distinction helps with selection, separately from access control?",
+    [
+      "Use an environment label and explicitly load the desired labeled values",
+      "Change Key Vault soft-delete retention only",
+      "Create a new OpenTelemetry trace ID per setting",
+      "Use key casing as an access boundary"
+    ],
+    [
+      0
+    ],
+    "Labels distinguish variants of the same key. They control selection but do not automatically separate access between environments.",
+    "Foundation"
+  ],
+  [
+    "S3",
+    "A FastAPI request span and the subsequent worker span both appear in Application Insights, but their trace IDs differ. What should you check first?",
+    [
+      "Whether the producer injects trace context into the message and the worker extracts it for its consumer span",
+      "Whether both components use exactly the same service.name",
+      "Whether both spans have the same duration",
+      "Whether the exporter timeout can be increased without checking propagation"
+    ],
+    [
+      0
+    ],
+    "Context propagation connects spans across an asynchronous boundary. Sharing a service name cannot substitute for context and would blur the component identities.",
+    "Applied"
+  ],
+  [
+    "S4",
+    "Sampling is disabled. A workspace-based Application Insights resource has AppRequests with TimeGenerated, OperationName, and Success. Which query counts failed requests per operation in the last hour?",
+    [
+      "AppRequests | where TimeGenerated > ago(1h) and Success == false | summarize Failures=count() by OperationName",
+      "AppRequests | summarize Failures=count() | where OperationName == false",
+      "AppRequests | where Success == true | project Failures=count()",
+      "AppRequests | sort by TimeGenerated desc | take 1"
+    ],
+    [
+      0
+    ],
+    "Filter by time and outcome, then aggregate by operation. The alternatives do not count failures by the required grouping.",
+    "Applied"
+  ],
+  [
+    "S1",
+    "A client reads a Key Vault secret using a URI with an explicit version segment. Without configuration changes, the client sees the latest version immediately after rotation. True or false?",
+    [
+      "True",
+      "False"
+    ],
+    [
+      1
+    ],
+    "A versioned URI still points to the same version. A versionless reference can follow the latest version, subject to client refresh and caching.",
+    "Applied"
+  ],
+  [
+    "S2",
+    "A nonsecret feature flag and a database password currently share a plain-text development configuration file. Which split is appropriate?",
+    [
+      "Store the feature flag in App Configuration and the secret value in Key Vault; keep only a Key Vault reference in App Configuration if needed",
+      "Store both values as container labels in ACR",
+      "Put both values in App Configuration under a Key Vault label",
+      "Store the managed identity’s private key in App Configuration"
+    ],
+    [
+      0
+    ],
+    "App Configuration manages settings and can refer to a vault. Key Vault holds the secret value. A managed identity does not require the application to store a private key.",
+    "Foundation"
+  ],
+  [
+    "S3",
+    "You want to see the API and worker’s Azure Monitor spans in the same trace while still identifying each component. Which settings fit? Select two.",
+    [
+      "Propagate context across the process boundary",
+      "Set a distinct service.name on each component",
+      "Use the same arbitrary span ID for every request",
+      "Generate a new trace ID in each service"
+    ],
+    [
+      0,
+      1
+    ],
+    "Propagation keeps the related spans together while service.name identifies components. Span IDs identify individual spans; generating a new trace ID in each service breaks continuity.",
+    "Applied"
+  ],
+  [
+    "S4",
+    "AppRequests contains DurationMs. You want to surface services with occasional slow requests over time. Which KQL pattern is the best fit?",
+    [
+      "summarize percentile(DurationMs, 95) by bin(TimeGenerated, 5m), AppRoleName",
+      "summarize min(DurationMs) without time buckets",
+      "sort by DurationMs asc | take 10",
+      "project only AppRoleName"
+    ],
+    [
+      0
+    ],
+    "The p95 by time window and component shows upper-end latency. A minimum or a list of the fastest rows does not show the tail. For low-volume windows, interpret the percentile alongside request counts.",
+    "Advanced"
+  ]
+]

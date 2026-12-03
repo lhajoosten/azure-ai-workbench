@@ -1,17 +1,20 @@
 # AI-200 Academy
 
-Persoonlijke oefenomgeving voor Microsoft AI-200. De examengids, gecontroleerd op 3 december 2026, bepaalt de 27 doelstellingen. De proefexamens zijn origineel, niet van Microsoft, en gebruiken een timer van 120 minuten.
+A personal practice environment for Microsoft AI-200. The official exam guide,
+checked on December 3, 2026, defines the 27 objectives. The mock exams are original,
+not Microsoft exams, and use a 120-minute timer.
 
-## Lokaal gebruiken (Python + SQLite)
+## Run locally (Python + SQLite)
 
-Start in `academy/` vanaf de repository-root. Bouw bij een schone checkout één keer de frontend met Node 24 en npm:
+Start in `academy/` from the repository root. In a clean checkout, build the
+frontend once using Node 24 and npm:
 
 ```sh
 npm ci
 npm run build
 ```
 
-Node is na het bouwen niet nodig bij het studeren. Gebruik Python 3.12 zoals in CI.
+You do not need Node to study after the build. Use Python 3.12, as in CI.
 
 **Windows PowerShell**
 
@@ -21,7 +24,7 @@ py -m venv .venv
 .\.venv\Scripts\python.exe server.py
 ```
 
-**Linux en macOS**
+**Linux and macOS**
 
 ```sh
 python3 -m venv .venv
@@ -29,11 +32,19 @@ python3 -m venv .venv
 .venv/bin/python server.py
 ```
 
-Open `http://127.0.0.1:8765/` in je eigen browser. `SQLite verbonden` betekent dat de browser met de lokale backend praat. De database staat standaard op `~/.ai200-academy/progress.sqlite3`. Gebruik `--db` voor een afgeschermde eigen locatie en `--port` als 8765 bezet is. Stop de server met Ctrl-C. Het is een lokale single-user app: niet blootstellen aan je LAN of het internet.
+Open `http://127.0.0.1:8765/` in your browser. The SQLite connection indicator
+confirms whether the browser can communicate with the local backend. The default
+database is `~/.ai200-academy/progress.sqlite3`. Use `--db` to choose another
+private location or `--port` if 8765 is already in use. Stop the server with Ctrl-C.
+This is a local, single-user app. Do not expose it on your LAN or the internet.
 
-Migreer bestaande voortgang vanuit de privésite via **Progress → Exporteer voortgang** en importeer de JSON in de lokale app. Het zijn verschillende origins, dus er is geen automatische overdracht of online synchronisatie. Bij een conflicterende wijziging kiest de gebruiker welke kopie behouden blijft; dit vervangt bewust één versie, niet een automatische merge. Een browserkopie blijft beschikbaar bij tijdelijke uitval.
+To migrate from the private site, export your progress under **Progress** and
+import the JSON into the local app. The two versions run on different origins,
+so there is no automatic transfer or online sync. If changes conflict, you choose
+which copy to keep. This replaces one version rather than merging them. A browser
+copy remains available during temporary outages.
 
-## Werken aan de code
+## Work on the code
 
 ```sh
 npm ci
@@ -42,23 +53,68 @@ npm run lint
 npm test
 npm run build
 python3 -m unittest discover -s tests -v
-python3 -m mypy --strict server.py tests/test_backend.py
+python3 -m mypy --strict server.py git_workspace.py tests
 ```
 
-Node 24 kan de TypeScript-unit-tests direct laden. Installeer bij Python-controle `mypy==2.4.1` apart naast de runtime-dependencies. De bouw controleert unieke vraag-ID's, doelstellingsdekking en de indeling van de proefexamens. Elke quiz blijft voor zelfstandig oefenen; antwoorden zitten in de browserverdeling en zijn niet beschermd tegen inspectie.
+Node 24 runs the TypeScript unit tests directly. For Python type checks, install
+`mypy==2.4.1` separately from the runtime dependencies. The build checks unique
+question IDs, objective coverage, and the mock exam composition. The quizzes are
+for independent practice; answers are present in the browser bundle and are not
+protected from inspection.
 
-## Architectuur en grenzen
+## Edit, commit, and push locally
 
-- **React/TypeScript** bezit dashboard, navigatie, thema's en quizformulier. Radios en menu-interacties volgen de Radix-variant van shadcn/ui. De bestaande cursusrouter blijft de eigenaar van opgeslagen voortgang; de overige cursusweergaven worden nog door die router gerenderd.
-- **Pure domeinfuncties** bezitten keuzevalidatie, scoring en afgeleide percentages. Ze hebben geen toegang tot DOM, HTTP of SQLite.
-- **Synchronisatie** valideert API-responsen, gebruikt dezelfde origin, en start uitsluitend op loopback. Een revision-conflict stopt automatische writes totdat de gebruiker kiest.
-- **FastAPI** valideert de transportgrens en geeft de getypeerde voortgangssnapshot door. De kleine `ProgressStore`-interface maakt de opslag onafhankelijk van HTTP; SQLite bewaart de atomaire compare-and-swap.
-- **ChatGPT Sites** publiceert alleen `dist/`. De gehoste versie bewaart voortgang per browser en stuurt deze niet naar een Python-API. Voor echte backendopslag gebruik je de lokale versie hierboven.
+Enable this only if you want to practice with Git. Check your existing GitHub
+authentication first and create a branch from the repository root. Use a standard
+clone on Linux, macOS, or WSL2. On native Windows the Academy remains available
+without the editor. On WSL, prefer a clone in the Linux filesystem.
 
-## Vormgeving van de leerroute
+```sh
+git switch -c practice/ai200
+cd academy
+python server.py --workbench-repo ..
+```
 
-Van [Microsoft Learn](https://learn.microsoft.com/en-us/training/modules/store-manage-containers-azure-container-registry/) komt het idee om stof op te delen in een afgebakende route met een expliciete kennischeck. De Academy zet daarom bij elke les het mental model vóór de techniek en eindigt met een opdracht en toets. Van [Exercism](https://exercism.org/docs/building/tracks/practice-exercises) komt het idee dat hints beschikbaar blijven bij vastlopen, zonder de oplossing op de hoofdroute te zetten. De toetsnavigatie is apart gehouden van de vraag; de [Microsoft exam sandbox](https://go.microsoft.com/fwlink/?linkid=2226877) blijft de bron voor de echte exameninterface.
+Open **Workbench** and choose your assignment. Open or create a file under
+`src/` or `tests/`, for example. Save the text, review your diff, enter a
+Conventional Commit title, and commit that single file. Review the destination
+branch and commit ID, then confirm separately before pushing. Unstaged work
+elsewhere is not committed; already-staged changes block the operation. A push
+can also publish earlier unpushed commits on your branch. The tool does not push
+to main, force-push, or modify GitHub settings.
 
-## Workbench in het dashboard
+If Git rejects an operation, inspect the branch, hooks, remote, and credentials
+using your normal Git tooling. Do not bypass the rejection or force-push. Keep
+secrets out of practice files and study notes.
 
-De Workbench-tab toont de zes lokale oefenbriefs, inclusief voorspelling, acceptatiecriteria en links naar lessen en oefenvragen. Studienotities delen dezelfde opslag als je Academy-voortgang. De opdrachten in `../docs/exercises/` blijven de bron; de embed bevat leesbare snapshots.
+## Architecture and boundaries
+
+- **React/TypeScript** handles the dashboard, navigation, themes, and quiz form. Radio and menu interactions follow the Radix variant of shadcn/ui. The existing course router owns saved progress and still renders the other course views.
+- **Pure domain functions** validate choices, score answers, and calculate percentages. They do not use the DOM, HTTP, or SQLite.
+- **Progress sync** validates API responses and uses the same origin. The local service binds only to loopback. A revision conflict stops automatic writes until the user chooses a version.
+- **FastAPI** validates data at the HTTP boundary and passes along the typed progress snapshot. The small `ProgressStore` interface decouples storage from HTTP; SQLite performs the atomic compare-and-swap.
+- **ChatGPT Sites** publishes only `dist/`. The hosted version stores progress per browser and does not send it to a Python API. Use the local version for backend storage.
+
+## Learning path design
+
+[Microsoft Learn](https://learn.microsoft.com/en-us/training/modules/store-manage-containers-azure-container-registry/)
+inspired the focused learning path with explicit knowledge checks. Each Academy
+lesson presents the mental model before the technical detail and closes with an
+assignment and a check. [Exercism](https://exercism.org/docs/building/tracks/practice-exercises)
+inspired the progressive hint approach: help is available when you get stuck,
+without putting the solution on the main path. Exam navigation is separate from
+the question. The [Microsoft exam sandbox](https://go.microsoft.com/fwlink/?linkid=2226877)
+is the reference for the actual exam interface.
+
+## Workbench in the dashboard
+
+The Workbench tab shows the six local exercise briefs, including the prediction,
+acceptance criteria, and links to lessons and practice questions. Study notes
+share storage with Academy progress. The assignments in `../docs/exercises/`
+remain the source of truth; the embedded view uses readable snapshots.
+
+## Decisions and license
+
+See the [ADRs](../docs/adr/). The existing [MIT license](../LICENSE) also covers
+the original Academy code in this repository. See [THIRD_PARTY.md](THIRD_PARTY.md)
+for dependencies and the shadcn/Radix pattern.

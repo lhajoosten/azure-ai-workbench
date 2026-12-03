@@ -1,4 +1,4 @@
-/** Academy-styled wrappers of the shadcn/ui Radix composition patterns. */
+/** Academy-styled wrappers or the shadcn/ui Radix composition patterns. */
 import * as Accordion from '@radix-ui/react-accordion';
 import * as Dialog from '@radix-ui/react-dialog';
 import * as ProgressPrimitive from '@radix-ui/react-progress';
@@ -32,8 +32,8 @@ export function NavigationSheet({trigger,children,open,onOpenChange}:{trigger:Re
   return <Dialog.Root open={open} onOpenChange={onOpenChange}>
     <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
     <Dialog.Portal><Dialog.Overlay className="study-overlay"/><Dialog.Content className="study-sheet">
-      <div className="sheet-heading"><Dialog.Title>AI-200 Academy</Dialog.Title><Dialog.Close asChild><Button className="icon-btn" aria-label="Sluit navigatie"><X size={20}/></Button></Dialog.Close></div>
-      <Dialog.Description className="muted">Ga verder met je opleiding.</Dialog.Description>
+      <div className="sheet-heading"><Dialog.Title>AI-200 Academy</Dialog.Title><Dialog.Close asChild><Button className="icon-btn" aria-label="Close navigation"><X size={20}/></Button></Dialog.Close></div>
+      <Dialog.Description className="muted">Continue your studies.</Dialog.Description>
       {children}
     </Dialog.Content></Dialog.Portal>
   </Dialog.Root>;

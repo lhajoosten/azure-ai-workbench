@@ -1,1 +1,321 @@
-{"lessons":{"C1":["Een tag is een beweegbare verwijzing; een digest is de identiteit van een image.","Bouw en push één OCI-image naar ACR. Traceer de gepromoveerde build via digest; beheer tags, manifests en retentie los van releases.","Een tag als latest gebruiken maakt rollback en foutreproductie onbetrouwbaar.","Schets hoe je één image tussen twee omgevingen promoot en bij een defect dezelfde versie terugvindt."],"C2":["ACR Tasks verplaatst de build naar de registryomgeving, weg van je eigen Docker-daemon.","Een quick task geeft je een server-side build; een opgeslagen taak kan ook door bijvoorbeeld een base-image-update starten. Leg bron, trigger en output digest vast.","Een push naar de registry verwarren met een build of denken dat een gewijzigde basislaag automatisch elke willekeurige build triggert.","Kies quick task of opgeslagen taak voor build-on-demand en herbouw bij een nieuwe basislaag; benoem het bewijs dat je zoekt."],"C3":["App Service host het proces; settings leveren omgevingsconfiguratie bij start.","Scheid app settings van imagebuild; haal secrets via Key Vault references met de juiste identity en autorisatie. Controleer image pull en applicatiestart apart.","Een succesvol Deployment Centre-log bewijst niet dat het proces draait of een secret kan lezen.","Gegeven image pull geslaagd en startup-fout op een ontbrekende instelling: ontwerp de kortste bewijsroute."],"C4":["Een ACA Environment biedt een grens voor gedeelde runtimevoorzieningen; een revision is een versie van één app.","In multiple revision mode kun je traffic weights gebruiken voor canary en rollback. Ingress staat op app-niveau; niet elke configuratiewijziging maakt een revision.","Traffic naar een ongereed exemplaar sturen of veronderstellen dat terugschakelen ook gedeelde secrets terugdraait.","Teken v1 en v2 achter één ingress en maak een gecontroleerd 90/10- en rollbackplan."],"C5":["KEDA vertaalt vraag uit een externe bron naar gewenste replicas; het verwerkt zelf geen berichten.","Kies trigger en authenticatie, drempel en min/max replicas. Een Service Bus-gebaseerde worker kan zonder HTTP-ingress op backlog opschalen.","Een HTTP-scaler verwachten op een worker zonder HTTP-belasting of geloven dat opschalen idempotentie oplost.","Leg uit welke backlogmeting en identiteit je controleert bij nul actieve replicas en wachtende berichten."],"C6":["AKS zorgt dat de werkelijke toestand convergeert met de gewenste toestand in manifests.","Een Deployment beheert replicas en rollout; een Service selecteert passende pods. Readiness bepaalt of een pod verkeer krijgt, liveness of herstart nodig is.","Een service-selector laten afwijken van podlabels of liveness gebruiken voor tijdelijke downstreamstoringen.","Bekijk fictieve labels en probe-uitkomsten; bepaal welke twee objecten je als eerste inspecteert."],"C7":["Bepaal eerst of het probleem bij scheduling, startup, readiness, ingress of downstream-connectiviteit zit.","Vergelijk AKS events, describe en logs van vorige container met ACA revisionstatus en systeem- versus applicatielogs. Volg verkeer stap voor stap.","De timeout op ingress aanzien voor de root cause zonder te weten of de app ooit luisterde.","Maak een beslisboom voor ImagePullBackOff, CrashLoopBackOff en ongezonde readiness; noteer één bewijsstuk per tak."],"D1":["De SDK maakt toegang eenvoudig; het datamodel bepaalt waar een request wordt uitgevoerd.","Gebruik een langdurige CosmosClient, geparametriseerde queries en, als de sleutel bekend is, point reads op id plus partition key. Leg request charge en status vast.","Een query op alleen id als goedkope point read behandelen of voor iedere aanvraag een client aanmaken.","Vertaal drie endpointpatronen naar point read of query en noteer welke partition key je nodig hebt."],"D2":["RU meet werk per bewerking; consistency bepaalt welke versies je mag zien.","Vergelijk request charges en p95 voor verschillende filters, index policies en partities. Session consistency biedt binnen de sessie onder meer read-your-writes, met correcte token-context.","Meer capaciteit reserveren zonder hot partitions te meten; een consequente lagere RU-ratio aan elk consistency level toeschrijven.","Krijg een fictieve 429-tijdlijn en RU-overzicht: onderscheid capaciteit van scheve verdeling en geef één meting om je hypothese te toetsen."],"D3":["Een embedding is een vector binnen één afgesproken modelruimte.","Definieer een passende vector policy met pad, dimensie en afstandsfunctie en een vectorindex voor de gewenste schaal. Gebruik VectorDistance en vergelijk top-k met een referentieset.","Vectoren uit verschillende modellen vergelijken omdat ze toevallig evenveel dimensies hebben.","Definieer twee retrievalchecks: één vindt semantische buren; de andere vangt gemengde modelversies."],"D4":["Change Feed is een stroom van wijzigingen; leases beheren voortgang per feed-bereik.","Kies de passende feedmodus en klantbibliotheek; gebruik checkpoints pas nadat bijwerkingen veilig zijn afgehandeld. Maak verwerking idempotent bij replay.","Gewone latest-version feed behandelen als een compleet auditlog voor deletes of als exactly-once bezorging.","Ontwerp een deduplicatiesleutel en geef aan welke side effects niet mogen verdubbelen na een crash."],"D5":["Netwerkpad, TLS-identiteit, database-authenticatie en SQL-autorisatie zijn verschillende controles.","Verifieer hostnaam/TLS en bereikbaarheid, maak verbinding via een geschikte Python-client met een minimale database-rol en parameteriseer waarden.","Een cloud RBAC-rol voor beheer van de server verwarren met rechten om een tabel te lezen.","Sorteer DNS-fout, ongeldige TLS-naam, geweigerde login en permission denied in de juiste onderzoekslagen."],"D6":["Modelleer documenten, chunks en embeddings op levenscyclus en querypatronen.","Borg datatypes, sleutelrelaties en vectordimensies; gebruik B-tree indexen voor geschikte relationele filters en kies apart een ANN-index voor vectorafstand.","Een JSONB-veld als vervanging voor elk datatype kiezen of aannemen dat een vectorindex tenantisolatie afdwingt.","Teken een klein schema dat versieerbare embeddings, documentverwijdering en tenantfilters ondersteunt."],"D7":["Exact search is de waarheid voor je benchmark; ANN wisselt recall tegen snelheid en resources.","Vergelijk HNSW en IVFFlat onder dezelfde dataset, metric en filters. Meet recall@k, p95 en indexkosten; inspecteer het queryplan en juiste operator class.","Een index toevoegen en winst claimen zonder EXPLAIN of recall-check; distance en operator class niet op elkaar afstemmen.","Stel een A/B-meting op met een exact referentieresultaat en acceptatiegrenzen voor p95 en recall."],"D8":["Compute, geheugen en storage zijn een budget voor werk en gelijktijdigheid.","Bekijk CPU, connection pressure, I/O en data/index working set tegelijk. Schaal gericht na metingen onder de doelconcurrency.","Latency achter één gemiddelde verstoppen of alle vectorvertraging als CPU-tekort bestempelen.","Kies een eerste experiment voor veel disk reads, laag CPU en oplopende p95; definieer een rollbackcriterium."],"D9":["RAG retrieval vraagt zowel relevante kandidaten als een afgedwongen gegevensgrens.","Gebruik metadatafilters en een gevalideerde query-identiteit voordat context naar generatie gaat. Bij ANN met filters kun je te weinig kandidaten overhouden; meet dit per tenant.","Top-k wereldwijd ophalen en achteraf blind filteren; modeloutput aanzien voor bewijs dat de brondocumenten waren toegestaan.","Bedenk twee synthetische tenants met bijna identieke teksten en een test die cross-tenant resultaten aantoonbaar weigert."],"D10":["Een pool begrenst nieuwe verbindingen; meer sessies zijn niet automatisch meer throughput.","Stem clientpools en eventueel PgBouncer af op concurrency, maximaal aantal sessies en transactiemodus. Meet wachttijd en actieve sessies.","Een nieuwe pool per request opzetten of sessiestatus verwachten bij transaction pooling.","Bereken het bovengrensscenario met meerdere replicas en vergelijk het met de serverlimiet."],"D11":["Een cache is afgeleide state met een expliciet versheidscontract.","Bij cache-aside haalt een miss de bron op; kies TTL én invalidateer relevante sleutels na updates. Onderzoek versionering, stampede en foute tenantkeys.","TTL gelijkstellen aan onmiddellijke consistentie of modelversie vergeten in embeddingcachekeys.","Definieer sleutel, TTL en invalidatie-event voor data waarbij een gebruiker net een correctie heeft aangebracht."],"D12":["Redis kan een snel vector-servingpad zijn, maar index en bron hebben elk een eigen lifecycle.","Kies vectorveld, dimensie, metric en indexalgoritme volgens workload. Controleer teruggevonden IDs tegen de autoritatieve bron en meet recall naast latency.","De levensduur van gecachte metadata los laten lopen van de geldigheid van een zoekresultaat.","Formuleer een test waarbij een verwijderd document niet meer uit Redis-vectorsearch mag terugkomen."],"I1":["Service Bus vervoert werk dat betrouwbaar afgeleverd en afgehandeld moet worden.","Gebruik queue voor competitieve consumers en topic/subscriptions voor fan-out. Bij Peek-Lock bevestig je pas na duurzaam werk; onderzoek DeadLetterReason en redrivebeleid.","Complete vóór een duurzame side effect; een verlopen lock verwarren met exact-once verwerking.","Teken het verloop van één bericht bij worker-crash vlak na databasecommit; geef een bewijs van veilige replay."],"I2":["Event Grid meldt dat iets gebeurde; de abonnee beslist wat ermee te doen.","Gebruik expliciet eventschema, filter op bijvoorbeeld type en subject en plan retries, dead-lettering waar ondersteund en idempotente verwerking.","Filters als autorisatie beschouwen of ervan uitgaan dat eventvolgorde gegarandeerd is.","Ontwerp custom events voor DocumentUploaded en DocumentDeleted zodat één handler alleen de eerste accepteert."],"I3":["Een trigger start de invocatie; bindings leveren gegevens of schrijven een uitvoer.","Kies bijvoorbeeld HTTP voor intake en Service Bus voor verwerking. Gebruik geschikte bindinginstellingen of een SDK waar je expliciete controle over fouten nodig hebt.","Triggerconfiguratie verwarren met Python-businesslogica of een runtimefout in bindings uitsluitend met unit tests proberen te vinden.","Identificeer welke config en binding in een fictieve niet-startende Function als eerste gecontroleerd moeten worden."],"I4":["Function App-instellingen bepalen of dezelfde code lokaal en in Azure opstart en schaalbaar blijft.","Scheid lokaal configuratiebestand van Azure app settings; controleer runtime, plan, identity, triggerconfig en logsignalen na deployment.","local.settings.json als automatisch gedeployde configuratie behandelen of daarin secrets committen.","Maak een deploypoort met een echte triggerproef, controle op identity en een terugrolvoorwaarde."],"S1":["Key Vault bewaart secrets; identity en data-plane role bepalen wie welke waarde leest.","Gebruik managed identity, passende scoped autorisatie en een rotatieplan. Test hoe je gekozen client of reference herlaadt en wanneer oude waarden worden uitgefaseerd.","Een managementrecht als secret-readrecht zien of alleen de nieuwe secretversie creëren zonder consumenten te valideren.","Schets secretrotatie met gecontroleerde overlap en controleer een fictieve 403 op identity en scope."],"S2":["App Configuration centraliseert gewone instellingen en flags; Key Vault levert geheime waarden.","Gebruik labels voor een expliciete configuratieset, bewaak refreshgedrag, en autoriseer App Configuration én Key Vault als je references gebruikt.","Aannemen dat labels automatisch een environment kiezen of dat configuratierechten tegelijk vaultrechten geven.","Ontwerp test- en productie-instellingen voor een feature flag en controleer wat een refresh in elke omgeving doet."],"S3":["Een trace koppelt losse spans met één trace-ID; async grenzen vereisen contextpropagatie.","Instrumenteer API en worker met OpenTelemetry, stuur context mee in berichtmetadata en controleer exporter, sampling en service naming. Vermijd documentinhoud in attributen.","Alleen de API instrumenteren of oorzaken in traces veronderstellen zonder de worker-context te controleren.","Teken verwachte spans van upload tot embedding en lokaliseer de eerste schakel waar één trace in twee splitst."],"S4":["KQL is een pijplijn: selecteer data, beperk tijd en vorm het bewijs dat je nodig hebt.","Ontwerp filters en aggregaties voor p95, foutpercentage en correlatie op trace-ID; controleer tabel/kolomnamen voor de workspacevariant.","Het gemiddelde met p95 verwarren of een tabelbrede join doen voordat tijd en selectie zijn ingeperkt.","Bouw uit fictieve telemetry een vraag die error spikes per vijf minuten koppelt aan één revision."]},"labs":[{"id":"P1","title":"Reproduceerbare document-API","objectives":["C1","C2","C3"],"minutes":45,"context":"Een FastAPI-service geeft documentmetadata terug; Azure is nog niet nodig.","task":"Bouw één lokale OCI-image, beschrijf digestpromotie en voeg een plan voor ACR Tasks en externe App Service-configuratie toe. Lever een image-identiteit, configuratiecontract en bewijslog.","acceptance":"Twee starts met dezelfde image-ID lezen verschillende externe instellingen; geen geheim in build context of imagehistorie; rollback verwijst naar de eerst bewezen digest.","validation":"Vergelijk de image-ID en runtime-uitvoer; zoek een synthetische secret-canary in imagehistorie; markeer ACR Tasks als ontwerp tenzij echt uitgevoerd.","hints":["Welke inputs veranderen tussen dev en productie?","Vergelijk registrydigest met tag.","Test secret-injectie los van image pull.","Leg build → registry → runtime in drie aparte bewijsregels vast."],"reflection":"Welke auditvraag kun je niet beantwoorden met alleen een tag?","cost":"Lokale variant kost geen Azure-verbruik; ACR en App Service kunnen doorlopend kosten maken.","cleanup":"Stop alleen de eigen testcontainer; verwijder alleen de toegewezen labgroep indien je zelf Azure hebt gebruikt.","source":"https://learn.microsoft.com/azure/container-registry/container-registry-tasks-overview"},{"id":"P2","title":"Canary, autoscale en kapotte rollout","objectives":["C4","C5","C6","C7"],"minutes":65,"context":"Voeg een worker en health endpoint toe aan het beeld uit P1.","task":"Maak ACA- en AKS-ontwerpvarianten, plan 90/10, een backlog-scaler en herstel. Gebruik offline YAML, een lokale cluster als je die al hebt, of de scenariofixtures. Verander één selector of probe opzettelijk.","acceptance":"V1 blijft beschikbaar terwijl v2 faalt; oorzaak van het injectiefoutje is aantoonbaar; worker kan van nul naar meerdere replicas in het schaalmodel en heeft begrensde groei.","validation":"Lever een routetabel, before/after bewijs en onderscheid designtoets van echte runtime-uitvoer.","hints":["Welke objecten selecteren pods?","Onderscheid readiness en liveness.","Sorteer logs per revision en startupfase.","Vergelijk gezonde met defecte variant op één variabele."],"reflection":"Wanneer rechtvaardigt de extra operationele last van AKS zich?","cost":"Offline eerst; ACA met actieve replicas en AKS-nodes kunnen kosten opbouwen.","cleanup":"Verwijder alleen je testnamespace/cluster of zelf aangemaakte labresources; controleer achtergebleven nodes.","source":"https://learn.microsoft.com/azure/container-apps/revisions"},{"id":"P3","title":"Cosmos-documentmeta en de change feed","objectives":["D1","D2","D3","D4"],"minutes":65,"context":"De ingevoerde documenten uit P1 hebben een tenant en document-ID.","task":"Kies partitionering, schrijf query- en point-read-testgevallen, maak een embeddingset en simuleer replay na een checkpoint. Lever meetplan, collectiecontract en bewijs.","acceptance":"Point-read gebruikt id plus sleutel; parameteriseer query; benchmark een queryplanwijziging; filter Recall-test op tenant; dubbele change levert één verwerkingsresultaat op.","validation":"Gebruik vaste synthetische documenten en vergelijk verwachte IDs en exacte replaytelling; markeer offline RU-waarden als gesimuleerd.","hints":["Wat is de dominante toegangsvorm?","Welke partitie heeft te veel verkeer?","Checkpoint en write kunnen op verschillende tijdstippen falen.","Test dezelfde wijziging twee keer met een gestuurde crash."],"reflection":"Wat verandert bij een tenant die alle andere tenanten in volume overstijgt?","cost":"Gebruik offline fixtures of een beschikbare emulator voor ondersteunde functies; Cosmos-throughput en storage kunnen kosten maken.","cleanup":"Verwijder testdata/containers die je zelf hebt gemaakt en controleer eventuele provisioned throughput.","source":"https://learn.microsoft.com/azure/cosmos-db/nosql/"},{"id":"P4","title":"Veilige pgvector-retrieval en Redis-cache","objectives":["D5","D6","D7","D8","D9","D10","D11","D12"],"minutes":95,"context":"De documenten uit P3 krijgen chunks en synthetische embeddings.","task":"Bouw in twee sprints een lokale retrievalbenchmark en ontwerp daarna een Redis-cache en aparte vector serving-route. Maak een tenantfixture, exacte baseline, ANN-vergelijking, poolbudget en verwijdertest. Geen frontend nodig.","acceptance":"Geen resultaten van andere tenants; exact en ANN worden vergeleken op p95 en recall@k; twee queryplannen zijn vastgelegd; cache invalidatie is bewezen; verwijderde hit wordt niet aan de caller geleverd.","validation":"Rapporteer dataomvang, concurrency, plannen en resultaten; voer update/delete gevolgd door herhaalde retrieval uit; benoem welke Azure-capaciteitsclaims daarmee niet bewezen zijn.","hints":["Maak top-k eerst deterministisch.","Welke filter en distance operator staan werkelijk in het plan?","Vergelijk poolwachttijd met databasewachttijd.","Injecteer een oude cachesleutel en meet wat er na delete gebeurt."],"reflection":"Vanaf welke meetbare druk zou je Redis-vectorsearch naast PostgreSQL verantwoorden?","cost":"Lokaal PostgreSQL + pgvector en Redis-variant met vectorondersteuning; Azure Managed Redis en Flexible Server kosten ook als de workload idle is.","cleanup":"Stop eigen lokale services of ruim de aparte Azure-labgroep op; bewaar alleen geanonimiseerde metingen.","source":"https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-use-pgvector"},{"id":"P5","title":"Eventgedreven documentverwerking","objectives":["I1","I2","I3","I4"],"minutes":70,"context":"Koppel intake uit P1 en retrieval uit P4 met een asynchrone pipeline.","task":"Ontwerp een push-event voor feiten en een queue voor duurzaam werk. Bouw/simuleer een Function-trigger, test burst, duplicate, lockverlies en dead-letter. Lever messagecontract, flow en bewijs.","acceptance":"Ongewenst event bereikt de handler niet; dezelfde taak creëert één duurzame uitkomst; poison message is zichtbaar en pas na correctie veilig te herverwerken; deployconfig bevat geen hardcoded credentials.","validation":"Herhaal dezelfde message-ID, simuleer een lock timeout en controleer zowel eindtoestand als verwerkingsaantallen. Gebruik lokale Functions tooling en fixtures waar mogelijk.","hints":["Is dit een feit of werkopdracht?","Kies een plek waar replay geen dubbele uitkomst kan veroorzaken.","Volg lock en DeliveryCount afzonderlijk.","Voer als laatste een gecontroleerde redrive op één synthetisch bericht uit."],"reflection":"Onder welke fout resulteert 'Complete na commit' alsnog in herbezorging?","cost":"Offline simulatie eerst; hosting, namespaces en aflevering kunnen betaalde Azure-eenheden gebruiken.","cleanup":"Verwijder alleen de labspecifieke subscriptions, queues en resourcegroep die je eigen tests gebruiken.","source":"https://learn.microsoft.com/azure/service-bus-messaging/service-bus-messaging-overview"},{"id":"P6","title":"Identity, rotatie en incidentonderzoek","objectives":["S1","S2","S3","S4"],"minutes":80,"context":"De platformketen draait lokaal; maak security- en observabilitycontracten toetsbaar.","task":"Ontwerp managed identity/rechten, scheid config en secrets, simuleer rotatie en een ontbrekende trace, en beantwoord met KQL welke revision bij een foutpiek hoort. Lever least-privilege matrix, traceboom en evidence log.","acceptance":"Niet-gemachtigde identiteit krijgt afwijzing; leg bewijs voor rotatie en fallback vast; API en worker dragen één trace-ID; query onderscheidt p95, foutpercentage en regressierevision.","validation":"Gebruik synthetische identity-resultaten en telemetry zonder echte documenten. Verifieer één deny-case, één referentie die moet refreshen en de verwachte incidentquery-uitkomst.","hints":["Welke actor doet welk data-plane verzoek?","Waar gaat propagatie verloren aan de queue-grens?","Welke rol en scope verklaart 403?","Begin de KQL-pijplijn bij een kort tijdvenster en projecteer alleen relevante kolommen."],"reflection":"Welke correlation ID hoort niet in een gebruikersantwoord, en welke data wil je nooit loggen?","cost":"Lokale OTel-export is mogelijk; Azure Monitor/Log Analytics ingestion en retentie kunnen geld kosten.","cleanup":"Stop lokale collector; herstel eventuele testflags en verwijder alleen je eigen labcollectors en workspace.","source":"https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-enable"}]}
+{
+  "lessons": {
+    "C1": [
+      "A tag is a movable reference; a digest identifies an image.",
+      "Build and push one OCI image to ACR. Trace the promoted build by digest; manage tags, manifests, and retention separately from releases.",
+      "Using a tag such as latest makes rollback and reproducing failures unreliable.",
+      "Sketch how you would promote one image between environments and find the exact version again after a failure."
+    ],
+    "C2": [
+      "ACR Tasks moves the build into the registry environment, away from your local Docker daemon.",
+      "A quick task runs an on-demand server-side build. A persistent task can also start in response to a base image update, for example. Record the source, trigger, and output digest.",
+      "Do not confuse pushing an image with building it, or assume a base layer change triggers every build automatically.",
+      "Choose a quick or persistent task for an on-demand build and a rebuild after a base image update. State what evidence you would collect."
+    ],
+    "C3": [
+      "App Service hosts the process; app settings provide runtime configuration.",
+      "Keep app settings out of the image build. Use Key Vault references with the correct identity and permissions. Verify image pull and application startup separately.",
+      "A successful deployment log does not prove that the process is running or that it can read a secret.",
+      "Given a successful image pull and a startup error for a missing setting, design the shortest investigation path."
+    ],
+    "C4": [
+      "An ACA environment provides a boundary for shared runtime capabilities; a revision versions one app.",
+      "Use weighted traffic in multiple revision mode for canary deployments and rollbacks. Ingress is an app-level setting; not every change creates a revision.",
+      "Do not route traffic to an unready revision or assume moving traffic back also rolls back shared secrets.",
+      "Draw v1 and v2 behind one ingress and plan a controlled 90/10 split and rollback."
+    ],
+    "C5": [
+      "KEDA translates demand from an external source into a desired number of replicas. It does not process messages.",
+      "Select a trigger, authentication, threshold, and replica bounds. A Service Bus worker can scale based on backlog without HTTP ingress.",
+      "Do not expect HTTP-based scaling without HTTP traffic, or assume scaling solves idempotency.",
+      "Which backlog metric and identity would you verify when messages are waiting and no replicas are active?"
+    ],
+    "C6": [
+      "AKS works to bring actual state into line with the desired state in your manifests.",
+      "A Deployment manages replicas and rollouts; a Service selects matching pods. Readiness determines whether a pod receives traffic, while liveness can trigger restarts.",
+      "Watch for a service selector that does not match pod labels, or a liveness probe that restarts pods during temporary downstream failures.",
+      "Given example labels and probe results, identify the first two objects you would inspect."
+    ],
+    "C7": [
+      "Find the failure layer first: scheduling, startup, readiness, ingress, or downstream connectivity.",
+      "In AKS, inspect events, describe output, and previous container logs. In ACA, compare revision status, system logs, and application logs. Follow the request hop by hop.",
+      "An ingress timeout is a symptom, not proof of root cause. Confirm the application ever reached its listening state.",
+      "Draw a decision tree covering ImagePullBackOff, CrashLoopBackOff, and failed readiness, with one evidence item per branch."
+    ],
+    "D1": [
+      "The SDK simplifies access; the data model determines where a request runs.",
+      "Reuse a long-lived CosmosClient, parameterize queries, and use point reads with ID and partition key when you know both. Capture request charge and status.",
+      "A query on ID alone is not a cheap point read. Do not create a client for every request.",
+      "Classify three endpoint access patterns as point reads or queries and name the partition key each requires."
+    ],
+    "D2": [
+      "Request Units measure work per operation; consistency determines which versions a client can see.",
+      "Compare request charges and p95 for different filters, index policies, and partitions. With the correct token context, session consistency provides read-your-writes within a session.",
+      "Do not increase capacity before measuring hot partitions or attribute a fixed RU change to every consistency-level change.",
+      "Given a simulated 429 timeline and RU chart, distinguish overall capacity from skew and propose one confirming measurement."
+    ],
+    "D3": [
+      "An embedding is a vector in one agreed model space.",
+      "Define a vector policy with the right path, dimension, and distance metric and choose an index for your workload. Use VectorDistance and compare top-k against a reference set.",
+      "Equal dimensions do not make embeddings from different models comparable.",
+      "Design two retrieval checks: one finds semantic neighbors, and one catches mixed model versions."
+    ],
+    "D4": [
+      "Change Feed exposes changes as a stream; leases manage progress across feed ranges.",
+      "Choose the right feed mode and client library. Advance checkpoints only after downstream effects are safe, and make processing idempotent on replay.",
+      "The ordinary latest-version feed is not a complete audit log for deletes and does not provide exactly-once processing.",
+      "Design a deduplication key and list which side effects must not repeat after a crash."
+    ],
+    "D5": [
+      "Network access, TLS server identity, database authentication, and SQL authorization are separate checks.",
+      "Verify host reachability and hostname/TLS, connect with a Python client using a minimally privileged database role, and parameterize values.",
+      "An Azure RBAC role for managing the server does not confer permission to read SQL tables.",
+      "Put DNS failure, TLS name mismatch, rejected sign-in, and permission denied in the appropriate investigation layers."
+    ],
+    "D6": [
+      "Model documents, chunks, and embeddings around their lifecycle and query patterns.",
+      "Enforce data types, key relationships, and vector dimensions. Use B-tree indexes for suitable relational filters and a separate ANN index for vector distance.",
+      "Do not choose JSONB as a substitute for every data type or assume a vector index enforces tenant isolation.",
+      "Sketch a schema that supports versioned embeddings, document deletion, and tenant filters."
+    ],
+    "D7": [
+      "Use exact search as benchmark ground truth. ANN trades recall for speed and resources.",
+      "Compare HNSW and IVFFlat with the same data, metric, and filters. Measure recall@k, p95, and index costs. Inspect the query plan and operator class.",
+      "Do not claim improvement without EXPLAIN and recall evidence; verify that the distance metric matches the operator class.",
+      "Design an A/B measurement using exact results as a baseline and set acceptance thresholds for p95 and recall."
+    ],
+    "D8": [
+      "Compute, memory, and storage form a budget for work and concurrency.",
+      "Inspect CPU, connection pressure, I/O, and the data/index working set together. Scale selectively after measuring at target concurrency.",
+      "Do not hide latency behind an average or assume all slow vector queries are CPU-bound.",
+      "Choose an experiment for high disk reads, low CPU, and rising p95. State when to roll back."
+    ],
+    "D9": [
+      "RAG retrieval needs both relevant candidates and an enforced data boundary.",
+      "Use metadata filters and a verified query identity before context reaches generation. ANN with filtering can yield too few candidates; measure that per tenant.",
+      "Avoid retrieving a global top-k and blindly filtering afterward. Model output does not prove that source documents were authorized.",
+      "Create two synthetic tenants with nearly identical texts and a test that detects any cross-tenant result."
+    ],
+    "D10": [
+      "A connection pool bounds new connections. More sessions do not necessarily increase throughput.",
+      "Size client pools and optional PgBouncer for concurrency, connection limits, and pooling mode. Measure wait time and active sessions.",
+      "Do not create a pool per request or expect session state to survive transaction pooling.",
+      "Calculate the upper bound across replicas and compare it with the server connection limit."
+    ],
+    "D11": [
+      "A cache stores derived state under an explicit freshness contract.",
+      "In cache-aside, a miss reads the source. Pick a TTL and invalidate relevant keys after writes. Consider versioning, stampedes, and tenant-key mistakes.",
+      "A TTL does not imply immediate consistency. Include model version in embedding cache keys.",
+      "Define a key, TTL, and invalidation event for data the user has just corrected."
+    ],
+    "D12": [
+      "Redis can serve vectors quickly, but its index and the source of truth have separate lifecycles.",
+      "Choose the vector field, dimension, metric, and indexing algorithm for the workload. Validate hit IDs against the authoritative source and measure both recall and latency.",
+      "Do not let cached metadata remain valid longer than the search result it describes.",
+      "Design a test proving a deleted document can no longer be returned by Redis vector search."
+    ],
+    "I1": [
+      "Service Bus carries work that needs reliable delivery and processing.",
+      "Use a queue for competing consumers and a topic with subscriptions for fan-out. With Peek-Lock, settle only after durable work; inspect DeadLetterReason and define redrive policy.",
+      "Do not complete before a durable side effect, or assume an expired lock gives exactly-once processing.",
+      "Trace a message when a worker crashes just after database commit and specify evidence of safe replay."
+    ],
+    "I2": [
+      "Event Grid reports what happened; subscribers decide what to do about it.",
+      "Use an explicit schema, filter on type or subject, plan retries and supported dead-lettering, and make handlers idempotent.",
+      "Do not treat filters as authorization or assume events arrive in order.",
+      "Design DocumentUploaded and DocumentDeleted custom events so one handler accepts only uploads."
+    ],
+    "I3": [
+      "A trigger starts an invocation; bindings supply input or write output.",
+      "Use HTTP for intake and Service Bus for processing, for example. Choose suitable bindings, or use an SDK when you need explicit error control.",
+      "Do not confuse trigger configuration with business logic or rely on unit tests alone to catch binding runtime failures.",
+      "For a Function that fails to start, identify the first configuration and binding fields you would inspect."
+    ],
+    "I4": [
+      "Function App settings determine whether the same code starts and scales in Azure.",
+      "Separate local configuration from Azure app settings. Verify runtime, plan, identity, trigger configuration, and logs after deployment.",
+      "local.settings.json is not automatically deployed app configuration. Never commit secrets in it.",
+      "Design a deployment gate with a real trigger test, an identity check, and a rollback criterion."
+    ],
+    "S1": [
+      "Key Vault stores secrets; identity and data-plane roles determine who can read them.",
+      "Use managed identity, scoped authorization, and a rotation plan. Test when your client or reference refreshes and when it is safe to retire old values.",
+      "A management permission is not a secret-read permission. A new secret version is not proof that consumers switched.",
+      "Sketch a rotation with controlled overlap and investigate a sample 403 by checking identity and scope."
+    ],
+    "S2": [
+      "App Configuration centralizes settings and flags; Key Vault provides secret values.",
+      "Use labels to select an explicit configuration set and test refresh behavior. Authorize both App Configuration and Key Vault when using references.",
+      "Labels do not automatically select an environment, and configuration access does not confer vault access.",
+      "Design one feature flag for test and production and predict the result of a refresh in each environment."
+    ],
+    "S3": [
+      "A trace joins spans with one trace ID; asynchronous boundaries need context propagation.",
+      "Instrument the API and worker with OpenTelemetry, carry context in message metadata, and check exporter, sampling, and service naming. Keep document content out of attributes.",
+      "Do not instrument only the API or infer root cause without verifying the worker context.",
+      "Draw the expected spans from upload to embedding and locate the first hop where one trace becomes two."
+    ],
+    "S4": [
+      "KQL is a pipeline: select data, constrain the time window, and shape the evidence you need.",
+      "Build filters and aggregations for p95, error rate, and trace ID correlation. Check table and column names for the workspace schema.",
+      "Do not confuse mean with p95 or run broad joins before filtering time and relevant rows.",
+      "Create a query on sample telemetry that links error spikes in five-minute bins to a revision."
+    ]
+  },
+  "labs": [
+    {
+      "id": "P1",
+      "title": "Reproducible document API",
+      "objectives": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "minutes": 45,
+      "context": "A FastAPI service returns document metadata. You do not need Azure yet.",
+      "task": "Build one local OCI image and describe how to promote it by digest. Plan ACR Tasks and external App Service settings. Deliver the image identity, a configuration contract, and an evidence log.",
+      "acceptance": "Two starts with the same image ID read different external settings. No secret is present in build context or image history. Rollback uses the previously verified digest.",
+      "validation": "Compare image IDs and runtime output. Search image history for a synthetic secret canary. Mark ACR Tasks as design-only unless executed.",
+      "hints": [
+        "Which inputs change between development and production?",
+        "Compare registry digests with tags.",
+        "Test secret injection separately from pulling the image.",
+        "Record separate evidence for build, registry, and runtime."
+      ],
+      "reflection": "What audit question can a tag alone not answer?",
+      "cost": "The local option does not incur Azure charges. ACR and App Service can incur ongoing charges.",
+      "cleanup": "Stop only your own test container. If you used Azure, delete only the dedicated lab resource group.",
+      "source": "https://learn.microsoft.com/azure/container-registry/container-registry-tasks-overview"
+    },
+    {
+      "id": "P2",
+      "title": "Canary, autoscaling, and a broken rollout",
+      "objectives": [
+        "C4",
+        "C5",
+        "C6",
+        "C7"
+      ],
+      "minutes": 65,
+      "context": "Add a worker and a health endpoint to the P1 scenario.",
+      "task": "Design ACA and AKS variants, plan 90/10 traffic, backlog scaling, and recovery. Use offline YAML, a local cluster if already available, or scenario fixtures. Deliberately break a selector or probe.",
+      "acceptance": "V1 remains available while v2 fails. You can demonstrate the cause of the injected fault. In the scaling model, the worker can scale from zero to multiple replicas within a bound.",
+      "validation": "Deliver a routing table and before/after evidence. Distinguish a design check from live runtime output.",
+      "hints": [
+        "Which objects select pods?",
+        "Differentiate readiness and liveness.",
+        "Separate logs by revision and startup phase.",
+        "Compare healthy and broken variants while changing only one variable."
+      ],
+      "reflection": "When is the extra operational overhead of AKS justified?",
+      "cost": "Start offline. Active ACA replicas and AKS nodes can incur charges.",
+      "cleanup": "Remove only your own namespace, test cluster, or dedicated Azure lab resources. Check for remaining nodes.",
+      "source": "https://learn.microsoft.com/azure/container-apps/revisions"
+    },
+    {
+      "id": "P3",
+      "title": "Cosmos DB document metadata and change feed",
+      "objectives": [
+        "D1",
+        "D2",
+        "D3",
+        "D4"
+      ],
+      "minutes": 65,
+      "context": "Documents from P1 have a tenant and a document ID.",
+      "task": "Choose a partitioning strategy, design query and point-read cases, build an embedding set, and simulate checkpoint replay. Deliver a measurement plan, container contract, and evidence.",
+      "acceptance": "Use ID and partition key for a point read, parameterize a query, benchmark a query-plan change, test retrieval recall by tenant, and show that a repeated change has one processing result.",
+      "validation": "Use fixed synthetic documents and verify expected IDs and replay counts. Label offline RU values as simulated.",
+      "hints": [
+        "What is the dominant access pattern?",
+        "Which partition receives too much traffic?",
+        "Checkpointing and writes can fail at different times.",
+        "Run the same change twice around a controlled crash."
+      ],
+      "reflection": "What changes when one tenant substantially exceeds the volume of every other tenant?",
+      "cost": "Use offline fixtures or an available emulator for supported functionality. Cosmos DB throughput and storage can incur charges.",
+      "cleanup": "Remove only the test data or containers you created and check for leftover provisioned throughput.",
+      "source": "https://learn.microsoft.com/azure/cosmos-db/nosql/"
+    },
+    {
+      "id": "P4",
+      "title": "Tenant-safe pgvector retrieval and Redis caching",
+      "objectives": [
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12"
+      ],
+      "minutes": 95,
+      "context": "Add chunks and synthetic embeddings to the P3 documents.",
+      "task": "Build a local retrieval benchmark in two short sessions, then design a Redis cache and a separate vector serving path. Include tenant fixtures, exact search baseline, ANN comparison, a pool budget, and a deletion test. No frontend is needed.",
+      "acceptance": "No cross-tenant hits. Compare exact and ANN on p95 and recall@k. Capture two query plans, demonstrate cache invalidation, and show that a deleted hit never reaches the caller.",
+      "validation": "Report dataset size, concurrency, plans, and results. Run an update/delete followed by repeated retrieval and state which Azure capacity claims remain unverified.",
+      "hints": [
+        "Make top-k deterministic first.",
+        "Which filter and distance operator appear in the plan?",
+        "Compare pool waiting time and database time.",
+        "Inject a stale cache key and observe what happens after delete."
+      ],
+      "reflection": "At what measured threshold would you justify Redis vector search alongside PostgreSQL?",
+      "cost": "Use local PostgreSQL with pgvector and a Redis variant with vector support. Azure Managed Redis and Flexible Server can incur charges even when idle.",
+      "cleanup": "Stop your own services or delete the dedicated Azure lab group. Keep only anonymized measurements.",
+      "source": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-use-pgvector"
+    },
+    {
+      "id": "P5",
+      "title": "Event-driven document processing",
+      "objectives": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ],
+      "minutes": 70,
+      "context": "Connect P1 intake and P4 retrieval with an asynchronous pipeline.",
+      "task": "Design a push event to announce facts and a queue for durable work. Build or simulate a Function trigger and test bursts, duplicates, lock loss, and dead lettering. Deliver the message contract, flow, and evidence.",
+      "acceptance": "An unwanted event does not reach the handler. Repeated work creates one durable outcome. A poison message is visible and can safely be reprocessed only after correction. Deployment settings contain no hard-coded credentials.",
+      "validation": "Repeat a message ID and simulate lock expiry. Check both final state and execution counts. Use local Functions tooling and fixtures where available.",
+      "hints": [
+        "Is this a fact or a work request?",
+        "Choose where replay becomes harmless.",
+        "Track the lock and DeliveryCount separately.",
+        "End with a controlled redrive of one synthetic message."
+      ],
+      "reflection": "When can a message be redelivered even if you complete it after commit?",
+      "cost": "Start with an offline simulation. Hosting, namespaces, and delivery can incur Azure charges.",
+      "cleanup": "Remove only the subscriptions, queues, and resource group dedicated to your own lab.",
+      "source": "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-messaging-overview"
+    },
+    {
+      "id": "P6",
+      "title": "Identity, rotation, and incident investigation",
+      "objectives": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "minutes": 80,
+      "context": "The local platform flow is in place. Now make security and observability testable.",
+      "task": "Design managed identity and permissions, separate settings from secrets, simulate rotation and a missing trace, and use KQL to identify the revision associated with an error spike. Deliver a least-privilege matrix, trace tree, and evidence log.",
+      "acceptance": "An unauthorized identity is denied. Record rotation and fallback evidence. API and worker share a trace ID. The query separates p95, failure rate, and the affected revision.",
+      "validation": "Use synthetic identity results and telemetry with no real document content. Verify one deny case, one reference refresh, and the expected incident query output.",
+      "hints": [
+        "Which actor makes each data-plane request?",
+        "Where is context propagation lost at the queue boundary?",
+        "Which role and scope explain a 403?",
+        "Start the KQL pipeline with a short time window and project only relevant columns."
+      ],
+      "reflection": "Which correlation identifier should not appear in a user-facing response, and which data must never be logged?",
+      "cost": "Local OpenTelemetry export is possible. Azure Monitor and Log Analytics ingestion and retention can incur charges.",
+      "cleanup": "Stop the local collector, restore test flags, and remove only the lab collectors and workspace you created.",
+      "source": "https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-enable"
+    }
+  ]
+}

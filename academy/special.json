@@ -1,6 +1,98 @@
 [
-{"id":"F001","o":"C4","format":"ordering","stem":"Orden de veilige uitrol van een nieuwe Container Apps-revision nadat het werkende image al draait.","options":["Verhoog eerst stapsgewijs het verkeersaandeel van de nieuwe revision.","Schakel volledige traffic terug naar de oude revision als de canary buiten de grens komt.","Maak de nieuwe revision beschikbaar zonder bestaande traffic te verplaatsen.","Controleer readiness en smoke tests van de nieuwe revision apart."],"correct":[2,3,0,1],"explain":"Maak de kandidaat eerst afzonderlijk beschikbaar. Test hem vóór verkeer, verhoog traffic alleen na een positief signaal en houd de oude revision als rollback.","difficulty":"Applied","misconception":"Configuration misunderstanding"},
-{"id":"F002","o":"I1","format":"ordering","stem":"Orden de normale succesroute voor een Service Bus-bericht in Peek-Lock wanneer de DB-write idempotent is.","options":["Complete het bericht.","Ontvang het bericht onder lock.","Commit het duurzame effect; herkende duplicaten veranderen niets.","Valideer schema en operatie-identiteit."],"correct":[1,3,2,0],"explain":"Na ontvangst valideer je en leg je het duurzame effect vast vóór Complete. Als de lock verloren gaat, vangt idempotentie redelivery op.","difficulty":"Applied","misconception":"Architecture reasoning error"},
-{"id":"F003","o":"S3","format":"matching","stem":"Koppel elk stuk van distributed tracing aan de juiste functie.","pairs":["trace-id","span-id","traceparent","Span Link"],"options":["Verwijst naar een andere causale span zonder een parent te claimen","Identificeert één span binnen de tracecontext","Draagt W3C-context over een servicegrens","Groepeert spans van één trace"],"correct":[3,1,2,0],"explain":"Een trace-id is de groepsidentiteit; een span-id is lokaal aan een span. traceparent verstuurt de context, terwijl links andere causale relaties kunnen vastleggen.","difficulty":"Applied","misconception":"Knowledge gap"},
-{"id":"F004","o":"D10","format":"matching","stem":"Koppel elk instrument aan wat het het best begrenst of verklaart.","pairs":["Client-side pool limit","PgBouncer transaction mode","pg_stat_activity","Client acquisition timeout"],"options":["Wachttijd op een beschikbare clientverbinding begrenzen","Serverprocessen en actieve/slapende sessies inspecteren","Gelijktijdige uitgifte van app-connecties begrenzen","Backendconnection tussen transacties kunnen hergebruiken"],"correct":[2,3,1,0],"explain":"Een poolcapaciteit en een timeout zijn verschillend. PgBouncer beheert backendhergebruik; pg_stat_activity is observatie, geen limiter.","difficulty":"Advanced","misconception":"Service confusion"}
+  {
+    "id": "F001",
+    "o": "C4",
+    "format": "ordering",
+    "stem": "Put the steps for safely rolling out a new Container Apps revision in order. The current revision is already running a working image.",
+    "options": [
+      "Gradually increase the new revision’s traffic share.",
+      "Route all traffic back to the old revision if the canary exceeds the agreed threshold.",
+      "Make the new revision available without moving existing traffic.",
+      "Check readiness and run smoke tests separately on the new revision."
+    ],
+    "correct": [
+      2,
+      3,
+      0,
+      1
+    ],
+    "explain": "Make the candidate available on its own first. Test it before shifting traffic, increase traffic only if it passes, and retain the old revision for rollback.",
+    "difficulty": "Applied",
+    "misconception": "Configuration misunderstanding"
+  },
+  {
+    "id": "F002",
+    "o": "I1",
+    "format": "ordering",
+    "stem": "Put the normal success path for a Service Bus message in Peek-Lock in order. The database write is idempotent.",
+    "options": [
+      "Complete the message.",
+      "Receive the message under lock.",
+      "Commit the durable effect; leave it unchanged for known duplicates.",
+      "Validate the schema and operation identity."
+    ],
+    "correct": [
+      1,
+      3,
+      2,
+      0
+    ],
+    "explain": "After receiving the message, validate it and persist the effect before calling Complete. If the lock is lost, idempotency handles redelivery.",
+    "difficulty": "Applied",
+    "misconception": "Architecture reasoning error"
+  },
+  {
+    "id": "F003",
+    "o": "S3",
+    "format": "matching",
+    "stem": "Match each distributed tracing element to its purpose.",
+    "pairs": [
+      "trace-id",
+      "span-id",
+      "traceparent",
+      "Span Link"
+    ],
+    "options": [
+      "Refers to another causally related span without making it the parent",
+      "Identifies a single span in the trace context",
+      "Carries W3C trace context across a service boundary",
+      "Groups the spans that belong to one trace"
+    ],
+    "correct": [
+      3,
+      1,
+      2,
+      0
+    ],
+    "explain": "A trace ID identifies the group, while a span ID identifies an individual span. The traceparent header carries context. A link can express a causal relationship without creating a parent.",
+    "difficulty": "Applied",
+    "misconception": "Knowledge gap"
+  },
+  {
+    "id": "F004",
+    "o": "D10",
+    "format": "matching",
+    "stem": "Match each tool or setting to what it controls or helps explain.",
+    "pairs": [
+      "Client-side pool limit",
+      "PgBouncer transaction mode",
+      "pg_stat_activity",
+      "Client acquisition timeout"
+    ],
+    "options": [
+      "Bounds the wait for an available client connection",
+      "Shows server processes and active or idle sessions",
+      "Limits concurrent app connection checkout",
+      "Allows reuse of a backend connection between transactions"
+    ],
+    "correct": [
+      2,
+      3,
+      1,
+      0
+    ],
+    "explain": "A pool size and a timeout are different controls. PgBouncer manages backend connection reuse. pg_stat_activity is observational, not a limit.",
+    "difficulty": "Advanced",
+    "misconception": "Service confusion"
+  }
 ]

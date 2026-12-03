@@ -1,5 +1,6 @@
-/** A read-only view of versioned exercise briefs; the learner owns all repo changes. */
+/** A read-only view or versioned exercise briefs; the learner owns all repo changes. */
 import { useState } from 'react';
+import { GitEditor } from './git-editor';
 import { BookOpen, ClipboardCheck, ExternalLink, FlaskConical } from 'lucide-react';
 import type { Navigate } from './model.ts';
 import { Badge, Button, Card, Separator, StudyAccordion } from './components/study-primitives';
@@ -30,33 +31,34 @@ export interface WorkbenchProps {
 export function Workbench({assignments,current,note,lessonTitles,onPractice,onNote,onGo}:WorkbenchProps){
   return <div className="reader workbench">
     <div className="reader-header">
-      <div className="eyebrow">Praktijkproject · azure-ai-workbench</div>
+      <div className="eyebrow">Practice project · azure-ai-workbench</div>
       <h1>Workbench</h1>
-      <p className="reader-deck">Bouw het documentplatform zelf. Lees hier je opdracht, leg je voorspelling vast en bewaar wat je hebt waargenomen.</p>
+      <p className="reader-deck">Build the document platform yourself. Read the brief, write down your prediction, and record what you observed.</p>
     </div>
     <div className="workbench-layout">
-      <Card className="workbench-index"><h2>Opdrachten</h2><p className="muted">Lokale warm-up · zes opdrachten</p>
-        <nav className="workbench-links" aria-label="Lokale opdrachten">{assignments.map(a=>
+      <Card className="workbench-index"><h2>Assignments</h2><p className="muted">Local warm-up · six exercises</p>
+        <nav className="workbench-links" aria-label="Local exercises">{assignments.map(a=>
           <Button className={a.id===current.id?'active':''} aria-current={a.id===current.id?'page':undefined} onClick={()=>onGo('workbench/'+a.id)} key={a.id}>
             <span className="route-step">{a.id}</span><span>{a.title}</span>
           </Button>)}</nav>
         <Separator/>
-        <Button onClick={()=>onGo('labs')} className="text-button">Naar Azure-labs</Button>
+        <Button onClick={()=>onGo('labs')} className="text-button">Browse Azure labs</Button>
       </Card>
       <article className="reader-paper workbench-paper">
-        <div className="row spread"><Badge>{current.id}</Badge><Button asChild className="reference-link"><a href={current.link} target="_blank" rel="noopener noreferrer">Bron in GitHub <ExternalLink size={15}/></a></Button></div>
+        <div className="row spread"><Badge>{current.id}</Badge><Button asChild className="reference-link"><a href={current.link} target="_blank" rel="noopener noreferrer">Source on GitHub <ExternalLink size={15}/></a></Button></div>
         <h2>{current.title}</h2><p>{current.start}</p>
-        <div className="reader-callout"><FlaskConical size={20}/><div><h3>Voorspel eerst</h3><p>{current.predict}</p></div></div>
-        <h3>Uitvoering</h3><ol className="workbench-steps">{current.steps.map(step=><li key={step}>{step}</li>)}</ol>
-        <h3>Acceptatiecriteria</h3><p>{current.done}</p>
-        <StudyAccordion items={[{id:'transfer',title:'Vervolgvraag',body:<p>{current.transfer}</p>}]}/>
+        <div className="reader-callout"><FlaskConical size={20}/><div><h3>Predict first</h3><p>{current.predict}</p></div></div>
+        <h3>Steps</h3><ol className="workbench-steps">{current.steps.map(step=><li key={step}>{step}</li>)}</ol>
+        <h3>Acceptance criteria</h3><p>{current.done}</p>
+        <StudyAccordion items={[{id:'transfer',title:'Transfer question',body:<p>{current.transfer}</p>}]}/>
         <Separator/>
-        <section className="workbench-study-links"><h3>Oefen het bijbehorende concept</h3>
-          {current.goals.map(id=><div className="row study-link" key={id}><Badge>{id}</Badge><Button className="text-button" onClick={()=>onGo('lesson/'+id)}>{lessonTitles[id]||id}</Button><Button onClick={()=>onPractice(id)}>Oefenvragen</Button></div>)}
+        <section className="workbench-study-links"><h3>Practice the related concept</h3>
+          {current.goals.map(id=><div className="row study-link" key={id}><Badge>{id}</Badge><Button className="text-button" onClick={()=>onGo('lesson/'+id)}>{lessonTitles[id]||id}</Button><Button onClick={()=>onPractice(id)}>Practice questions</Button></div>)}
         </section>
         <Separator/>
         <WorkbenchNotes key={current.id} initial={note} onNote={onNote}/>
-        {current.id==='W0-01'&&<p><a href="https://github.com/lhajoosten/azure-ai-workbench/issues/2" target="_blank" rel="noopener noreferrer">Open de checklist in GitHub</a></p>}
+        <GitEditor/>
+        {current.id==='W0-01'&&<p><a href="https://github.com/lhajoosten/azure-ai-workbench/issues/2" target="_blank" rel="noopener noreferrer">Open the checklist on GitHub</a></p>}
       </article>
     </div>
   </div>;
@@ -66,11 +68,11 @@ export function Workbench({assignments,current,note,lessonTitles,onPractice,onNo
 function WorkbenchNotes({initial,onNote}:{initial:string;onNote:(value:string)=>boolean}){
   const [value,setValue]=useState(initial);
   const [status,setStatus]=useState('');
-  return <form className="workbench-proof" onSubmit={event=>{event.preventDefault();setStatus(onNote(value)?'Studienotitie bewaard.':'Opslaan mislukt. Houd deze pagina open en probeer opnieuw.')}}>
-    <h3><ClipboardCheck size={18}/> Jouw bewijs</h3>
-    <label htmlFor="evidence">Voorspelling, gebruikte commando’s en waarneming</label>
-    <textarea id="evidence" value={value} maxLength={12000} onChange={event=>{setValue(event.target.value);setStatus('')}} placeholder="Wat verwachtte je? Wat gebeurde er? Hoe verklaar je het?"/>
-    <p className="muted"><BookOpen size={15}/> Privé studienotitie, geen GitHub-commentaar. Deel geen secrets.</p>
-    <div className="row"><Button className="primary" type="submit">Bewaar studienotitie</Button><span role="status">{status}</span></div>
+  return <form className="workbench-proof" onSubmit={event=>{event.preventDefault();setStatus(onNote(value)?'Study note saved.':'Could not save. Keep this page open and try again.')}}>
+    <h3><ClipboardCheck size={18}/> Your evidence</h3>
+    <label htmlFor="evidence">Prediction, commands and observation</label>
+    <textarea id="evidence" value={value} maxLength={12000} onChange={event=>{setValue(event.target.value);setStatus('')}} placeholder="What did you expect? What happened? How do you explain it?"/>
+    <p className="muted"><BookOpen size={15}/> Private study note, not a GitHub comment. Do not enter secrets.</p>
+    <div className="row"><Button className="primary" type="submit">Save study note</Button><span role="status">{status}</span></div>
   </form>;
 }

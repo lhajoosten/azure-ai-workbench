@@ -26,6 +26,8 @@ from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.base import RequestResponseEndpoint
 
+from git_workspace import GitError, GitWorkspace, disabled_status
+
 ROOT: Final = Path(__file__).resolve().parent
 MAX_BODY: Final = 2 * 1024 * 1024
 MAX_REVISION: Final = 2**53 - 1
@@ -202,7 +204,7 @@ def _problem(status: int, code: str) -> JSONResponse:
     return JSONResponse({"error": code}, status_code=status)
 
 
-async def _read_write(request: Request) -> ProgressWrite | RequestProblem:
+async def _read_body(request: Request, limit: int = MAX_BODY) -> bytearray | RequestProblem:
     """Read only a bounded JSON body, including transfer without Content-Length."""
     if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "application/json":
         return RequestProblem(415, "json_required")
@@ -210,17 +212,105 @@ async def _read_write(request: Request) -> ProgressWrite | RequestProblem:
     if length is not None:
         if not length.isascii() or not length.isdecimal():
             return RequestProblem(400, "invalid_content_length")
-        if len(length) > 10 or int(length) > MAX_BODY:
+        if len(length) > 10 or int(length) > limit:
             return RequestProblem(413, "progress_too_large")
     body = bytearray()
     async for part in request.stream():
-        if len(body) + len(part) > MAX_BODY:
+        if len(body) + len(part) > limit:
             return RequestProblem(413, "progress_too_large")
         body.extend(part)
-    return _parse_write(body)
+    return body
 
 
-def _http_app(store: ProgressStore, static_dir: Path) -> FastAPI:
+async def _read_git_payload(request: Request, fields: set[str]) -> dict[str, str] | RequestProblem:
+    """Apply the bounded I/O and exact string-only editor API envelope."""
+    payload = await _read_body(request, 900 * 1024)
+    if isinstance(payload, RequestProblem):
+        return payload
+    try:
+        model = _decode(payload)
+    except (ValueError, RecursionError):
+        return RequestProblem(422, "invalid_json")
+    if not isinstance(model, dict) or set(model) != fields:
+        return RequestProblem(422, "invalid_shape")
+    arguments: dict[str, str] = {}
+    for key, value in model.items():
+        if not isinstance(value, str):
+            return RequestProblem(422, "invalid_shape")
+        arguments[key] = value
+    return arguments
+
+
+def _mount_git(app: FastAPI, workbench: GitWorkspace | None) -> None:
+    """Expose the editor routes while making their off state explicit."""
+
+    @app.get("/api/git/status")
+    def git_status() -> JSONResponse:
+        if workbench is None:
+            return JSONResponse(disabled_status())
+        try:
+            return JSONResponse(workbench.status())
+        except GitError as err:
+            return _problem(err.status, err.code)
+
+    @app.get("/api/git/file")
+    def git_file(path: str) -> JSONResponse:
+        if workbench is None:
+            return _problem(404, "git_editor_disabled")
+        try:
+            return JSONResponse(workbench.file(path))
+        except GitError as err:
+            return _problem(err.status, err.code)
+
+    @app.get("/api/git/diff")
+    def git_diff(path: str) -> JSONResponse:
+        if workbench is None:
+            return _problem(404, "git_editor_disabled")
+        try:
+            return JSONResponse(workbench.diff(path))
+        except GitError as err:
+            return _problem(err.status, err.code)
+
+    @app.put("/api/git/file")
+    async def git_save(request: Request) -> JSONResponse:
+        if workbench is None:
+            return _problem(404, "git_editor_disabled")
+        payload = await _read_git_payload(request, {"path", "content", "revision"})
+        if isinstance(payload, RequestProblem):
+            return _problem(payload.status, payload.code)
+        try:
+            result = await asyncio.to_thread(workbench.save, payload["path"], payload["content"], payload["revision"])
+            return JSONResponse(result)
+        except GitError as err:
+            return _problem(err.status, err.code)
+
+    @app.post("/api/git/commit")
+    async def git_commit(request: Request) -> JSONResponse:
+        if workbench is None:
+            return _problem(404, "git_editor_disabled")
+        payload = await _read_git_payload(request, {"path", "revision", "message"})
+        if isinstance(payload, RequestProblem):
+            return _problem(payload.status, payload.code)
+        try:
+            result = await asyncio.to_thread(workbench.commit, payload["path"], payload["revision"], payload["message"])
+            return JSONResponse(result)
+        except GitError as err:
+            return _problem(err.status, err.code)
+
+    @app.post("/api/git/push")
+    async def git_push(request: Request) -> JSONResponse:
+        if workbench is None:
+            return _problem(404, "git_editor_disabled")
+        payload = await _read_git_payload(request, {"head"})
+        if isinstance(payload, RequestProblem):
+            return _problem(payload.status, payload.code)
+        try:
+            return JSONResponse(await asyncio.to_thread(workbench.push, payload["head"]))
+        except GitError as err:
+            return _problem(err.status, err.code)
+
+
+def _http_app(store: ProgressStore, static_dir: Path, workbench: GitWorkspace | None) -> FastAPI:
     """Compose the same-origin routes around the small persistence interface."""
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -258,27 +348,34 @@ def _http_app(store: ProgressStore, static_dir: Path) -> FastAPI:
     @app.put("/api/progress")
     async def put_progress(request: Request) -> JSONResponse:
         """Update the requested revision, never overwriting a concurrent change."""
-        change = await _read_write(request)
+        payload = await _read_body(request)
+        if isinstance(payload, RequestProblem):
+            return _problem(payload.status, payload.code)
+        change = _parse_write(payload)
         if isinstance(change, RequestProblem):
             return _problem(change.status, change.code)
         ok, result = await asyncio.to_thread(store.compare_and_set, change)
         return JSONResponse(result, status_code=200 if ok else 409)
 
+    _mount_git(app, workbench)
     app.mount("/", StaticFiles(directory=static_dir, html=True))
     return app
 
 
-def create_app(db_path: Path, static_dir: Path = ROOT / "dist") -> FastAPI:
+def create_app(
+    db_path: Path, static_dir: Path = ROOT / "dist", *, workbench: GitWorkspace | None = None,
+) -> FastAPI:
     """Initialize local SQLite and compose the production HTTP application."""
     store = SQLiteProgressStore(db_path)
     store.initialize()
-    return _http_app(store, static_dir)
+    return _http_app(store, static_dir, workbench)
 
 
 def main() -> None:
     """Serve the bundled dashboard on loopback only, without trusting proxy headers."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", type=Path, default=Path.home() / ".ai200-academy" / "progress.sqlite3")
+    parser.add_argument("--workbench-repo", type=Path, help="Opt in with a separate azure-ai-workbench checkout.")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--host", choices=("127.0.0.1",), default="127.0.0.1")
     parser.add_argument(
@@ -292,8 +389,15 @@ def main() -> None:
         parser.error("--db must be a path")
     if not isinstance(port, int) or not 1 <= port <= 65535:
         parser.error("--port must be in 1..65535")
+    workbench: GitWorkspace | None = None
+    if isinstance(opts.workbench_repo, Path):
+        try:
+            workbench = GitWorkspace(opts.workbench_repo)
+        except (GitError, OSError, UnicodeError) as err:
+            code = err.code if isinstance(err, GitError) else "git_checkout_unavailable"
+            parser.error(f"--workbench-repo rejected: {code}")
     uvicorn.run(
-        create_app(db_path.expanduser()),
+        create_app(db_path.expanduser(), workbench=workbench),
         host="127.0.0.1",
         port=port,
         proxy_headers=False,

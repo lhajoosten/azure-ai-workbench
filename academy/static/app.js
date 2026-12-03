@@ -119,7 +119,13 @@ function button(label, action, v = '', cls = '') {
 
 function pagetitle(k, t, d = '') {
   return (
-    '<div class="eyebrow">' + e(k) + '</div><h1>' + e(t) + '</h1><p class="muted">' + e(d) + '</p>'
+    '<div class="page-heading"><div class="eyebrow">' +
+    e(k) +
+    '</div><h1>' +
+    e(t) +
+    '</h1><p class="muted">' +
+    e(d) +
+    '</p></div>'
   );
 }
 
@@ -133,6 +139,28 @@ function sec(t, x) {
 
 function grid(a) {
   return '<div class="grid">' + a.join('') + '</div>';
+}
+
+/** A compact, repeatable list for choosing labs, scenarios and exam forms. */
+function catalog(items) {
+  return (
+    '<ul class="academy-catalog">' +
+    items
+      .map(
+        ({ label, title, description, actions }) =>
+          '<li><div><span class="overview-label">' +
+          e(label) +
+          '</span><h3>' +
+          e(title) +
+          '</h3><p class="muted">' +
+          e(description) +
+          '</p></div><div class="row catalog-actions">' +
+          actions +
+          '</div></li>',
+      )
+      .join('') +
+    '</ul>'
+  );
 }
 
 function pct(a, b) {
@@ -240,19 +268,19 @@ function matrix() {
     '<div class="row"><a href="https://learn.microsoft.com/en-us/training/courses/ai-200t00">AI-200T00-A</a><a href="https://learn.microsoft.com/en-us/credentials/certifications/exams/ai-200">Exam details, Sandbox and Practice Assessment</a></div>' +
     sec(
       'Traceability matrix',
-      '<div class="card table"><table><thead><tr><th>Objective</th><th>Lesson</th><th>Exercise</th><th>Assessment</th></tr></thead><tbody>' +
+      '<div class="card table" tabindex="0" role="region" aria-label="Traceability matrix"><table><thead><tr><th scope="col">Objective</th><th scope="col">Lesson</th><th scope="col">Exercise</th><th scope="col">Assessment</th></tr></thead><tbody>' +
         A.objectives
           .map((o) => {
             const lab = A.labs.find((l) => l.objectives?.includes(o[0])),
               qs = [...A.diagnostic, ...A.bank].filter((q) => q.o === o[0]);
             return (
-              '<tr><td><strong>' +
+              '<tr><th scope="row"><strong>' +
               o[0] +
               ' · ' +
               e(o[1]) +
               '</strong><br>' +
               e(o[2]) +
-              '</td><td>' +
+              '</th><td>' +
               button(A.lessons[o[0]] ? 'Open lesson' : 'Lesson planned', 'go', 'lesson/' + o[0]) +
               '</td><td>' +
               button(
@@ -341,34 +369,23 @@ function labs() {
       'Practice Labs',
       'Build a document platform in stages. Start locally or simulate the experiments; the Academy does not provision resources.',
     ) +
-    '<div class="card">' +
-    button('API', 'flow', 'API') +
-    ' ' +
-    button('Queue', 'flow', 'Queue') +
-    ' ' +
-    button('Worker', 'flow', 'Worker') +
-    ' ' +
-    button('Retrieval', 'flow', 'Retrieval') +
-    ' ' +
-    button('Observability', 'flow', 'Observability') +
-    '<p id="flowText" class="muted">Select a component to see its contract.</p></div>' +
+    '<section class="card lab-flow" aria-label="Project architecture"><h2>Trace the document flow</h2>' +
+    '<div class="row flow">' +
+    ['API', 'Queue', 'Worker', 'Retrieval', 'Observability']
+      .map((part) =>
+        button(part, 'flow', part).replace('<button ', '<button aria-pressed="false" '),
+      )
+      .join('') +
+    '</div><p id="flowText" class="muted" role="status">Select a component to see its contract.</p></section>' +
     sec(
       'Cumulative assignments',
-      grid(
-        A.labs.map((l) =>
-          card(
-            '<span class="pill">' +
-              e(l.id) +
-              ' · ' +
-              e(l.minutes) +
-              ' min</span><h3>' +
-              e(l.title) +
-              '</h3><p>' +
-              e(l.context) +
-              '</p>' +
-              button('Open lab', 'go', 'lab/' + l.id),
-          ),
-        ),
+      catalog(
+        A.labs.map((l) => ({
+          label: l.id + ' · ' + l.minutes + ' min',
+          title: l.title,
+          description: l.context,
+          actions: button('Open ' + l.id, 'go', 'lab/' + l.id),
+        })),
       ),
     ) +
     '<p><a href="https://github.com/lhajoosten/azure-ai-workbench">Open the practice repository</a></p>'
@@ -580,7 +597,6 @@ function session() {
     '" value="' +
     answered +
     '" aria-label="Saved answers"></progress>' +
-    (t.end ? '<p role="status" id="clock"></p>' : '') +
     '<details class="question-map" ' +
     (matchMedia('(min-width: 930px)').matches ? 'open' : '') +
     '><summary>Jump to a question</summary><div class="numgrid">' +
@@ -596,7 +612,9 @@ function session() {
     e(assessmentTitle(t, 'Diagnostic assessment')) +
     '</h1><p class="muted">' +
     e(subtitle) +
-    '</p><div class="assessment-layout">' +
+    '</p>' +
+    (t.end ? '<div class="assessment-timer" role="timer" id="clock" aria-live="off"></div>' : '') +
+    '<div class="assessment-layout">' +
     panel.replace('<main', '<section').replace('</main>', '</section>') +
     rail +
     '</div></div>'
@@ -752,7 +770,7 @@ function practice() {
       'Question Bank',
       A.bank.length + ' questions outside the diagnostic · feedback on submission.',
     ) +
-    '<div class="card row"><label>Domain or objective <select id="filter"><option value="">All</option>' +
+    '<div class="card practice-filters"><label>Domain or objective <select id="filter"><option value="">All</option>' +
     Object.entries(domains)
       .map(
         ([v, d]) =>
@@ -796,10 +814,11 @@ function practice() {
     '</select></label><label>Search <input id="query" value="' +
     e(query) +
     '"></label>' +
-    button('Next question', 'newq') +
+    '<div class="row practice-load">' +
+    button('Next question', 'newq', '', 'primary') +
     ' <span class="muted">' +
     all.length +
-    ' match</span></div>' +
+    ' matching</span></div></div>' +
     sec(
       'Practice question',
       q
@@ -812,9 +831,9 @@ function practice() {
                 'bookmark',
                 q.id,
               ) +
-              ' <span id="practice-elapsed" class="muted"></span><p class="question">' +
+              ' <span id="practice-elapsed" class="muted"></span><h3 id="practice-stem" class="question" tabindex="-1">' +
               e(q.stem) +
-              '</p>' +
+              '</h3>' +
               (lastPractice.answer
                 ? feedback(q, lastPractice.answer) +
                   (relatedWorkbench(q.o)
@@ -843,7 +862,7 @@ function practice() {
   );
 }
 
-function newQuestion() {
+function newQuestion(focusId) {
   const all = eligiblePractice();
   const seen = new Set(s.attempts.map((x) => x.id));
   const fresh = all.filter((q) => !seen.has(q.id));
@@ -858,6 +877,7 @@ function newQuestion() {
       }
     : null;
   render();
+  if (focusId) (document.getElementById(focusId) ?? $('[data-act="newq"]'))?.focus();
 }
 
 function cards() {
@@ -916,19 +936,13 @@ function challenges(mode) {
         ? 'Make your reasoning explicit: compare at least one plausible alternative.'
         : 'Work from symptoms through hypotheses, evidence, root cause, verification and prevention.',
     ) +
-    grid(
-      a.map((x) =>
-        card(
-          '<span class="pill">' +
-            e(x.objective) +
-            '</span><h3>' +
-            e(x.title) +
-            '</h3><p>' +
-            e(x.context) +
-            '</p>' +
-            button('Open scenario', 'go', 'challenge/' + x.id),
-        ),
-      ),
+    catalog(
+      a.map((x) => ({
+        label: x.objective,
+        title: x.title,
+        description: x.context,
+        actions: button('Open scenario', 'go', 'challenge/' + x.id),
+      })),
     )
   );
 }
@@ -966,19 +980,15 @@ function exams() {
       'No official questions, score or fixed Microsoft question count. Choose Learning Mode or Exam Simulation.',
     ) +
     (s.session ? card(button('Resume active session', 'go', 'session', 'primary')) : '') +
-    grid(
-      A.exams.map((x, i) =>
-        card(
-          '<h3>Mock exam ' +
-            (i + 1) +
-            '</h3><p>' +
-            x.length +
-            ' questions · weighted by domain · no reuse across mock exams</p><div class="row">' +
-            button('Learning Mode', 'exam', i + ':learning') +
-            button('Exam Simulation', 'exam', i + ':exam', 'primary') +
-            '</div>',
-        ),
-      ),
+    catalog(
+      A.exams.map((x, i) => ({
+        label: i + 1 + ' of ' + A.exams.length,
+        title: 'Mock exam ' + (i + 1),
+        description: x.length + ' questions · no reuse across mock exams',
+        actions:
+          button('Learning Mode', 'exam', i + ':learning') +
+          button('Exam Simulation', 'exam', i + ':exam', 'primary'),
+      })),
     ) +
     (A.exams.length < 5 ? '<p class="muted">Not all five mock exams are available yet.</p>' : '')
   );
@@ -1088,26 +1098,41 @@ function progress() {
       ),
     ]) +
     sec(
-      'Knowledge heatmap',
-      grid(
-        os.map((o) => {
-          const a = evidence(o[0]);
-          return card(
-            '<span class="pill">' +
-              e(levels[level(o[0])]) +
-              '</span><h3>' +
-              e(o[0] + ' · ' + o[1]) +
-              '</h3><div class="muted">' +
-              e(o[2]) +
-              '</div><p>' +
-              a.length +
-              ' attempts · ' +
-              a.filter((x) => x.ok).length +
-              ' correct</p>' +
-              button('Open lesson', 'go', 'lesson/' + o[0]),
-          );
-        }),
-      ),
+      'Knowledge by domain',
+      '<div class="progress-domains">' +
+        Object.entries(domains)
+          .map(
+            ([domain, info]) =>
+              '<details class="progress-domain"><summary>' +
+              e(info[0]) +
+              '</summary><ul>' +
+              os
+                .filter(([id]) => id.startsWith(domain))
+                .map((o) => {
+                  const a = evidence(o[0]);
+                  return (
+                    '<li><div><strong>' +
+                    e(o[2]) +
+                    '</strong><small>' +
+                    e(o[0] + ' · ' + o[1]) +
+                    '</small></div>' +
+                    '<span class="pill">' +
+                    e(levels[level(o[0])]) +
+                    '</span>' +
+                    '<span class="muted">' +
+                    a.filter((x) => x.ok).length +
+                    ' of ' +
+                    a.length +
+                    ' correct</span>' +
+                    button('Open lesson', 'go', 'lesson/' + o[0]) +
+                    '</li>'
+                  );
+                })
+                .join('') +
+              '</ul></details>',
+          )
+          .join('') +
+        '</div>',
     ) +
     sec(
       'Assessment history',
@@ -1178,6 +1203,7 @@ function render() {
       'Overview');
   ui.nav({ nav, active: r, onGo: go });
   renderShell();
+  $('#view').dataset.page = r;
   $('#view').innerHTML =
     (warning ? '<p class="bad" role="status">' + e(warning) + '</p>' : '') +
     storageBanner() +
@@ -1264,7 +1290,7 @@ document.addEventListener('click', (ev) => {
     go('practice');
     newQuestion();
   }
-  if (act === 'newq') newQuestion();
+  if (act === 'newq') newQuestion('practice-stem');
   if (act === 'bookmark' && bank[v]) {
     if (s.bookmarks[v]) delete s.bookmarks[v];
     else s.bookmarks[v] = true;
@@ -1351,18 +1377,18 @@ document.addEventListener('change', async (ev) => {
   const x = ev.target;
   if (x.id === 'filter') {
     setPracticeSettings({ ...s.practiceSettings, objective: x.value });
-    newQuestion();
+    newQuestion(x.id);
   }
   if (x.id === 'practice-difficulty' || x.id === 'practice-history') {
     setPracticeSettings({
       ...s.practiceSettings,
       [x.id === 'practice-difficulty' ? 'difficulty' : 'history']: x.value,
     });
-    newQuestion();
+    newQuestion(x.id);
   }
   if (x.id === 'query') {
     query = x.value;
-    newQuestion();
+    newQuestion(x.id);
   }
   if (x.id === 'flash') {
     flash = x.value;

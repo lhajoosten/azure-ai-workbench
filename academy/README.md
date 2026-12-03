@@ -38,13 +38,13 @@ pnpm run lint
 pnpm run typecheck
 pnpm test
 pnpm run build
-uv run --locked ruff format --check build.py server.py git_workspace.py tests ../scripts
-uv run --locked ty check --error all build.py server.py git_workspace.py tests ../scripts
+uv run --locked ruff format --check build.py server.py git_workspace.py github_auth.py github_routes.py tests ../scripts
+uv run --locked ty check --error all build.py server.py git_workspace.py github_auth.py github_routes.py tests ../scripts
 uv run --locked python -m unittest discover -s tests -v
 ```
 
 Use `pnpm run format` to apply Oxfmt to the frontend. Use
-`uv run --locked ruff format build.py server.py git_workspace.py tests ../scripts`
+`uv run --locked ruff format build.py server.py git_workspace.py github_auth.py github_routes.py tests ../scripts`
 for Python. Source format checks leave generated output and lockfiles to their
 respective build and dependency tools. For the packaged distribution, omit
 `../scripts` if you do not have a repository checkout.
@@ -77,6 +77,31 @@ to main, force-push, or modify GitHub settings.
 If Git rejects an operation, inspect the branch, hooks, remote, and credentials
 using your normal Git tooling. Do not bypass the rejection or force-push. Keep
 secrets out of practice files and study notes.
+
+## Experimental local GitHub App sign-in
+
+This optional identity check is off by default. It does not create repositories,
+branches or PRs, and it does not replace the local Git credential helper.
+
+For a real consent test, register an authorized GitHub App with a callback of
+`http://127.0.0.1:8765/api/github/callback` for the default port. If you choose a
+different port, register that exact callback. Keep expiring user tokens enabled.
+Use a disposable app with no write repository permissions for authentication-only
+testing. Set the following variables in the local server process using your OS
+secret manager or another private environment mechanism:
+
+- `ACADEMY_GITHUB_CLIENT_ID`: the GitHub App client ID.
+- `ACADEMY_GITHUB_CLIENT_SECRET`: the corresponding secret; never commit or paste it into chat.
+- `ACADEMY_GITHUB_EXPECTED_LOGIN`: the authorized account (defaults to the project owner's login).
+
+Open exactly `http://127.0.0.1:8765/` (not `localhost`), choose **Workbench**,
+and select **Sign in with GitHub**. The browser handles GitHub consent directly.
+The server verifies the selected account and stores only an expiring local
+identity, not tokens. **Forget local sign-in** discards that local identity;
+revoke the app separately in GitHub settings if desired. Neither the hosted Site
+nor your study progress receives credentials. The current integration has
+synthetic-provider and real loopback-route tests; live consent still requires
+an app supplied by an authorized owner.
 
 ## Architecture and boundaries
 

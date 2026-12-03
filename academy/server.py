@@ -27,6 +27,8 @@ from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.base import RequestResponseEndpoint
 
+from github_auth import CALLBACK_PATH, GitHubAuth, OAuthConfig, OAuthError
+from github_routes import mount_github
 from git_workspace import GitError, GitWorkspace, disabled_status
 
 ROOT: Final = Path(__file__).resolve().parent
@@ -322,7 +324,12 @@ def _mount_git(app: FastAPI, workbench: GitWorkspace | None) -> None:
             return _problem(err.status, err.code)
 
 
-def _http_app(store: ProgressStore, static_dir: Path, workbench: GitWorkspace | None) -> FastAPI:
+def _http_app(
+    store: ProgressStore,
+    static_dir: Path,
+    workbench: GitWorkspace | None,
+    github: GitHubAuth | None,
+) -> FastAPI:
     """Compose the same-origin routes around the small persistence interface."""
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -339,7 +346,7 @@ def _http_app(store: ProgressStore, static_dir: Path, workbench: GitWorkspace | 
         api = request.url.path.startswith("/api/")
         if (
             api
-            and request.url.path != "/api/health"
+            and request.url.path not in {"/api/health", CALLBACK_PATH}
             and request.headers.get("x-academy-client") != "1"
         ):
             return _problem(403, "academy_client_required")
@@ -374,6 +381,7 @@ def _http_app(store: ProgressStore, static_dir: Path, workbench: GitWorkspace | 
         return JSONResponse(result, status_code=200 if ok else 409)
 
     _mount_git(app, workbench)
+    mount_github(app, github)
     app.mount("/", StaticFiles(directory=static_dir, html=True))
     return app
 
@@ -383,11 +391,12 @@ def create_app(
     static_dir: Path = ROOT / "dist",
     *,
     workbench: GitWorkspace | None = None,
+    github: GitHubAuth | None = None,
 ) -> FastAPI:
     """Initialize local SQLite and compose the production HTTP application."""
     store = SQLiteProgressStore(db_path)
     store.initialize()
-    return _http_app(store, static_dir, workbench)
+    return _http_app(store, static_dir, workbench, github)
 
 
 def main() -> None:
@@ -421,8 +430,13 @@ def main() -> None:
         except (GitError, OSError, UnicodeError) as err:
             code = err.code if isinstance(err, GitError) else "git_checkout_unavailable"
             parser.error(f"--workbench-repo rejected: {code}")
+    try:
+        github_config = OAuthConfig.from_env(port)
+    except OAuthError as err:
+        parser.error(f"GitHub App configuration rejected: {err.code}")
+    github = GitHubAuth(github_config) if github_config is not None else None
     uvicorn.run(
-        create_app(db_path.expanduser(), workbench=workbench),
+        create_app(db_path.expanduser(), workbench=workbench, github=github),
         host="127.0.0.1",
         port=port,
         proxy_headers=False,
